@@ -21,5 +21,6 @@ For benchmark tasks, use only the agent-visible task package. Do not inspect or 
 
 - Read [`workflows/adaptive-repair.md`](workflows/adaptive-repair.md) to plan the work.
 - Load relevant procedures from `skills/` only as needed.
+- When the user provides a Git repository to prepare for an experiment, work from the main thesis repository root and follow [`skills/repository-onboarding/SKILL.md`](skills/repository-onboarding/SKILL.md). Use [`skills/repository-analysis/SKILL.md`](skills/repository-analysis/SKILL.md) later for task-focused analysis of the prepared checkout.
 - For a study run, follow `experiments/protocols/` and complete `experiments/templates/experiment-record.md`.
 - For memory use, follow `skills/strategy-memory/SKILL.md` and `strategy-memory/README.md`.

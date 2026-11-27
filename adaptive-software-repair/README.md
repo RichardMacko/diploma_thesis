@@ -8,11 +8,10 @@ The framework guides a tool-capable LLM agent through repository understanding, 
 
 - [`AGENT_GUIDE.md`](AGENT_GUIDE.md): short entry point for an agent working in a target repository.
 - [`workflows/adaptive-repair.md`](workflows/adaptive-repair.md): adaptive decision process and stop conditions.
-- [`skills/`](skills/): focused procedures for repository analysis, test generation, mutation analysis, repair, and evidence/memory.
+- [`skills/`](skills/): focused procedures for repository onboarding, repository analysis, test generation, mutation analysis, repair, and evidence/memory. Use `skills/repository-onboarding/SKILL.md` to add and prepare a user-provided repository for an experiment.
 - [`strategy-memory/`](strategy-memory/): inspectable JSONL experience format and example.
 - [`experiments/`](experiments/): evaluation rationale, protocols, and recording template.
 - [`docs/research-design.md`](docs/research-design.md): scope, terminology, research questions, measures, and design constraints.
-- [`archive/draft-before-redesign-2026-11-27.zip`](archive/draft-before-redesign-2026-11-27.zip): recoverable snapshot of the initial draft.
 
 ## Capability status
 

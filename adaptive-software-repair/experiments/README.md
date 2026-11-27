@@ -11,13 +11,14 @@ Do not combine these tracks in one summary without identifying their different o
 
 ## Before a study run
 
-1. Refine the research question and primary outcomes in `docs/research-design.md`.
-2. Record eligibility criteria, task/revision, task wording, exclusions, condition, and analysis plan before observing the run outcome.
-3. Verify the buggy baseline and independent oracle in isolated checkouts. Record environment details and preserve raw logs.
-4. Freeze the task package visible to the agent. Keep evaluator-only data outside it.
-5. Match model/host, tools, permissions, prompt/instructions, and resource limits across conditions. Record unavoidable differences.
-6. Decide repeat count or document why the run is a feasibility pilot. Preserve every attempt and report denominators.
-7. Complete `templates/experiment-record.md` for each attempt. Preserve patches, generated tests, command logs, and evaluation output by stable run ID.
+1. If preparing a new user-provided repository for the study, follow [`../skills/repository-onboarding/SKILL.md`](../skills/repository-onboarding/SKILL.md) from the main thesis repository root. This registers and inspects the repository; it does not replace track-specific task and oracle preparation below.
+2. Refine the research question and primary outcomes in `docs/research-design.md`.
+3. Record eligibility criteria, task/revision, task wording, exclusions, condition, and analysis plan before observing the run outcome.
+4. Verify the buggy baseline and independent oracle in isolated checkouts. Record environment details and preserve raw logs.
+5. Freeze the task package visible to the agent. Keep evaluator-only data outside it.
+6. Match model/host, tools, permissions, prompt/instructions, and resource limits across conditions. Record unavoidable differences.
+7. Decide repeat count or document why the run is a feasibility pilot. Preserve every attempt and report denominators.
+8. Complete `templates/experiment-record.md` for each attempt. Preserve patches, generated tests, command logs, and evaluation output by stable run ID.
 
 ## Investigating adaptivity
 
