@@ -1,0 +1,96 @@
+{
+  "experience_id": "example-not-observed",
+  "recorded_at": "YYYY-MM-DDThh:mm:ssZ",
+  "experiment_id": "study-id-or-null",
+  "task": {
+    "track": "controlled-benchmark",
+    "task_id": "benchmark-id",
+    "task_type": "bug-repair"
+  },
+  "repository": {
+    "name": "example",
+    "revision": "buggy-commit",
+    "language": "Python",
+    "framework": "example"
+  },
+  "agent": {
+    "host": "host-and-version",
+    "model": "exact-model-id",
+    "provider": "provider",
+    "serving_stack": "stack-or-unknown",
+    "configuration_id": "configuration-id"
+  },
+  "baseline": {
+    "environment": "runtime-and-dependency-environment",
+    "commands": ["pytest path/to/focused_test.py"],
+    "result": "target failure reproduced",
+    "preexisting_failures": []
+  },
+  "problem": {
+    "category": "example-category",
+    "description": "Factual description of the observed behavior",
+    "evidence": ["Observed test or runtime evidence"]
+  },
+  "memory_considered": [
+    {
+      "experience_id": "prior-id",
+      "source_task_relation": "Same defect mechanism in a different repository",
+      "disposition": "adapted",
+      "fit": "Similar behavior contract; different framework version",
+      "reason": "Why the experience was adapted",
+      "changed_decision": true
+    }
+  ],
+  "strategy": {
+    "selected": ["targeted-test-generation", "focused-repair"],
+    "omitted": [{"activity": "mutation-analysis", "reason": "Not useful for this task question"}],
+    "rationale": "Evidence-based reason for the strategy",
+    "actions": ["Generated a focused regression test", "Applied a repair"],
+    "decision_trace": [
+      {
+        "event_id": "decision-1",
+        "event_type": "selection",
+        "evidence_available": ["Observed baseline failure in a relevant test"],
+        "decision": "Generate a focused regression test",
+        "concise_rationale": "The current suite does not express the failing behavior",
+        "expected_information": "Confirm whether the failure is tied to the reported input",
+        "observed_result": "Test failed on buggy baseline for the reported behavior",
+        "plan_update": "Proceed to a focused repair"
+      },
+      {
+        "event_id": "decision-2",
+        "event_type": "memory-transfer",
+        "evidence_available": ["Prior record describes a related behavior contract"],
+        "decision": "Adapt the prior test-first strategy",
+        "concise_rationale": "The behavior is similar but the framework version differs",
+        "expected_information": "Check local test conventions before applying the idea",
+        "observed_result": "Local fixture conventions differ",
+        "plan_update": "Keep the test-first approach and use the local fixture pattern"
+      }
+    ]
+  },
+  "changes": {
+    "generated_tests": [{"path": "tests/test_example.py", "buggy_baseline": "failed as intended", "post_repair": "passed"}],
+    "modified_files": ["src/example.py"],
+    "patch_artifact": "artifact-reference-or-null"
+  },
+  "validation": {
+    "commands_and_results": ["pytest path/to/focused_test.py: passed"],
+    "independent_oracle": "passed / failed / not run / not applicable",
+    "regressions": [],
+    "mutation_evidence": null
+  },
+  "result": {
+    "status": "success",
+    "limitations": [],
+    "elapsed_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "tool_calls": null
+  },
+  "transferability": {
+    "reusable_knowledge": "A cautious, evidence-supported observation",
+    "conditions": ["Condition required for transfer"],
+    "cautions": ["Context difference that may change the result"]
+  }
+}
