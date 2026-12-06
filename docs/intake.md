@@ -162,6 +162,34 @@ Limitation: the check is lexical. If the buggy file already uses the fix's vocab
 method), a description such as "shield the cleanup" is *not* flagged. The model-based check
 (F3, above) covers meaning; the human reviewer remains responsible.
 
+## End-to-end validation (phase F4)
+
+Two tasks were created entirely by intake (`asr task create` -> curator review -> `asr task
+approve`) and run with the unchanged experiment pipeline (`asr run`, Claude Code / Sonnet). The
+curator steps were done by Claude on the user's instruction to proceed autonomously; this is
+recorded in each task's history.
+
+| Task | Source | Curation | Experiment |
+|---|---|---|---|
+| `anyio-d517ee1` (fix `f8b9f01`, asyncio Lock/Semaphore waiters after cancellation; development) | changelog | lexical + model check flagged the mechanism ("cancelled waiters left queued during release") -> rewritten to the symptom (`tasks_waiting` stays 1, later acquires hang) -> model check: none | **agent-completed**: test reproduces, repair validated, hidden tests pass on the repair, regression clean; upstream mutants of the fix: agent test 12/14, hidden tests 0/14 (`results/anyio/f4-anyio-d517ee1-1`) |
+| `httpcore-bfe97bc` (fix `c353ce2`, pool timeout 0; held-out) | model (changelog "Fix pool timeout edge-case." too vague) | the model description described a race and was rated a hint; the hidden test shows a simpler symptom (pool timeout 0 fails on an idle pool) -> rewritten -> model check: none | **agent-incomplete**: the agent test reproduces the bug but 2 of 6 cases also fail on the upstream fix (over-specified); no repair passed it (`results/httpcore/f4-httpcore-bfe97bc-2`) |
+
+Defects found by the end-to-end runs and fixed in F4:
+
+1. issue retrieval took `#123` from an example `Fixes #123` inside an HTML comment of the PR
+   template -> comments stripped before parsing; issues closed more than a day before the fix
+   are skipped;
+2. the model-based leakage verdict was stale immediately (GitHub `\r\n` line endings changed by
+   the TOML round trip) -> line endings normalised in retrieved text and in the description hash;
+3. multi-author changelog credits "(PR by @a, @b and @c)" were not removed -> generalised;
+4. a repair answer whose edit had no `file` crashed the experiment (`KeyError`, run
+   `f4-httpcore-bfe97bc-1`, kept as evidence) -> malformed repair answers are failed attempts
+   (`asr.agent.repair._reply`, regression test in `tests/test_pipeline_e2e.py`).
+
+Observations: a model-written description needs the same scrutiny as a changelog (it was partly
+wrong); hidden upstream tests can be weak at killing mutants of their own fix (0/14 for
+`f8b9f01`), which supports measuring test quality by mutation rather than by the oracle alone.
+
 ## What is versioned
 
 | Versioned (small, evidence) | Not versioned (git-ignored `workspace/`) |
@@ -191,6 +219,6 @@ never overwrites a task or oracle it did not create, nor an approved task.
 | F1 | mining, verification, drafts, terminal review/approval | done |
 | F2 | profile + installation (`uv` in Docker, date-bounded dependencies, package install, blockers) | done |
 | F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | done |
-| F4 | end-to-end runs on intake tasks (anyio, httpcore) | planned |
+| F4 | end-to-end runs on intake tasks (anyio, httpcore) | done |
 | F5 | web UI wizard over `asr.intake.service` | planned |
 | F6 | exploratory mode (scan, findings, confirmed/unconfirmed outcomes) | planned |

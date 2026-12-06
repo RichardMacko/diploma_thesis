@@ -1,0 +1,92 @@
+{
+  "label": "hidden-tests-on-buggy",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04b58a00>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 220, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 225, in test_cancelled_after_acquire\n    |     assert lock.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\n    |  +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04b58a00>.statistics\n    +------------------------------------",
+      "seconds": 0.616
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04db09b0>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 220, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 225, in test_cancelled_after_acquire\n    |     assert lock.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\n    |  +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04db09b0>.statistics\n    +------------------------------------",
+      "seconds": 0.279
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04db1950>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 220, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 225, in test_cancelled_after_acquire\n    |     assert lock.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\n    |  +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Lock object at 0x762b04db1950>.statistics\n    +------------------------------------",
+      "seconds": 0.167
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d467b0>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 679, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d467b0>.statistics\n    +------------------------------------",
+      "seconds": 0.184
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d377d0>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 679, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d377d0>.statistics\n    +------------------------------------",
+      "seconds": 0.25
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d34cb0>.statistics') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 679, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d34cb0>.statistics\n    +------------------------------------",
+      "seconds": 0.171
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 6.61,
+  "output_tail": "  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d467b0>.statistics\n    +------------------------------------\n__________ TestSemaphore.test_cancelled_after_acquire[asyncio+uvloop] __________\n  + Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 679, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d377d0>.statistics\n    +------------------------------------\n__________ TestSemaphore.test_cancelled_after_acquire[asyncio+eager] ___________\n  + Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_synchronization.py\", line 679, in test_cancelled_after_acquire\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_synchronization.py\", line 684, in test_cancelled_after_acquire\n    |     assert semaphore.statistics().tasks_waiting == 0\n    | AssertionError: assert 1 == 0\n    |  +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\n    |  +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\n    |  +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x762b04d34cb0>.statistics\n    +------------------------------------\n=========================== short test summary info ============================\nFAILED tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio]\nFAILED tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+uvloop]\nFAILED tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+eager]\nFAILED tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio]\nFAILED tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+uvloop]\nFAILED tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+eager]\n6 failed, 2 passed in 3.15s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\035-hidden-tests-on-buggy",
+  "selection": [
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "counts": {
+    "failed": 6,
+    "passed": 2
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "executor": "docker"
+}

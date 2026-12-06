@@ -1,0 +1,88 @@
+{
+  "label": "repair-a1-repaired#2",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.061
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.02
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.022
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[asyncio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "httpcore.RemoteProtocolError: Server disconnected without sending a response.\n        self, timeout: Optional[float] = None\n    ) -> Union[h11.Event, Type[h11.PAUSED]]:\n        while True:\n            with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):\n                event = self._h11_state.next_event()\n    \n            if event is h11.NEED_DATA:\n                data = await self._network_stream.read(\n                    self.READ_NUM_BYTES, timeout=timeout\n                )\n    \n                # If we feed this case through h11 we'll raise an exception like:\n                #\n                #     httpcore.RemoteProtocolError: can't handle event type\n                #     ConnectionClosed when role=SERVER and state=SEND_RESPONSE\n                #\n                # Which is accurate, but not very informative from an end-user\n                # perspective. Instead we handle this case distinctly and treat\n                # it as a ConnectError.\n                if data == b\"\" and self._h11_state.their_state == h11.SEND_RESPONSE:\n                    msg = \"Server disconnected without sending a response.\"\n>                   raise RemoteProtocolError(msg)\nE                   httpcore.RemoteProtocolError: Server disconnected without sending a response.\n\nhttpcore/_async/http11.py:209: RemoteProtocolError",
+      "seconds": 0.02
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[trio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "httpcore.RemoteProtocolError: Server disconnected without sending a response.\n        self, timeout: Optional[float] = None\n    ) -> Union[h11.Event, Type[h11.PAUSED]]:\n        while True:\n            with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):\n                event = self._h11_state.next_event()\n    \n            if event is h11.NEED_DATA:\n                data = await self._network_stream.read(\n                    self.READ_NUM_BYTES, timeout=timeout\n                )\n    \n                # If we feed this case through h11 we'll raise an exception like:\n                #\n                #     httpcore.RemoteProtocolError: can't handle event type\n                #     ConnectionClosed when role=SERVER and state=SEND_RESPONSE\n                #\n                # Which is accurate, but not very informative from an end-user\n                # perspective. Instead we handle this case distinctly and treat\n                # it as a ConnectError.\n                if data == b\"\" and self._h11_state.their_state == h11.SEND_RESPONSE:\n                    msg = \"Server disconnected without sending a response.\"\n>                   raise RemoteProtocolError(msg)\nE                   httpcore.RemoteProtocolError: Server disconnected without sending a response.\n\nhttpcore/_async/http11.py:209: RemoteProtocolError",
+      "seconds": 0.025
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_on_idle_pool_returns_response",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.017
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.019
+    }
+  ],
+  "seconds": 3.19,
+  "output_tail": "            assert third.status == 200, \"pool unusable after PoolTimeout\"\n            fourth_ok = True\n            try:\n>               await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n\ntests/test_asr_generated.py:125: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nhttpcore/_async/interfaces.py:43: in request\n    response = await self.handle_async_request(request)\nhttpcore/_async/connection_pool.py:256: in handle_async_request\n    raise exc\nhttpcore/_async/connection_pool.py:240: in handle_async_request\n    response = await connection.handle_async_request(request)\nhttpcore/_async/connection.py:90: in handle_async_request\n    return await self._connection.handle_async_request(request)\nhttpcore/_async/http11.py:116: in handle_async_request\n    raise exc\nhttpcore/_async/http11.py:95: in handle_async_request\n    ) = await self._receive_response_headers(**kwargs)\nhttpcore/_async/http11.py:159: in _receive_response_headers\n    event = await self._receive_event(timeout=timeout)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <AsyncHTTP11Connection ['https://example.com:443', CLOSED, Request Count: 3]>\ntimeout = None\n\n    async def _receive_event(\n        self, timeout: Optional[float] = None\n    ) -> Union[h11.Event, Type[h11.PAUSED]]:\n        while True:\n            with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):\n                event = self._h11_state.next_event()\n    \n            if event is h11.NEED_DATA:\n                data = await self._network_stream.read(\n                    self.READ_NUM_BYTES, timeout=timeout\n                )\n    \n                # If we feed this case through h11 we'll raise an exception like:\n                #\n                #     httpcore.RemoteProtocolError: can't handle event type\n                #     ConnectionClosed when role=SERVER and state=SEND_RESPONSE\n                #\n                # Which is accurate, but not very informative from an end-user\n                # perspective. Instead we handle this case distinctly and treat\n                # it as a ConnectError.\n                if data == b\"\" and self._h11_state.their_state == h11.SEND_RESPONSE:\n                    msg = \"Server disconnected without sending a response.\"\n>                   raise RemoteProtocolError(msg)\nE                   httpcore.RemoteProtocolError: Server disconnected without sending a response.\n\nhttpcore/_async/http11.py:209: RemoteProtocolError\n---------------------- generated xml file: /out/junit.xml ----------------------\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[asyncio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[trio]\n2 failed, 6 passed in 1.16s\n\n/usr/local/lib/python3.10/site-packages/trio/_core/_multierror.py:511: RuntimeWarning: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.\n  warnings.warn(",
+  "log_dir": "<workspace>\\projects\\httpcore\\shadow\\experiments\\f4-httpcore-bfe97bc-2\\executions\\005-repair-a1-repaired-2",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 6,
+    "failed": 2
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

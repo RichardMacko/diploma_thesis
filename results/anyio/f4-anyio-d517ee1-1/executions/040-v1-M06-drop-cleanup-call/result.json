@@ -1,0 +1,483 @@
+{
+  "label": "v1-M06-drop-cleanup-call",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.485
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.185
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.179
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.228
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.284
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.255
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.317
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.13
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.173
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.202
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.307
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.274
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.175
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.242
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.241
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.318
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.319
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.263
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.273
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.293
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.283
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.375
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.438
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.377
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.318
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.127
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.134
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.221
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.208
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.122
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.117
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.097
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.099
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.167
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.172
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.106
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.091
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nassert False\n +  where False = <built-in method done of _asyncio.Task object at 0x7439ea836830>()\n +    where <built-in method done of _asyncio.Task object at 0x7439ea836830> = <Task pending name='Task-194' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439ea836830>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439ea836830> = <Task pending name='Task-194' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.294
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nassert False\n +  where False = <built-in method done of _asyncio.Task object at 0x7439eae10d60>()\n +    where <built-in method done of _asyncio.Task object at 0x7439eae10d60> = <Task pending name='Task-206' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439eae10d60>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439eae10d60> = <Task pending name='Task-206' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done",
+      "seconds": 0.261
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.381
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nassert False\n +  where False = <built-in method done of _asyncio.Task object at 0x7439ea868c00>()\n +    where <built-in method done of _asyncio.Task object at 0x7439ea868c00> = <Task pending name='None' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future pen...p()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.done\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439ea868c00>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439ea868c00> = <Task pending name='None' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future pen...p()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.done",
+      "seconds": 0.168
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.316
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 15.42,
+  "output_tail": "......................................................ssF.F.F.ss         [100%]\n=================================== FAILURES ===================================\n_______ test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock] _______\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439ea836830>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439ea836830> = <Task pending name='Task-194' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done\n___ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock] ____\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439eae10d60>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439eae10d60> = <Task pending name='Task-206' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future...task_wakeup()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /work/tests/test_asr_generated.py:290>.done\n____ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock] ____\ntests/test_asr_generated.py:307: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].done(), (\nE   AssertionError: hand-off invariant violated: the next waiter was never woken after the waiter holding the hand-off was cancelled\nE   assert False\nE    +  where False = <built-in method done of _asyncio.Task object at 0x7439ea868c00>()\nE    +    where <built-in method done of _asyncio.Task object at 0x7439ea868c00> = <Task pending name='None' coro=<_native_waiter() running at /work/tests/test_asr_generated.py:51> wait_for=<Future pen...p()] created at /work/src/anyio/_backends/_asyncio.py:1877> created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.done\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]\n3 failed, 57 passed, 4 skipped in 12.41s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\040-v1-M06-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 57,
+    "skipped": 4,
+    "failed": 3
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

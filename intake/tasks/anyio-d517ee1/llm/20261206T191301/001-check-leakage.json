@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ee16480..a51a150 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1880,14 +1880,16 @@ class Lock(BaseLock):\n         try:\n             await fut\n         except CancelledError:\n-            self._waiters.remove(item)\n-            if self._owner_task is task:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(item)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n \n-        self._waiters.remove(item)\n-\n     def acquire_nowait(self) -> None:\n         task = cast(asyncio.Task, current_task())\n         if self._owner_task is None and not self._waiters:\n@@ -1906,11 +1908,17 @@ class Lock(BaseLock):\n         if self._owner_task != current_task():\n             raise RuntimeError(\"The current task is not holding this lock\")\n \n-        for task, fut in self._waiters:\n-            if not fut.cancelled():\n-                self._owner_task = task\n-                fut.set_result(None)\n-                return\n+        # A cancelled waiter that already received ownership removes itself from\n+        # _waiters before calling release(); any cancelled waiter still queued here\n+        # was cancelled before being woken, so drop it.\n+        while self._waiters:\n+            task, fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            self._owner_task = task\n+            fut.set_result(None)\n+            return\n \n         self._owner_task = None\n \n@@ -1965,9 +1973,12 @@ class Semaphore(BaseSemaphore):\n         try:\n             await fut\n         except CancelledError:\n-            try:\n-                self._waiters.remove(fut)\n-            except ValueError:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(fut)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n@@ -1982,11 +1993,13 @@ class Semaphore(BaseSemaphore):\n         if self._max_value is not None and self._value == self._max_value:\n             raise ValueError(\"semaphore released too many times\")\n \n-        for fut in self._waiters:\n-            if not fut.cancelled():\n-                fut.set_result(None)\n-                self._waiters.remove(fut)\n-                return\n+        while self._waiters:\n+            fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            fut.set_result(None)\n+            return\n \n         self._value += 1\n \n\n\nBug report shown to the agent:\nTitle: Cancelled waiters can leave anyio Lock and Semaphore in an inconsistent state on asyncio\n\nOn the asyncio backend, cancelling tasks that are waiting in `Lock.acquire()` or `Semaphore.acquire()`\nwhile the primitive is contended can leave the primitive in an inconsistent state.\n\nObserved: after such a cancellation, `lock.statistics().tasks_waiting` (or\n`semaphore.statistics().tasks_waiting`) still reports a waiting task although no task is waiting\nany more, and in real applications later `acquire()` calls can block forever.\n\nExpected: a cancelled waiter must not affect the primitive. Once it has been cancelled it is no\nlonger counted as waiting, and other tasks can acquire the lock / semaphore as usual. The trio\nbackend behaves correctly.",
+  "prompt_sha256": "28479fa319ddb4a70a30b08cf414125d9fe9a95e995dbcd23ec0f982a117726a",
+  "response": {
+    "text": "{\"verdict\": \"none\", \"findings\": []}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.01073,
+    "input_tokens": 2641,
+    "output_tokens": 17,
+    "seconds": 2.89,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 17,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2639,
+          "webSearchRequests": 0,
+          "costUSD": 0.01073,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2639,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "38ff83de-16ab-442c-841a-812fee21f1a2",
+      "num_turns": 1
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "framework_imports": {
+    "trio": 5,
+    "anyio": 5
+  },
+  "test_infrastructure": [],
+  "mentioned_identifiers": [
+    "httpcore.PoolTimeout",
+    "ConnectionPool",
+    "PoolTimeout",
+    "Setting",
+    "However",
+    "Example",
+    "AsyncConnectionPool",
+    "Sending",
+    "Expected",
+    "Requests"
+  ],
+  "definition_locations": [
+    {
+      "identifier": "httpcore.PoolTimeout",
+      "file": "httpcore/_exceptions.py",
+      "line": 49
+    },
+    {
+      "identifier": "ConnectionPool",
+      "file": "httpcore/_sync/connection_pool.py",
+      "line": 39
+    },
+    {
+      "identifier": "PoolTimeout",
+      "file": "httpcore/_exceptions.py",
+      "line": 49
+    },
+    {
+      "identifier": "AsyncConnectionPool",
+      "file": "httpcore/_async/connection_pool.py",
+      "line": 39
+    }
+  ],
+  "candidate_files": [
+    "httpcore/_exceptions.py",
+    "httpcore/_sync/connection_pool.py",
+    "httpcore/_async/connection_pool.py"
+  ],
+  "interruption_facts": [
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool._attempt_to_acquire_connection: 1 await point(s): `await connection.aclose()`, no shielded await",
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool._close_expired_connections: 2 await point(s): `await connection.aclose()`; `await connection.aclose()`, no shielded await",
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool.handle_async_request: 6 await point(s): `await self._close_expired_connections()`; `await self._attempt_to_acquire_connection(status)`; `await status.wait_for_connection(timeout=timeout)`; `await connection.handle_async_request(request)`; `await self.response_closed(status)`; `await self._attempt_to_acquire_connection(status)`, handlers: BaseException, ConnectionNotAvailable, BaseException, no shielded await",
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool.response_closed: 2 await point(s): `await self._close_expired_connections()`; `await self._attempt_to_acquire_connection(status)`, no shielded await",
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool.aclose: 1 await point(s): `await connection.aclose()`, no shielded await",
+    "httpcore/_async/connection_pool.py :: AsyncConnectionPool.__aexit__: 1 await point(s): `await self.aclose()`, no shielded await"
+  ],
+  "features": {
+    "frameworks": [
+      "anyio",
+      "trio"
+    ],
+    "keywords": [
+      "connection",
+      "pool",
+      "timeout"
+    ],
+    "resources": [
+      "connection",
+      "pool"
+    ],
+    "interruption_types": [
+      "exception",
+      "timeout"
+    ]
+  },
+  "source_file_count": 33,
+  "test_file_count": 20
+}

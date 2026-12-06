@@ -1,0 +1,26 @@
+{
+  "restored_invariants": [
+    "no-hang: acquire()/acquire_nowait() on a free Lock or Semaphore no longer blocks or raises WouldBlock just because only cancelled, not-yet-removed waiter entries sit in the queue",
+    "state-consistent: statistics().tasks_waiting counts only live (non-cancelled) waiters, so it is 0 once all waiters are cancelled",
+    "Indirectly: a free primitive stays free and usable after waiters are cancelled (checked by the _is_free assertions in the tests)"
+  ],
+  "mechanism": "The patch adds _has_live_waiters() (any(not fut.cancelled() ...)) and uses it in place of `not self._waiters` in the fast-path conditions of Lock.acquire, Lock.acquire_nowait and Semaphore.acquire. Lock.statistics() and Semaphore.statistics() now count only waiters whose future is not cancelled. The cancellation handlers and release() are not modified, so this is a read-side filter. Stale entries stay in the deque until the cancelled task runs its handler. The fix works only because every read site skips them.",
+  "non_interrupted_path_risk": "Low for semantics. With no cancelled futures, any(not fut.cancelled()) is equivalent to `bool(self._waiters)`, and the statistics count equals len(). Hand-off futures that are done with a result are not cancelled, so they still count as live, as before. The cost changes: the truthiness check was O(1) and is now O(n) in the number of waiters on each acquire attempt, and statistics() is O(n). The cost is negligible for small queues but could matter under heavy contention. A new acquirer may now jump ahead of cancelled entries that have not yet been removed. This is harmless, since those waiters are dead.",
+  "sibling_paths": [
+    "Lock.release() and Semaphore.release() are not in the diff. I cannot see their code. If they pick waiters[0] or popleft() and call fut.set_result(None) without checking cancelled(), a head waiter cancelled natively via task.cancel() (which cancels the awaited future immediately) before release would give InvalidStateError or a lost wake-up. The generated tests avoid this case. The anyio scope.cancel() path delivers task.cancel() later, and the native test cancels only after release.",
+    "The cancellation handlers in Lock.acquire and Semaphore.acquire (token/future removal and the 'release if already handed off' logic) are unchanged. A Semaphore handler that releases on fut.done() would also fire for a cancelled future. I cannot verify from the diff that this does not over-increment the value.",
+    "CapacityLimiter (asyncio) keeps its own waiter bookkeeping (borrower-to-future), and its statistics and acquire paths may have the same stale cancelled-waiter symptom. It was not touched.",
+    "Condition and Event are built on or near these primitives. They were not examined.",
+    "Any other place that reads len(self._waiters) or truthiness of the waiter queue (e.g. Lock.locked-like checks, debug or repr code) was not updated."
+  ],
+  "unverified": [
+    "Only the asyncio backend was exercised. Trio was not tested, and the tests' _require_asyncio helper skips asyncio-only scenarios on other backends. The uvloop event loop was not tested.",
+    "Python versions and platforms: only one environment appears to have been run. Differences in task.cancel() or uncancel semantics between Python versions (3.11+ vs older) are not covered.",
+    "The release()-with-already-cancelled-head-waiter path (native cancel before release) is not tested, so a possible InvalidStateError or lost wake-up is unverified either way.",
+    "The mutation score of 1.0 covers only 16 mutants and measures the generated test against this patch. It does not show the absence of other defects.",
+    "The test test_cancel_after_handoff_passes_ownership_to_next_waiter has a loop that always breaks after one iteration and a weak final disjunction (`cancelled_caught or 'w0' in order`). Its coverage is weaker than its structure suggests.",
+    "No concurrency stress or fairness test under many waiters was run. Preserved FIFO order is checked only for 4 waiters with one cancellation.",
+    "Existing tests (235 passing) show no regression in tests/test_synchronization.py but are not proof of correctness. Nothing was measured for the added O(n) cost."
+  ],
+  "confidence": "medium"
+}

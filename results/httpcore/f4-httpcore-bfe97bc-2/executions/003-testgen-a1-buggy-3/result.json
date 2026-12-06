@@ -1,0 +1,88 @@
+{
+  "label": "testgen-a1-buggy#3",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 on an idle pool raised PoolTimeout although no waiting was necessary\n\nhttpcore/_exceptions.py:14: PoolTimeout\n\nDuring handling of the above exception, another exception occurred:\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_on_idle_pool_returns_response():\n        \"\"\"\n        Invariant: with pool timeout 0 on an idle pool, a request that can be served\n        immediately returns its response and does not raise PoolTimeout.\n        \"\"\"\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            try:\n                response = await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 on an idle pool raised \"\n                    \"PoolTimeout although no waiting was necessary\"\n                )\nE               Failed: invariant violated: pool timeout 0 on an idle pool raised PoolTimeout although no waiting was necessary\n\ntests/test_asr_generated.py:49: Failed",
+      "seconds": 0.048
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 on an idle pool raised PoolTimeout although no waiting was necessary\n\nhttpcore/_exceptions.py:14: PoolTimeout\n\nDuring handling of the above exception, another exception occurred:\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_on_idle_pool_returns_response():\n        \"\"\"\n        Invariant: with pool timeout 0 on an idle pool, a request that can be served\n        immediately returns its response and does not raise PoolTimeout.\n        \"\"\"\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            try:\n                response = await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 on an idle pool raised \"\n                    \"PoolTimeout although no waiting was necessary\"\n                )\nE               Failed: invariant violated: pool timeout 0 on an idle pool raised PoolTimeout although no waiting was necessary\n\ntests/test_asr_generated.py:49: Failed",
+      "seconds": 0.019
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 raised PoolTimeout although an idle connection was available\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_reusing_idle_connection_succeeds():\n        \"\"\"\n        Invariant: with pool timeout 0, an already idle keep-alive connection is\n        reused immediately without PoolTimeout.\n        \"\"\"\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            first = await pool.request(\"GET\", URL)\n            assert first.status == 200\n            assert pool.connections[0].is_idle()\n    \n            try:\n                second = await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 raised PoolTimeout although \"\n                    \"an idle connection was available\"\n                )\nE               Failed: invariant violated: pool timeout 0 raised PoolTimeout although an idle connection was available\n\ntests/test_asr_generated.py:76: Failed",
+      "seconds": 0.021
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 raised PoolTimeout although an idle connection was available\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_reusing_idle_connection_succeeds():\n        \"\"\"\n        Invariant: with pool timeout 0, an already idle keep-alive connection is\n        reused immediately without PoolTimeout.\n        \"\"\"\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            first = await pool.request(\"GET\", URL)\n            assert first.status == 200\n            assert pool.connections[0].is_idle()\n    \n            try:\n                second = await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 raised PoolTimeout although \"\n                    \"an idle connection was available\"\n                )\nE               Failed: invariant violated: pool timeout 0 raised PoolTimeout although an idle connection was available\n\ntests/test_asr_generated.py:76: Failed",
+      "seconds": 0.021
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: invariant violated: PoolTimeout on an idle pool after earlier timeout\nassert False\n                    \"by the failed request\"\n                )\n    \n                await busy_response.aread()\n    \n            # First response finished: connection is back in the pool and idle.\n            assert len(pool.connections) == 1\n            assert pool.connections[0].is_idle(), \"connection slot leaked after timeout\"\n    \n            # Pool remains usable, both without a timeout and with pool=0.\n            third = await pool.request(\"GET\", URL)\n            assert third.status == 200, \"pool unusable after PoolTimeout\"\n            fourth_ok = True\n            try:\n                await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n                fourth_ok = False\n            # (Mock stream may be exhausted of data here; only PoolTimeout matters.)\n>           assert fourth_ok, (\n                \"invariant violated: PoolTimeout on an idle pool after earlier timeout\"\n            )\nE           AssertionError: invariant violated: PoolTimeout on an idle pool after earlier timeout\nE           assert False\n\ntests/test_asr_generated.py:129: AssertionError",
+      "seconds": 0.028
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: invariant violated: PoolTimeout on an idle pool after earlier timeout\nassert False\n                    \"by the failed request\"\n                )\n    \n                await busy_response.aread()\n    \n            # First response finished: connection is back in the pool and idle.\n            assert len(pool.connections) == 1\n            assert pool.connections[0].is_idle(), \"connection slot leaked after timeout\"\n    \n            # Pool remains usable, both without a timeout and with pool=0.\n            third = await pool.request(\"GET\", URL)\n            assert third.status == 200, \"pool unusable after PoolTimeout\"\n            fourth_ok = True\n            try:\n                await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n                fourth_ok = False\n            # (Mock stream may be exhausted of data here; only PoolTimeout matters.)\n>           assert fourth_ok, (\n                \"invariant violated: PoolTimeout on an idle pool after earlier timeout\"\n            )\nE           AssertionError: invariant violated: PoolTimeout on an idle pool after earlier timeout\nE           assert False\n\ntests/test_asr_generated.py:129: AssertionError",
+      "seconds": 0.023
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_on_idle_pool_returns_response",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.016
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.018
+    }
+  ],
+  "seconds": 3.82,
+  "output_tail": "        - After PoolTimeout no connection stays assigned to the failed request and the\n          slot is not leaked: later requests succeed and the pool closes.\n        \"\"\"\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            async with pool.stream(\"GET\", URL) as busy_response:\n                assert busy_response.status == 200\n                assert len(pool.connections) == 1\n                assert not pool.connections[0].is_idle()\n    \n                with pytest.raises(PoolTimeout):\n                    await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n    \n                # The failed request must not have left an extra/leaked connection\n                # and must not have taken over or released the busy connection.\n                assert len(pool.connections) == 1, (\n                    \"invariant violated: failed request left an extra connection \"\n                    \"in pool.connections\"\n                )\n                assert not pool.connections[0].is_idle(), (\n                    \"invariant violated: the in-use connection was released/stolen \"\n                    \"by the failed request\"\n                )\n    \n                await busy_response.aread()\n    \n            # First response finished: connection is back in the pool and idle.\n            assert len(pool.connections) == 1\n            assert pool.connections[0].is_idle(), \"connection slot leaked after timeout\"\n    \n            # Pool remains usable, both without a timeout and with pool=0.\n            third = await pool.request(\"GET\", URL)\n            assert third.status == 200, \"pool unusable after PoolTimeout\"\n            fourth_ok = True\n            try:\n                await pool.request(\"GET\", URL, extensions=POOL_ZERO)\n            except PoolTimeout:\n                fourth_ok = False\n            # (Mock stream may be exhausted of data here; only PoolTimeout matters.)\n>           assert fourth_ok, (\n                \"invariant violated: PoolTimeout on an idle pool after earlier timeout\"\n            )\nE           AssertionError: invariant violated: PoolTimeout on an idle pool after earlier timeout\nE           assert False\n\ntests/test_asr_generated.py:129: AssertionError\n---------------------- generated xml file: /out/junit.xml ----------------------\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[asyncio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_returns_response[trio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[asyncio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_reusing_idle_connection_succeeds[trio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[asyncio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[trio]\n6 failed, 2 passed in 1.69s\n\n/usr/local/lib/python3.10/site-packages/trio/_core/_multierror.py:511: RuntimeWarning: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.\n  warnings.warn(",
+  "log_dir": "<workspace>\\projects\\httpcore\\shadow\\experiments\\f4-httpcore-bfe97bc-2\\executions\\003-testgen-a1-buggy-3",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 6,
+    "passed": 2
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

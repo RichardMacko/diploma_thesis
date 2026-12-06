@@ -1,0 +1,483 @@
+{
+  "label": "v1-M07-swallow-cancellation",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ValueError(\"(<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.536
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.153
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.183
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.183
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ValueError(\"(<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.22
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.213
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.265
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.307
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ValueError(\"(<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.175
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.165
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.209
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.181
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.022
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.189
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.19
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.278
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.275
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.184
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.26
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.25
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:895>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.35
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.457
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------",
+      "seconds": 0.288
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.254
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.299
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.292
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.396
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.44
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.3
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.273
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.101
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.103
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.171
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.179
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.094
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.143
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.143
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.259
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.258
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.34
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.346
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=Val...rk/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=Val...rk/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled",
+      "seconds": 0.248
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.252
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 15.82,
+  "output_tail": "    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 44, in _waiter\n    |     await prim.acquire()\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1889, in acquire\n    |     self._waiters.remove(item)\n    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^\n    | ValueError: (<Task cancelling name='tests.test_asr_generated._waiter' coro=<TaskHandle._run_coro() running at /work/src/anyio/_core/_tasks.py:278> cb=[TaskGroup._spawn.<locals>.task_done() at /work/src/anyio/_backends/_asyncio.py:832] created at /work/src/anyio/_backends/_asyncio.py:893>, <Future cancelled created at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\n    +------------------------------------\n_______ test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock] _______\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a53bc20> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled\n___ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock] ____\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b45d0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception...ted at /work/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /work/tests/test_asr_generated.py:290>.cancelled\n____ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock] ____\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x793c0a3b4cb0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=Val...rk/src/anyio/_backends/_asyncio.py:1877>) is not in deque\") created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]\n15 failed, 45 passed, 4 skipped in 12.80s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\041-v1-M07-swallow-cancellation",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 15,
+    "passed": 45,
+    "skipped": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

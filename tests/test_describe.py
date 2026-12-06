@@ -30,11 +30,15 @@ class FakeTransport:
 def _routes(fix_sha):
     return {
         "/repos/owner/toy/pulls/7": (200, {"number": 7, "title": "Release the slot in a finally block",
-                                           "body": "This adds try/finally around the job.\n\nFixes #3"}),
+                                           "body": "<!-- template: Fixes #123 -->\r\nThis adds try/finally around "
+                                                   "the job.\r\n\r\nFixes #2, fixes #3"}),
+        "/repos/owner/toy/issues/2": (200, {"number": 2, "title": "old", "body": "old issue",
+                                            "closed_at": "2001-01-01T00:00:00Z"}),
+        "/repos/owner/toy/issues/123": (200, {"number": 123, "title": "template example", "body": "x"}),
         "/repos/owner/toy/issues/3": (200, {
             "number": 3, "html_url": "https://github.com/owner/toy/issues/3", "title": "Pool slot lost after cancel",
             "labels": [{"name": "bug"}],
-            "body": "<!-- please fill the template -->\nWhen a job is cancelled the pool never gets its slot back.\n"
+            "body": "<!-- please fill the template -->\r\nWhen a job is cancelled the pool never gets its slot back.\r\n"
                     f"Seems related to {fix_sha[:10]} and #7.\n\nExpected: available == 1 after cancellation."}),
     }
 
@@ -46,7 +50,7 @@ def test_redaction_of_fix_references():
     out, notes = describe.redact(describe._rst_to_text(text), fix)
     assert "1316" not in out and "f6a15f6" not in out and "PR by" not in out
     assert "#1300" in out and "`TemporaryDirectory.cleanup()`" in out
-    assert notes == ["fix commit id removed", "reference to the fix PR #1316 removed"]
+    assert notes == ["fix commit id removed", "reference to the fix PR #1316 removed", "contributor credits removed"]
 
 
 def test_linked_issues():
@@ -78,7 +82,8 @@ def test_issue_description_is_redacted_and_links_stay_hidden(toy):  # noqa: F811
     gh = GitHub(fetch=FakeTransport(_routes(toy["fix"])))
     data = service.create_task("toy", toy["fix"], task_id="toy-desc", reruns=1, github=gh)
     d = data["description"]
-    assert d["source"] == "issue" and d["title"] == "Pool slot lost after cancel"
+    assert d["source"] == "issue" and d["title"] == "Pool slot lost after cancel"   # not #123 (comment), not #2 (closed earlier)
+    assert "\r" not in d["report"]
     assert "template" not in d["report"] and toy["fix"][:10] not in d["report"] and "#7" not in d["report"]
     assert data["links"]["issue"] == "https://github.com/owner/toy/issues/3"
     task_text = (toy["root"] / "tasks" / "toy-desc" / "task.toml").read_text(encoding="utf-8")
@@ -115,6 +120,7 @@ def test_model_description_and_model_leakage_check(toy):  # noqa: F811
     describe_prompt = next(p for purpose, p in prov.requests if purpose == "describe-bug")
     assert "test_cancel_releases_slot" not in describe_prompt          # hidden test names never reach the model
     assert d["model_leakage"]["verdict"] == "none"
+    assert not any("stale" in f["message"] for f in data["leakage"]["findings"])
     assert any(f["field"] == "model" and f["severity"] == "info" for f in data["leakage"]["findings"])
     llm_dir = toy["root"] / "intake" / "tasks" / "toy-model" / "llm"
     assert len(list(llm_dir.rglob("*-describe-bug.json"))) == 1

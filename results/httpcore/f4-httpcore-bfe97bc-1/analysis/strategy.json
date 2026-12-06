@@ -1,0 +1,90 @@
+{
+  "candidates": [
+    {
+      "name": "timeout-expiry",
+      "score": 5,
+      "reasons": [
+        "handles trigger 'timeout'",
+        "matches timing 'before'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Run the operation under an already-expired deadline (move_on_after(0) / fail_after(0)).",
+      "template": "with move_on_after(0):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "pre-cancelled-scope",
+      "score": 3,
+      "reasons": [
+        "matches timing 'before'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Cancel the enclosing scope before invoking the operation; first checkpoint raises.",
+      "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "early-close",
+      "score": 2,
+      "reasons": [
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Consume part of a stream/generator and close it early; check resources are released.",
+      "template": "agen = <operation>()\nawait agen.__anext__()\nawait agen.aclose()\nassert <resource invariant>"
+    },
+    {
+      "name": "exception-injection",
+      "score": 2,
+      "reasons": [
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Make an inner I/O call raise (monkeypatch); check original error surfaces and cleanup ran.",
+      "template": "monkeypatch.setattr(<target>, <attr>, raising_stub)\nwith pytest.raises(<OriginalError>):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "cancel-at-await-point",
+      "score": 1,
+      "reasons": [
+        "framework supported"
+      ],
+      "summary": "Block the operation at a controlled await (Event), cancel from the test, then release.",
+      "template": "async with create_task_group() as tg:\n    tg.start_soon(run_operation_until_blocked)\n    await wait_all_tasks_blocked()\n    tg.cancel_scope.cancel()\nassert <resource invariant>"
+    }
+  ],
+  "shortlist": [
+    "timeout-expiry",
+    "pre-cancelled-scope",
+    "early-close",
+    "exception-injection"
+  ],
+  "choice": {
+    "strategy": "timeout-expiry",
+    "rationale": "The trigger is a timeout, and the defect is that a zero (already-expired) deadline is applied to a wait that needs no waiting. The bug is therefore reproduced by the timeout itself: the public API accepts extensions={'timeout': {'pool': 0}}, which is exactly an already-expired deadline. No scope has to be cancelled from outside, and no timing race is involved. The test drives the pool through its own timeout parameter, so it exercises the real code path (the deadline-based wait in wait_for_connection / the event wrapper) and fails on the buggy code with an unexpected PoolTimeout. Facts vs hypotheses: that PoolTimeout is raised with pool=0 on an idle pool is stated in the report. Which line raises it (a zero-deadline scope around the event wait, or a falsy check on 0) is a hypothesis, and this test does not depend on it. Note the adaptation: the template's `with move_on_after(0)` wrapped around the operation is not used, because it would cancel the whole request and mask the bug. The expired deadline is injected via the pool timeout extension instead.",
+    "rejected": [
+      {
+        "name": "pre-cancelled-scope",
+        "reason": "Cancelling an outer scope before the call would make the request fail for any pool, idle or not, and would test cancellation propagation rather than the reported bug. The report is about the pool's own timeout=0 handling, not external cancellation. It could serve as a secondary check that cancellation still propagates, but it does not reproduce the bug."
+      },
+      {
+        "name": "early-close",
+        "reason": "No stream or generator is closed early. The only close involved is releasing a held response to set up the exhausted-pool case, which is test setup, not the interruption under test."
+      },
+      {
+        "name": "exception-injection",
+        "reason": "No I/O primitive raises. PoolTimeout comes from the pool's own deadline logic on a healthy idle pool, so stubbing I/O to fail would not reach the defect."
+      }
+    ],
+    "invariants_to_assert": [
+      "With pool timeout 0 on an idle pool (max_connections=1), the request succeeds and returns the response; PoolTimeout is not raised.",
+      "With pool timeout 0, PoolTimeout is raised only if no connection can be assigned immediately (for example, the single connection is held by an unclosed response).",
+      "When PoolTimeout is raised, the request is removed from the pool's request queue, so len(pool.connections) and the request queue do not grow with each failed call.",
+      "After a PoolTimeout, the pool remains usable: a later request with no timeout or a generous timeout succeeds and the earlier failure does not occupy a slot.",
+      "Pool timeout of None or a positive value is unchanged: an immediately available connection is served without delay or error.",
+      "Behaviour is the same for the sync ConnectionPool and AsyncConnectionPool, and on both asyncio and trio backends."
+    ],
+    "test_plan": "Arrange: build an AsyncConnectionPool(max_connections=1) over the repository's mock network backend (and the same for the sync ConnectionPool), and parametrise the async test over asyncio and trio using the repo's own backend fixture. Interrupt: send a request with extensions={'timeout': {'pool': 0}} on the idle pool; the zero deadline is the deterministic interruption, with no sleeps or wall-clock timing. Assert that the response is returned (the main regression assertion, which fails on the buggy code with PoolTimeout) and that the pool holds exactly one connection afterwards. Second case: keep the first response open so the single connection is busy, send a second request with pool=0, and assert PoolTimeout is raised (the propagation invariant) and that the failed request is not left in the pool's queue and len(pool.connections) has not grown. Third case: close the first response, then send a request with no timeout or a generous one and assert it succeeds, proving no slot was leaked; also check that pool=None and a positive pool timeout are served on an idle pool without error. Check the failure message of the first case names PoolTimeout, not an import or fixture error, so the test fails because of the interruption."
+  },
+  "template": "with move_on_after(0):\n    await <operation>()\nassert <resource invariant>"
+}

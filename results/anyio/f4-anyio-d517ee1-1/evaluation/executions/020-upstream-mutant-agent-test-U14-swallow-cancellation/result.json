@@ -1,0 +1,483 @@
+{
+  "label": "upstream-mutant-agent-test-U14-swallow-cancellation",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.511
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40014d1df0>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40014d1df0>)",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.243
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4001046cf0>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4001046cf0>)",
+      "seconds": 0.226
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.259
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40013a3950>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40013a3950>)",
+      "seconds": 0.239
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.292
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40013a3d70>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40013a3d70>)",
+      "seconds": 0.297
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.15
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c400107db50>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c400107db50>)",
+      "seconds": 0.163
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released invariant violated: primitive held\nassert False\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40010a1c10>)\ntests/test_asr_generated.py:105: in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    assert _is_free(kind, prim), \"resource-released invariant violated: primitive held\"\nE   AssertionError: resource-released invariant violated: primitive held\nE   assert False\nE    +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c40010a1c10>)",
+      "seconds": 0.235
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.037
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.201
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError(\"resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\\nassert False\\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c400107fb90>)\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 121, in test_state_consistent_after_cancel_release_and_cancellation_handling\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 135, in test_state_consistent_after_cancel_release_and_cancellation_handling\n    |     assert _is_free(kind, prim), (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\n    | assert False\n    |  +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c400107fb90>)\n    +------------------------------------",
+      "seconds": 0.205
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.279
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError(\"resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\\nassert False\\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4001122990>)\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 121, in test_state_consistent_after_cancel_release_and_cancellation_handling\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 135, in test_state_consistent_after_cancel_release_and_cancellation_handling\n    |     assert _is_free(kind, prim), (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\n    | assert False\n    |  +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4001122990>)\n    +------------------------------------",
+      "seconds": 0.27
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.203
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError(\"resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\\nassert False\\n +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4000f6dfd0>)\") [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 121, in test_state_consistent_after_cancel_release_and_cancellation_handling\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 135, in test_state_consistent_after_cancel_release_and_cancellation_handling\n    |     assert _is_free(kind, prim), (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: resource-released invariant violated: a cancelled waiter holds the primitive or the semaphore value was not restored\n    | assert False\n    |  +  where False = _is_free('semaphore', <anyio._backends._asyncio.Semaphore object at 0x7c4000f6dfd0>)\n    +------------------------------------",
+      "seconds": 0.194
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.274
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nassert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\n  \n  At index 0 diff: 'w1' != 'w0'\n  Left contains one more item: 'w3'\n  Use -v to get more diff\ntests/test_asr_generated.py:168: in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n    assert order == [\"w0\", \"w2\", \"w3\"], (\nE   AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nE   assert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\nE     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff",
+      "seconds": 0.26
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.413
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nassert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\n  \n  At index 0 diff: 'w1' != 'w0'\n  Left contains one more item: 'w3'\n  Use -v to get more diff\ntests/test_asr_generated.py:168: in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n    assert order == [\"w0\", \"w2\", \"w3\"], (\nE   AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nE   assert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\nE     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff",
+      "seconds": 0.403
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.315
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nassert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\n  \n  At index 0 diff: 'w1' != 'w0'\n  Left contains one more item: 'w3'\n  Use -v to get more diff\ntests/test_asr_generated.py:168: in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n    assert order == [\"w0\", \"w2\", \"w3\"], (\nE   AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nE   assert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\nE     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff",
+      "seconds": 0.363
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.319
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.291
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.406
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.379
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.286
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.304
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.106
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.198
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.097
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.117
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.093
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.151
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.147
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.087
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.289
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0> = <Task finished name='Task-199' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0> = <Task finished name='Task-199' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.251
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.36
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60> = <Task finished name='Task-211' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60> = <Task finished name='Task-211' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.353
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.269
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled",
+      "seconds": 0.292
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    }
+  ],
+  "seconds": 16.05,
+  "output_tail": "E     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff\n_ test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore] _\ntests/test_asr_generated.py:168: in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n    assert order == [\"w0\", \"w2\", \"w3\"], (\nE   AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nE   assert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\nE     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff\n_ test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore] _\ntests/test_asr_generated.py:168: in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n    assert order == [\"w0\", \"w2\", \"w3\"], (\nE   AssertionError: FIFO invariant violated: remaining waiters served as ['w1', 'w0', 'w2', 'w3']\nE   assert ['w1', 'w0', 'w2', 'w3'] == ['w0', 'w2', 'w3']\nE     \nE     At index 0 diff: 'w1' != 'w0'\nE     Left contains one more item: 'w3'\nE     Use -v to get more diff\n____ test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore] _____\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb05d0> = <Task finished name='Task-199' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled\n_ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore] _\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb0d60> = <Task finished name='Task-211' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /work/tests/test_asr_generated.py:290>.cancelled\n_ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore] __\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7c4000fb1390> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> result=None created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]\n15 failed, 45 passed, 4 skipped in 13.24s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\020-upstream-mutant-agent-test-U14-swallow-cancellation",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 45,
+    "failed": 15,
+    "skipped": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

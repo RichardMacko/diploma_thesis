@@ -1,0 +1,62 @@
+{
+  "trigger": "timeout",
+  "timing": "before",
+  "resource": "Pool connection acquisition: the RequestStatus entry in the pool's request queue and the connection assigned to it",
+  "consequences": [
+    "no-hang",
+    "state-consistent",
+    "resource-released"
+  ],
+  "invariants": [
+    "With extensions={'timeout': {'pool': 0}} on an idle pool, a request that can be served immediately returns its response and does not raise PoolTimeout.",
+    "With pool timeout 0, PoolTimeout is raised only if the request would have to wait, for example when max_connections=1 and the only connection is busy with an unfinished response.",
+    "After a PoolTimeout the request's status is removed from pool.connections/requests and no connection stays assigned to it.",
+    "After a PoolTimeout the pool stays usable: a later request with no timeout or a larger timeout succeeds, and the failed request does not hold the connection slot.",
+    "A request that failed with PoolTimeout does not leave a connection permanently in the ACTIVE/non-idle state. Closing the pool afterwards completes without hanging.",
+    "The behaviour is identical for AsyncConnectionPool and ConnectionPool, on both the asyncio and trio backends."
+  ],
+  "suspected_locations": [
+    {
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "AsyncConnectionPool.handle_async_request",
+      "reason": "Calls `await status.wait_for_connection(timeout=timeout)` even when `_attempt_to_acquire_connection` has already assigned a connection. With timeout=0 this reaches a timeout-guarded await in an already-expired scope. The `except BaseException` handler then removes the status and re-raises PoolTimeout."
+    },
+    {
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "RequestStatus.wait_for_connection",
+      "reason": "Hypothesis: it waits on the event, with the pool timeout, without first checking whether `self.connection` is already set. The wait is therefore a checkpoint inside an already-expired scope."
+    },
+    {
+      "file": "httpcore/_backends/anyio.py",
+      "function": "AnyIOBackend / AnyIOEvent-style Event.wait (fail_after + map_exceptions)",
+      "reason": "Hypothesis: the wait is wrapped in `anyio.fail_after(timeout)`, which is how TimeoutError becomes PoolTimeout. With timeout=0 the scope is already expired. anyio's level-triggered cancellation makes even `Event.wait()` on an already-set event raise at its checkpoint, so the timeout fires despite no real waiting. The trio backend is analogous with `fail_after`."
+    },
+    {
+      "file": "httpcore/_sync/connection_pool.py",
+      "function": "ConnectionPool.handle_request",
+      "reason": "The sync variant is generated from the async code and has the same structure, so the same logic applies. Its Event.wait with timeout=0 may behave differently (threading.Event.wait(0) on a set event returns True), so the sync failure needs separate confirmation."
+    },
+    {
+      "file": "httpcore/_exceptions.py",
+      "function": "PoolTimeout",
+      "reason": "The exception that surfaces. It is only a TimeoutException subclass, so the defect is in where it is raised, not in the class."
+    }
+  ],
+  "observable_state": "Send requests through the public API with a mock/in-memory backend (httpcore.AsyncConnectionPool(network_backend=AsyncMockBackend([...]), max_connections=1)). Use pool.request('GET', url, extensions={'timeout': {'pool': 0}}). Case 1: idle pool, so the response is returned and no exception is raised. Case 2: first stream a response without closing it, then send a second request with pool=0. PoolTimeout is expected here. After that, close the first response and check that a third request succeeds. Also check pool.connections and pool.connections[i].is_idle()/is_closed() to confirm no leaked slot. Parametrise over asyncio and trio, and test the sync pool separately.",
+  "facts": [
+    "The report concerns a pool timeout of 0 for AsyncConnectionPool and the sync ConnectionPool on an idle pool with max_connections=1.",
+    "httpcore._exceptions.PoolTimeout is a bare subclass of TimeoutException and adds no logic.",
+    "AsyncConnectionPool.handle_async_request awaits `_close_expired_connections`, then `_attempt_to_acquire_connection(status)`, then `status.wait_for_connection(timeout=timeout)`, and has handlers for BaseException and ConnectionNotAvailable.",
+    "The framework reports no shielded awaits in connection_pool.py. Several awaits there are `connection.aclose()` calls, which are potential cancellation points during cleanup.",
+    "The source imports both trio and anyio (5 files each), so more than one backend is relevant.",
+    "Test infrastructure was not detected, so the test mechanism (anyio plugin vs pytest-trio) must be taken from the existing tests/ directory."
+  ],
+  "hypotheses": [
+    "The root cause is that wait_for_connection is called with timeout=0 even when a connection was already assigned in `_attempt_to_acquire_connection`, and the backend Event.wait uses `fail_after(0)`, whose scope is cancelled at the first checkpoint, so PoolTimeout is raised although nothing needs to be waited for.",
+    "A likely fix is for wait_for_connection to skip the wait when `self.connection` is already set, or for the backend Event.wait to check `is_set()` before entering the timeout scope. This is not assumed and must be confirmed with a test.",
+    "The sync pool may not reproduce the bug, because threading.Event.wait(0) returns immediately if the event is set. If so, the failure is specific to the async backends.",
+    "On timeout the BaseException handler removes the status from the pool. If `_attempt_to_acquire_connection` had already assigned a connection to it, that connection may stay marked as in use and block the slot for later requests. This risk needs to be checked by running a test.",
+    "Cleanup in the BaseException handler may await `connection.aclose()` unshielded. If the scope is already cancelled, that close could be skipped, which would be a secondary resource-released risk."
+  ],
+  "summary": "A pool timeout of 0 makes the connection wait run in an already-expired timeout scope, so a level-triggered cancellation at the first checkpoint raises PoolTimeout even though a connection was already assigned. The suspected defects are in AsyncConnectionPool.handle_async_request / RequestStatus.wait_for_connection and the backend Event.wait; a test should check both the immediate success and that no pool slot leaks after a real PoolTimeout."
+}

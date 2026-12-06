@@ -197,3 +197,19 @@ def test_replay_reproduces_the_run(isolated_layout):
     a, b = read_json(isolated_layout / "workspace/projects/toy/shadow/experiments/orig/run.json"), read_json(out / "run.json")
     assert b["provider"]["provider"] == "replay"
     assert a["outcome"] == b["outcome"]
+
+
+def test_malformed_repair_answer_is_a_failed_attempt_not_a_crash(isolated_layout):
+    """F4 finding: a repair answer with an edit lacking "file" crashed the experiment (KeyError)."""
+    setup_toy(isolated_layout)
+    s = script()
+    s["repair"] = [fenced("json", json.dumps({"rationale": "x", "edits": [{"search": "a", "replace": "b"}]}))]
+    s["repair-retry"] = [fenced("json", json.dumps(REPAIR))]
+    cfg = RunConfig(provider="scripted", stability_reruns=1, max_improvement_iterations=1)
+    out = run_experiment("toy-pool", cfg, run_id="bad-edit", echo=None, provider=ScriptedProvider(s), )
+    run = read_json(out / "run.json")
+    assert run["status"] == "agent-completed", run.get("error")
+    attempts = run["agent"]["repair"]["attempts"]
+    assert "needs file" in attempts[0]["problem"] and attempts[1]["problem"] is None
+    from asr.agent.repair import _reply
+    assert _reply("no json here")["_error"] and _reply('{"edits": "x"}')["_error"]

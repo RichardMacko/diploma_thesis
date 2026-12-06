@@ -1,0 +1,483 @@
+{
+  "label": "improve-it1-repaired#3",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.491
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.128
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.156
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.227
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.194
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.238
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.253
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.132
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.154
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.158
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.019
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.157
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.162
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.26
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.248
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.18
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.166
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.208
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.221
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.276
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.28
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.209
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.217
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.267
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.306
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.345
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.355
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.261
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.26
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a3110>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a3110>.cancelled_caught",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79865d0>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79865d0>.cancelled_caught",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f794b4d0>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f794b4d0>.cancelled_caught",
+      "seconds": 0.155
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a37f0>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a37f0>.cancelled_caught",
+      "seconds": 0.161
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a1950>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a1950>.cancelled_caught",
+      "seconds": 0.089
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79b9e50>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79b9e50>.cancelled_caught",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f79ce150>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f79ce150>.cancelled_caught",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nassert False\n +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f7cfcc90>.cancelled_caught\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f7cfcc90>.cancelled_caught",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.113
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.179
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.213
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.132
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.13
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio backend only",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_during_fast_path_checkpoint_propagates_and_releases[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio backend only",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.291
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.299
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.403
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.38
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.289
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.292
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio backend only",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_of_waiter_after_handoff_passes_primitive_on[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio backend only",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 14.22,
+  "output_tail": "........................................FFFFFFFF......ss......ss         [100%]\n=================================== FAILURES ===================================\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-lock] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a3110>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-semaphore] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79865d0>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-lock] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f794b4d0>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-semaphore] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a37f0>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-lock] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79a1950>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-semaphore] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._asyncio.CancelScope object at 0x7a78f79b9e50>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-lock] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f79ce150>.cancelled_caught\n_ test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-semaphore] _\ntests/test_asr_generated.py:248: in test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free\n    assert scope.cancelled_caught, (\nE   AssertionError: cancellation-propagated invariant violated: scope did not see cancellation\nE   assert False\nE    +  where False = <anyio._backends._trio.CancelScope object at 0x7a78f7cfcc90>.cancelled_caught\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+uvloop-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[asyncio+eager-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-lock]\nFAILED tests/test_asr_generated.py::test_acquire_on_free_primitive_in_cancelled_scope_raises_and_stays_free[trio-semaphore]\n8 failed, 52 passed, 4 skipped in 11.89s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\028-improve-it1-repaired-3",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 52,
+    "failed": 8,
+    "skipped": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

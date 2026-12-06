@@ -1,0 +1,67 @@
+{
+  "buggy_revision": "bfe97bcb9fe7c6a71af9ea4f81928426bd4e8485",
+  "fix_revision": "c353ce297502b4c87dab0a59e0d3d2be261574d7",
+  "fix_reference": "encode/httpcore#688",
+  "upstream_changed_files": [
+    "CHANGELOG.md",
+    "httpcore/_async/connection_pool.py",
+    "httpcore/_sync/connection_pool.py",
+    "tests/_async/test_connection_pool.py",
+    "tests/_sync/test_connection_pool.py"
+  ],
+  "agent_test": {
+    "on_buggy": [
+      "fail (6 failed, 2 passed) in 3.6s",
+      "fail (6 failed, 2 passed) in 3.4s",
+      "fail (6 failed, 2 passed) in 3.0s"
+    ],
+    "on_fixed": [
+      "fail (2 failed, 6 passed) in 2.5s",
+      "fail (2 failed, 6 passed) in 2.5s",
+      "fail (2 failed, 6 passed) in 2.6s"
+    ],
+    "verdict": "fails-on-fixed",
+    "fixed_failures": [
+      {
+        "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[asyncio]",
+        "outcome": "failed",
+        "kind": "exception",
+        "message": "httpcore.RemoteProtocolError: Server disconnected without sending a response.\n        self, timeout: Optional[float] = None\n    ) -> Union[h11.Event, Type[h11.PAUSED]]:\n        while True:\n            with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):\n                event = self._h11_state.next_event()\n    \n            if event is h11.NEED_DATA:\n                data = await self._network_stream.read(\n                    self.READ_NUM_BYTES, timeout=timeout\n                )\n    \n                # If we feed this case through h11 we'll raise an exception like:\n                #\n                #     httpcore.RemoteProtocolError: can't handle event type\n                #     ConnectionClosed when role=SERVER and state=SEND_RESPONSE\n                #\n                # Which is accurate, but not very informative from an end-user\n                # perspective. Instead we handle this case distinctly and treat\n                # it as a ConnectError.\n                if data == b\"\" and self._h11_state.their_state == h11.SEND_RESPONSE:\n                    msg = \"Server disconnected without sending a response.\"\n>                   raise RemoteProtocolError(msg)\nE                   httpcore.RemoteProtocolError: Server disconnected without sending a response.\n\nhttpcore/_async/http11.py:209: RemoteProtocolError",
+        "seconds": 0.016
+      },
+      {
+        "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_busy_and_pool_stays_usable[trio]",
+        "outcome": "failed",
+        "kind": "exception",
+        "message": "httpcore.RemoteProtocolError: Server disconnected without sending a response.\n        self, timeout: Optional[float] = None\n    ) -> Union[h11.Event, Type[h11.PAUSED]]:\n        while True:\n            with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):\n                event = self._h11_state.next_event()\n    \n            if event is h11.NEED_DATA:\n                data = await self._network_stream.read(\n                    self.READ_NUM_BYTES, timeout=timeout\n                )\n    \n                # If we feed this case through h11 we'll raise an exception like:\n                #\n                #     httpcore.RemoteProtocolError: can't handle event type\n                #     ConnectionClosed when role=SERVER and state=SEND_RESPONSE\n                #\n                # Which is accurate, but not very informative from an end-user\n                # perspective. Instead we handle this case distinctly and treat\n                # it as a ConnectError.\n                if data == b\"\" and self._h11_state.their_state == h11.SEND_RESPONSE:\n                    msg = \"Server disconnected without sending a response.\"\n>                   raise RemoteProtocolError(msg)\nE                   httpcore.RemoteProtocolError: Server disconnected without sending a response.\n\nhttpcore/_async/http11.py:209: RemoteProtocolError",
+        "seconds": 0.017
+      }
+    ]
+  },
+  "upstream_mutation": {
+    "scope": {
+      "httpcore/_async/connection_pool.py": [
+        "RequestStatus.wait_for_connection"
+      ],
+      "httpcore/_sync/connection_pool.py": [
+        "RequestStatus.wait_for_connection"
+      ]
+    },
+    "mutants": []
+  },
+  "hidden_tests_on_buggy": {
+    "status": "fail",
+    "brief": "fail (2 failed) in 3.3s",
+    "oracle_valid": true
+  },
+  "summary": {
+    "agent_test_verdict": "fails-on-fixed",
+    "agent_test_mutation": "n/a",
+    "agent_test_mutation_score": null,
+    "hidden_test_mutation": "n/a",
+    "hidden_test_mutation_score": null,
+    "hidden_tests_pass_on_agent_repair": null,
+    "oracle_valid": true,
+    "same_functions": null
+  }
+}

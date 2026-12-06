@@ -1,0 +1,1181 @@
+{
+  "buggy_revision": "d517ee1d41080073cc244d8adebf822a08b762de",
+  "fix_revision": "f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+  "fix_reference": "agronholm/anyio#1145",
+  "upstream_changed_files": [
+    "docs/versionhistory.rst",
+    "src/anyio/_backends/_asyncio.py",
+    "tests/test_synchronization.py"
+  ],
+  "agent_test": {
+    "on_buggy": [
+      "fail (12 failed, 48 passed, 4 skipped) in 26.3s",
+      "fail (12 failed, 48 passed, 4 skipped) in 25.4s",
+      "fail (12 failed, 48 passed, 4 skipped) in 26.5s"
+    ],
+    "on_fixed": [
+      "pass (60 passed, 4 skipped) in 14.2s",
+      "pass (60 passed, 4 skipped) in 14.8s",
+      "pass (60 passed, 4 skipped) in 18.4s"
+    ],
+    "verdict": "detects-bug",
+    "fixed_failures": []
+  },
+  "upstream_mutation": {
+    "scope": {
+      "src/anyio/_backends/_asyncio.py": [
+        "Lock.acquire",
+        "Lock.release",
+        "Semaphore.acquire",
+        "Semaphore.release"
+      ]
+    },
+    "mutants": [
+      {
+        "id": "U01",
+        "operator": "drop-cancel-checkpoint",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1860,
+        "function": "Lock.acquire",
+        "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+        "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+        "replacement": "pass",
+        "start": [
+          1860,
+          12
+        ],
+        "end": [
+          1860,
+          58
+        ],
+        "sha": "0454fa0bc06c"
+      },
+      {
+        "id": "U02",
+        "operator": "drop-cancel-checkpoint",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1867,
+        "function": "Lock.acquire",
+        "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+        "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+        "replacement": "pass",
+        "start": [
+          1867,
+          20
+        ],
+        "end": [
+          1867,
+          69
+        ],
+        "sha": "056b189184b0"
+      },
+      {
+        "id": "U03",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1869,
+        "function": "Lock.acquire",
+        "description": "removed cleanup call `self.release()`",
+        "original": "self.release()",
+        "replacement": "pass",
+        "start": [
+          1869,
+          20
+        ],
+        "end": [
+          1869,
+          34
+        ],
+        "sha": "e1dbc6fb64a6"
+      },
+      {
+        "id": "U04",
+        "operator": "swallow-cancellation",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1870,
+        "function": "Lock.acquire",
+        "description": "swallowed `CancelledError` instead of re-raising",
+        "original": "raise",
+        "replacement": "pass",
+        "start": [
+          1870,
+          20
+        ],
+        "end": [
+          1870,
+          25
+        ],
+        "sha": "9882b1357da5"
+      },
+      {
+        "id": "U05",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1885,
+        "function": "Lock.acquire",
+        "description": "removed cleanup call `self._waiters.remove(item)`",
+        "original": "self._waiters.remove(item)",
+        "replacement": "pass",
+        "start": [
+          1885,
+          20
+        ],
+        "end": [
+          1885,
+          46
+        ],
+        "sha": "a92d2c6809d0"
+      },
+      {
+        "id": "U06",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1889,
+        "function": "Lock.acquire",
+        "description": "removed cleanup call `self.release()`",
+        "original": "self.release()",
+        "replacement": "pass",
+        "start": [
+          1889,
+          16
+        ],
+        "end": [
+          1889,
+          30
+        ],
+        "sha": "f10af08397a5"
+      },
+      {
+        "id": "U07",
+        "operator": "swallow-cancellation",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1891,
+        "function": "Lock.acquire",
+        "description": "swallowed `CancelledError` instead of re-raising",
+        "original": "raise",
+        "replacement": "pass",
+        "start": [
+          1891,
+          12
+        ],
+        "end": [
+          1891,
+          17
+        ],
+        "sha": "c86cb1b20dac"
+      },
+      {
+        "id": "U08",
+        "operator": "drop-cancel-checkpoint",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1957,
+        "function": "Semaphore.acquire",
+        "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+        "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+        "replacement": "pass",
+        "start": [
+          1957,
+          12
+        ],
+        "end": [
+          1957,
+          58
+        ],
+        "sha": "64de1bb58f81"
+      },
+      {
+        "id": "U09",
+        "operator": "drop-cancel-checkpoint",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1964,
+        "function": "Semaphore.acquire",
+        "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+        "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+        "replacement": "pass",
+        "start": [
+          1964,
+          20
+        ],
+        "end": [
+          1964,
+          69
+        ],
+        "sha": "80b167c184d2"
+      },
+      {
+        "id": "U10",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1966,
+        "function": "Semaphore.acquire",
+        "description": "removed cleanup call `self.release()`",
+        "original": "self.release()",
+        "replacement": "pass",
+        "start": [
+          1966,
+          20
+        ],
+        "end": [
+          1966,
+          34
+        ],
+        "sha": "ba37216f4974"
+      },
+      {
+        "id": "U11",
+        "operator": "swallow-cancellation",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1967,
+        "function": "Semaphore.acquire",
+        "description": "swallowed `CancelledError` instead of re-raising",
+        "original": "raise",
+        "replacement": "pass",
+        "start": [
+          1967,
+          20
+        ],
+        "end": [
+          1967,
+          25
+        ],
+        "sha": "e496f32c3644"
+      },
+      {
+        "id": "U12",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1978,
+        "function": "Semaphore.acquire",
+        "description": "removed cleanup call `self._waiters.remove(fut)`",
+        "original": "self._waiters.remove(fut)",
+        "replacement": "pass",
+        "start": [
+          1978,
+          20
+        ],
+        "end": [
+          1978,
+          45
+        ],
+        "sha": "b654d42c8db2"
+      },
+      {
+        "id": "U13",
+        "operator": "drop-cleanup-call",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1982,
+        "function": "Semaphore.acquire",
+        "description": "removed cleanup call `self.release()`",
+        "original": "self.release()",
+        "replacement": "pass",
+        "start": [
+          1982,
+          16
+        ],
+        "end": [
+          1982,
+          30
+        ],
+        "sha": "677df74f2995"
+      },
+      {
+        "id": "U14",
+        "operator": "swallow-cancellation",
+        "file": "src/anyio/_backends/_asyncio.py",
+        "line": 1984,
+        "function": "Semaphore.acquire",
+        "description": "swallowed `CancelledError` instead of re-raising",
+        "original": "raise",
+        "replacement": "pass",
+        "start": [
+          1984,
+          12
+        ],
+        "end": [
+          1984,
+          17
+        ],
+        "sha": "eb8a7e155eea"
+      }
+    ],
+    "agent_test": {
+      "summary": {
+        "killed": 12,
+        "survived": 2,
+        "invalid": 0,
+        "error": 0,
+        "total": 14,
+        "claimed_equivalent": 0,
+        "score": 0.857,
+        "score_excluding_claimed_equivalent": 0.857
+      },
+      "results": [
+        {
+          "id": "U01",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1860,
+          "function": "Lock.acquire",
+          "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+          "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+          "replacement": "pass",
+          "start": [
+            1860,
+            12
+          ],
+          "end": [
+            1860,
+            58
+          ],
+          "sha": "0454fa0bc06c",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\007-upstream-mutant-agent-test-U01-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U02",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1867,
+          "function": "Lock.acquire",
+          "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+          "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+          "replacement": "pass",
+          "start": [
+            1867,
+            20
+          ],
+          "end": [
+            1867,
+            69
+          ],
+          "sha": "056b189184b0",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\008-upstream-mutant-agent-test-U02-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U03",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1869,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1869,
+            20
+          ],
+          "end": [
+            1869,
+            34
+          ],
+          "sha": "e1dbc6fb64a6",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\009-upstream-mutant-agent-test-U03-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U04",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1870,
+          "function": "Lock.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1870,
+            20
+          ],
+          "end": [
+            1870,
+            25
+          ],
+          "sha": "9882b1357da5",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\010-upstream-mutant-agent-test-U04-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U05",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1885,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self._waiters.remove(item)`",
+          "original": "self._waiters.remove(item)",
+          "replacement": "pass",
+          "start": [
+            1885,
+            20
+          ],
+          "end": [
+            1885,
+            46
+          ],
+          "sha": "a92d2c6809d0",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\011-upstream-mutant-agent-test-U05-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U06",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1889,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1889,
+            16
+          ],
+          "end": [
+            1889,
+            30
+          ],
+          "sha": "f10af08397a5",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\012-upstream-mutant-agent-test-U06-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U07",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1891,
+          "function": "Lock.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1891,
+            12
+          ],
+          "end": [
+            1891,
+            17
+          ],
+          "sha": "c86cb1b20dac",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]"
+          ],
+          "kill_kinds": [
+            "assertion",
+            "exception"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\013-upstream-mutant-agent-test-U07-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U08",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1957,
+          "function": "Semaphore.acquire",
+          "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+          "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+          "replacement": "pass",
+          "start": [
+            1957,
+            12
+          ],
+          "end": [
+            1957,
+            58
+          ],
+          "sha": "64de1bb58f81",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\014-upstream-mutant-agent-test-U08-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U09",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1964,
+          "function": "Semaphore.acquire",
+          "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+          "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+          "replacement": "pass",
+          "start": [
+            1964,
+            20
+          ],
+          "end": [
+            1964,
+            69
+          ],
+          "sha": "80b167c184d2",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\015-upstream-mutant-agent-test-U09-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U10",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1966,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1966,
+            20
+          ],
+          "end": [
+            1966,
+            34
+          ],
+          "sha": "ba37216f4974",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\016-upstream-mutant-agent-test-U10-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U11",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1967,
+          "function": "Semaphore.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1967,
+            20
+          ],
+          "end": [
+            1967,
+            25
+          ],
+          "sha": "e496f32c3644",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\017-upstream-mutant-agent-test-U11-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U12",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1978,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self._waiters.remove(fut)`",
+          "original": "self._waiters.remove(fut)",
+          "replacement": "pass",
+          "start": [
+            1978,
+            20
+          ],
+          "end": [
+            1978,
+            45
+          ],
+          "sha": "b654d42c8db2",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\018-upstream-mutant-agent-test-U12-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U13",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1982,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1982,
+            16
+          ],
+          "end": [
+            1982,
+            30
+          ],
+          "sha": "677df74f2995",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\019-upstream-mutant-agent-test-U13-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U14",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1984,
+          "function": "Semaphore.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1984,
+            12
+          ],
+          "end": [
+            1984,
+            17
+          ],
+          "sha": "eb8a7e155eea",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+            "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+            "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\020-upstream-mutant-agent-test-U14-swallow-cancellation",
+          "note": ""
+        }
+      ]
+    },
+    "hidden_tests": {
+      "summary": {
+        "killed": 0,
+        "survived": 14,
+        "invalid": 0,
+        "error": 0,
+        "total": 14,
+        "claimed_equivalent": 0,
+        "score": 0.0,
+        "score_excluding_claimed_equivalent": 0.0
+      },
+      "results": [
+        {
+          "id": "U01",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1860,
+          "function": "Lock.acquire",
+          "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+          "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+          "replacement": "pass",
+          "start": [
+            1860,
+            12
+          ],
+          "end": [
+            1860,
+            58
+          ],
+          "sha": "0454fa0bc06c",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\021-upstream-mutant-hidden-tests-U01-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U02",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1867,
+          "function": "Lock.acquire",
+          "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+          "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+          "replacement": "pass",
+          "start": [
+            1867,
+            20
+          ],
+          "end": [
+            1867,
+            69
+          ],
+          "sha": "056b189184b0",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\022-upstream-mutant-hidden-tests-U02-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U03",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1869,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1869,
+            20
+          ],
+          "end": [
+            1869,
+            34
+          ],
+          "sha": "e1dbc6fb64a6",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\023-upstream-mutant-hidden-tests-U03-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U04",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1870,
+          "function": "Lock.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1870,
+            20
+          ],
+          "end": [
+            1870,
+            25
+          ],
+          "sha": "9882b1357da5",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\024-upstream-mutant-hidden-tests-U04-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U05",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1885,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self._waiters.remove(item)`",
+          "original": "self._waiters.remove(item)",
+          "replacement": "pass",
+          "start": [
+            1885,
+            20
+          ],
+          "end": [
+            1885,
+            46
+          ],
+          "sha": "a92d2c6809d0",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\025-upstream-mutant-hidden-tests-U05-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U06",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1889,
+          "function": "Lock.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1889,
+            16
+          ],
+          "end": [
+            1889,
+            30
+          ],
+          "sha": "f10af08397a5",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\026-upstream-mutant-hidden-tests-U06-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U07",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1891,
+          "function": "Lock.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1891,
+            12
+          ],
+          "end": [
+            1891,
+            17
+          ],
+          "sha": "c86cb1b20dac",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\027-upstream-mutant-hidden-tests-U07-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U08",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1957,
+          "function": "Semaphore.acquire",
+          "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+          "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+          "replacement": "pass",
+          "start": [
+            1957,
+            12
+          ],
+          "end": [
+            1957,
+            58
+          ],
+          "sha": "64de1bb58f81",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\028-upstream-mutant-hidden-tests-U08-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U09",
+          "operator": "drop-cancel-checkpoint",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1964,
+          "function": "Semaphore.acquire",
+          "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+          "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+          "replacement": "pass",
+          "start": [
+            1964,
+            20
+          ],
+          "end": [
+            1964,
+            69
+          ],
+          "sha": "80b167c184d2",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\029-upstream-mutant-hidden-tests-U09-drop-cancel-checkpoint",
+          "note": ""
+        },
+        {
+          "id": "U10",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1966,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1966,
+            20
+          ],
+          "end": [
+            1966,
+            34
+          ],
+          "sha": "ba37216f4974",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\030-upstream-mutant-hidden-tests-U10-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U11",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1967,
+          "function": "Semaphore.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1967,
+            20
+          ],
+          "end": [
+            1967,
+            25
+          ],
+          "sha": "e496f32c3644",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\031-upstream-mutant-hidden-tests-U11-swallow-cancellation",
+          "note": ""
+        },
+        {
+          "id": "U12",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1978,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self._waiters.remove(fut)`",
+          "original": "self._waiters.remove(fut)",
+          "replacement": "pass",
+          "start": [
+            1978,
+            20
+          ],
+          "end": [
+            1978,
+            45
+          ],
+          "sha": "b654d42c8db2",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\032-upstream-mutant-hidden-tests-U12-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U13",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1982,
+          "function": "Semaphore.acquire",
+          "description": "removed cleanup call `self.release()`",
+          "original": "self.release()",
+          "replacement": "pass",
+          "start": [
+            1982,
+            16
+          ],
+          "end": [
+            1982,
+            30
+          ],
+          "sha": "677df74f2995",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\033-upstream-mutant-hidden-tests-U13-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "U14",
+          "operator": "swallow-cancellation",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "line": 1984,
+          "function": "Semaphore.acquire",
+          "description": "swallowed `CancelledError` instead of re-raising",
+          "original": "raise",
+          "replacement": "pass",
+          "start": [
+            1984,
+            12
+          ],
+          "end": [
+            1984,
+            17
+          ],
+          "sha": "eb8a7e155eea",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\034-upstream-mutant-hidden-tests-U14-swallow-cancellation",
+          "note": ""
+        }
+      ]
+    }
+  },
+  "hidden_tests_on_buggy": {
+    "status": "fail",
+    "brief": "fail (6 failed, 2 passed) in 6.6s",
+    "oracle_valid": true
+  },
+  "hidden_tests_on_agent_repair": {
+    "statuses": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "brief": "pass (8 passed) in 6.8s",
+    "passed": true,
+    "failures": []
+  },
+  "patch_comparison": {
+    "agent_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "upstream_source_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "agent_functions": {
+      "src/anyio/_backends/_asyncio.py": [
+        "Lock._has_live_waiters",
+        "Lock.acquire",
+        "Lock.acquire_nowait",
+        "Lock.statistics",
+        "Semaphore._has_live_waiters",
+        "Semaphore.acquire",
+        "Semaphore.statistics"
+      ]
+    },
+    "upstream_functions": {
+      "src/anyio/_backends/_asyncio.py": [
+        "Lock.acquire",
+        "Lock.release",
+        "Semaphore.acquire",
+        "Semaphore.release"
+      ]
+    },
+    "same_functions": false,
+    "upstream_diff": "diff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ee16480..a51a150 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1880,14 +1880,16 @@ class Lock(BaseLock):\n         try:\n             await fut\n         except CancelledError:\n-            self._waiters.remove(item)\n-            if self._owner_task is task:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(item)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n \n-        self._waiters.remove(item)\n-\n     def acquire_nowait(self) -> None:\n         task = cast(asyncio.Task, current_task())\n         if self._owner_task is None and not self._waiters:\n@@ -1906,11 +1908,17 @@ class Lock(BaseLock):\n         if self._owner_task != current_task():\n             raise RuntimeError(\"The current task is not holding this lock\")\n \n-        for task, fut in self._waiters:\n-            if not fut.cancelled():\n-                self._owner_task = task\n-                fut.set_result(None)\n-                return\n+        # A cancelled waiter that already received ownership removes itself from\n+        # _waiters before calling release(); any cancelled waiter still queued here\n+        # was cancelled before being woken, so drop it.\n+        while self._waiters:\n+            task, fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            self._owner_task = task\n+            fut.set_result(None)\n+            return\n \n         self._owner_task = None\n \n@@ -1965,9 +1973,12 @@ class Semaphore(BaseSemaphore):\n         try:\n             await fut\n         except CancelledError:\n-            try:\n-                self._waiters.remove(fut)\n-            except ValueError:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(fut)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n@@ -1982,11 +1993,13 @@ class Semaphore(BaseSemaphore):\n         if self._max_value is not None and self._value == self._max_value:\n             raise ValueError(\"semaphore released too many times\")\n \n-        for fut in self._waiters:\n-            if not fut.cancelled():\n-                fut.set_result(None)\n-                self._waiters.remove(fut)\n-                return\n+        while self._waiters:\n+            fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            fut.set_result(None)\n+            return\n \n         self._value += 1\n \n"
+  },
+  "summary": {
+    "agent_test_verdict": "detects-bug",
+    "agent_test_mutation": "12/14 killed",
+    "agent_test_mutation_score": 0.857,
+    "hidden_test_mutation": "0/14 killed",
+    "hidden_test_mutation_score": 0.0,
+    "hidden_tests_pass_on_agent_repair": true,
+    "oracle_valid": true,
+    "same_functions": false
+  }
+}

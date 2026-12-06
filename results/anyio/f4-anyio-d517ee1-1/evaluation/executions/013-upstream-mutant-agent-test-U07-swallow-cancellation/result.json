@@ -1,0 +1,483 @@
+{
+  "label": "upstream-mutant-agent-test-U07-swallow-cancellation",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "RuntimeError('The current task is not holding this lock') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.501
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.127
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.178
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.166
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "RuntimeError('The current task is not holding this lock') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.243
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.268
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "RuntimeError('The current task is not holding this lock') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 81, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.2
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.227
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.021
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.181
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.298
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.342
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.22
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.215
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.285
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.265
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.363
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.377
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------",
+      "seconds": 0.346
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.289
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.313
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.299
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.409
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.419
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.274
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.268
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.096
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.102
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.169
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.178
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.101
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.071
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.146
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.132
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.261
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.246
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled",
+      "seconds": 0.334
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.323
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nassert False\n +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0>()\n +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled",
+      "seconds": 0.244
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.255
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.003
+    }
+  ],
+  "seconds": 15.29,
+  "output_tail": "    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1909, in release\n    |     raise RuntimeError(\"The current task is not holding this lock\")\n    | RuntimeError: The current task is not holding this lock\n    +------------------------------------\n_______ test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock] _______\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053cc00> = <Task finished name='Task-193' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled\n___ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock] ____\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d2e0> = <Task finished name='Task-205' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /work/tests/test_asr_generated.py:290>.cancelled\n____ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock] ____\ntests/test_asr_generated.py:303: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[0].cancelled(), (\nE   AssertionError: cancellation-propagated invariant violated: the cancelled waiter did not end with CancelledError\nE   assert False\nE    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0>()\nE    +    where <built-in method cancelled of _asyncio.Task object at 0x7d5dc053d9c0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=RuntimeError('The current task is not holding this lock') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.cancelled\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]\n15 failed, 45 passed, 4 skipped in 12.74s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\013-upstream-mutant-agent-test-U07-swallow-cancellation",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 15,
+    "passed": 45,
+    "skipped": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

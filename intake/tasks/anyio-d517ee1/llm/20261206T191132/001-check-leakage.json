@@ -1,0 +1,56 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ee16480..a51a150 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1880,14 +1880,16 @@ class Lock(BaseLock):\n         try:\n             await fut\n         except CancelledError:\n-            self._waiters.remove(item)\n-            if self._owner_task is task:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(item)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n \n-        self._waiters.remove(item)\n-\n     def acquire_nowait(self) -> None:\n         task = cast(asyncio.Task, current_task())\n         if self._owner_task is None and not self._waiters:\n@@ -1906,11 +1908,17 @@ class Lock(BaseLock):\n         if self._owner_task != current_task():\n             raise RuntimeError(\"The current task is not holding this lock\")\n \n-        for task, fut in self._waiters:\n-            if not fut.cancelled():\n-                self._owner_task = task\n-                fut.set_result(None)\n-                return\n+        # A cancelled waiter that already received ownership removes itself from\n+        # _waiters before calling release(); any cancelled waiter still queued here\n+        # was cancelled before being woken, so drop it.\n+        while self._waiters:\n+            task, fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            self._owner_task = task\n+            fut.set_result(None)\n+            return\n \n         self._owner_task = None\n \n@@ -1965,9 +1973,12 @@ class Semaphore(BaseSemaphore):\n         try:\n             await fut\n         except CancelledError:\n-            try:\n-                self._waiters.remove(fut)\n-            except ValueError:\n+            if fut.cancelled():\n+                try:\n+                    self._waiters.remove(fut)\n+                except ValueError:\n+                    pass\n+            else:\n                 self.release()\n \n             raise\n@@ -1982,11 +1993,13 @@ class Semaphore(BaseSemaphore):\n         if self._max_value is not None and self._value == self._max_value:\n             raise ValueError(\"semaphore released too many times\")\n \n-        for fut in self._waiters:\n-            if not fut.cancelled():\n-                fut.set_result(None)\n-                self._waiters.remove(fut)\n-                return\n+        while self._waiters:\n+            fut = self._waiters.popleft()\n+            if fut.cancelled():\n+                continue\n+\n+            fut.set_result(None)\n+            return\n \n         self._value += 1\n \n\n\nBug report shown to the agent:\nTitle: Asyncio `Lock` and `Semaphore` deadlocks caused by cancelled waiters left queued during release (PR by @rasmusfaber, @x42005e1f and @agronholm)\n\nThe project's changelog for the release that addresses this problem describes it as:\n\n- Fixed asyncio `Lock` and `Semaphore` deadlocks caused by cancelled waiters left queued during release (PR by @rasmusfaber, @x42005e1f and @agronholm)\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+  "prompt_sha256": "51987889ca992a2893fddb1de6659e04ea39e830b7d0ada513a1d4740c7ee2a1",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"deadlocks caused by cancelled waiters left queued during release\", \"reason\": \"Describes the mechanism of the bug (cancelled waiters remaining in the queue during release), which points toward the fix of skipping or removing cancelled waiters in release(). It does not give the exact code location or the specific change, and it is largely a restatement of the changelog entry, so it is only a hint.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0119197,
+    "input_tokens": 2551,
+    "output_tokens": 147,
+    "seconds": 4.43,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 2322,
+          "outputTokens": 35,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.0002497,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 147,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2549,
+          "webSearchRequests": 0,
+          "costUSD": 0.01167,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2549,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "c58d06db-85f9-4f1c-9e98-959f626214c3",
+      "num_turns": 1
+    }
+  }
+}

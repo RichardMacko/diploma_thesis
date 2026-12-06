@@ -1,0 +1,306 @@
+[
+  {
+    "id": "M01",
+    "operator": "drop-cancel-checkpoint",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1860,
+    "function": "Lock.acquire",
+    "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+    "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+    "replacement": "pass",
+    "start": [
+      1860,
+      12
+    ],
+    "end": [
+      1860,
+      58
+    ],
+    "sha": "2c19eedab422"
+  },
+  {
+    "id": "M02",
+    "operator": "drop-cancel-checkpoint",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1867,
+    "function": "Lock.acquire",
+    "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+    "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+    "replacement": "pass",
+    "start": [
+      1867,
+      20
+    ],
+    "end": [
+      1867,
+      69
+    ],
+    "sha": "88beb230b78a"
+  },
+  {
+    "id": "M03",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1869,
+    "function": "Lock.acquire",
+    "description": "removed cleanup call `self.release()`",
+    "original": "self.release()",
+    "replacement": "pass",
+    "start": [
+      1869,
+      20
+    ],
+    "end": [
+      1869,
+      34
+    ],
+    "sha": "f45c9a7be3bd"
+  },
+  {
+    "id": "M04",
+    "operator": "swallow-cancellation",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1870,
+    "function": "Lock.acquire",
+    "description": "swallowed `CancelledError` instead of re-raising",
+    "original": "raise",
+    "replacement": "pass",
+    "start": [
+      1870,
+      20
+    ],
+    "end": [
+      1870,
+      25
+    ],
+    "sha": "cea05a34498e"
+  },
+  {
+    "id": "M05",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1883,
+    "function": "Lock.acquire",
+    "description": "removed cleanup call `self._waiters.remove(item)`",
+    "original": "self._waiters.remove(item)",
+    "replacement": "pass",
+    "start": [
+      1883,
+      12
+    ],
+    "end": [
+      1883,
+      38
+    ],
+    "sha": "2bc1fd022d15"
+  },
+  {
+    "id": "M06",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1885,
+    "function": "Lock.acquire",
+    "description": "removed cleanup call `self.release()`",
+    "original": "self.release()",
+    "replacement": "pass",
+    "start": [
+      1885,
+      16
+    ],
+    "end": [
+      1885,
+      30
+    ],
+    "sha": "dfc10e016f3c"
+  },
+  {
+    "id": "M07",
+    "operator": "swallow-cancellation",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1887,
+    "function": "Lock.acquire",
+    "description": "swallowed `CancelledError` instead of re-raising",
+    "original": "raise",
+    "replacement": "pass",
+    "start": [
+      1887,
+      12
+    ],
+    "end": [
+      1887,
+      17
+    ],
+    "sha": "fa52ed7b3cb1"
+  },
+  {
+    "id": "M08",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1889,
+    "function": "Lock.acquire",
+    "description": "removed cleanup call `self._waiters.remove(item)`",
+    "original": "self._waiters.remove(item)",
+    "replacement": "pass",
+    "start": [
+      1889,
+      8
+    ],
+    "end": [
+      1889,
+      34
+    ],
+    "sha": "30bbabdd7aae"
+  },
+  {
+    "id": "M09",
+    "operator": "drop-cancel-checkpoint",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1956,
+    "function": "Semaphore.acquire",
+    "description": "removed `await AsyncIOBackend.checkpoint_if_cancelled()`",
+    "original": "await AsyncIOBackend.checkpoint_if_cancelled()",
+    "replacement": "pass",
+    "start": [
+      1956,
+      12
+    ],
+    "end": [
+      1956,
+      58
+    ],
+    "sha": "77e160c43769"
+  },
+  {
+    "id": "M10",
+    "operator": "drop-cancel-checkpoint",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1963,
+    "function": "Semaphore.acquire",
+    "description": "removed `await AsyncIOBackend.cancel_shielded_checkpoint()`",
+    "original": "await AsyncIOBackend.cancel_shielded_checkpoint()",
+    "replacement": "pass",
+    "start": [
+      1963,
+      20
+    ],
+    "end": [
+      1963,
+      69
+    ],
+    "sha": "820f30676ba0"
+  },
+  {
+    "id": "M11",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1965,
+    "function": "Semaphore.acquire",
+    "description": "removed cleanup call `self.release()`",
+    "original": "self.release()",
+    "replacement": "pass",
+    "start": [
+      1965,
+      20
+    ],
+    "end": [
+      1965,
+      34
+    ],
+    "sha": "f3cd7cebd837"
+  },
+  {
+    "id": "M12",
+    "operator": "swallow-cancellation",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1966,
+    "function": "Semaphore.acquire",
+    "description": "swallowed `CancelledError` instead of re-raising",
+    "original": "raise",
+    "replacement": "pass",
+    "start": [
+      1966,
+      20
+    ],
+    "end": [
+      1966,
+      25
+    ],
+    "sha": "d753a568480b"
+  },
+  {
+    "id": "M13",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1976,
+    "function": "Semaphore.acquire",
+    "description": "removed cleanup call `self._waiters.remove(fut)`",
+    "original": "self._waiters.remove(fut)",
+    "replacement": "pass",
+    "start": [
+      1976,
+      16
+    ],
+    "end": [
+      1976,
+      41
+    ],
+    "sha": "31ddd2966494"
+  },
+  {
+    "id": "M14",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1978,
+    "function": "Semaphore.acquire",
+    "description": "removed cleanup call `self.release()`",
+    "original": "self.release()",
+    "replacement": "pass",
+    "start": [
+      1978,
+      16
+    ],
+    "end": [
+      1978,
+      30
+    ],
+    "sha": "ed76bb45f696"
+  },
+  {
+    "id": "M15",
+    "operator": "swallow-cancellation",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1980,
+    "function": "Semaphore.acquire",
+    "description": "swallowed `CancelledError` instead of re-raising",
+    "original": "raise",
+    "replacement": "pass",
+    "start": [
+      1980,
+      12
+    ],
+    "end": [
+      1980,
+      17
+    ],
+    "sha": "4fb1a9f16059"
+  },
+  {
+    "id": "M16",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1995,
+    "function": "Semaphore.release",
+    "description": "removed cleanup call `self._waiters.remove(fut)`",
+    "original": "self._waiters.remove(fut)",
+    "replacement": "pass",
+    "start": [
+      1995,
+      16
+    ],
+    "end": [
+      1995,
+      41
+    ],
+    "sha": "872a052c4f90"
+  }
+]

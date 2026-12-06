@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "id": "anyio-d517ee1",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-06T19:11:32+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "9efa14ea5179733d471a61f4b25bd4214f1f5bbd",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-06T19:11:32+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-06T19:13:12+00:00",
+      "note": "approved by Claude (autonomous F4 run on the user's instruction); changelog description rewritten to the symptom after lexical+model leakage warnings",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+    "parent": "d517ee1d41080073cc244d8adebf822a08b762de",
+    "details": {
+      "subject": "Fixed asyncio lock waiter deadlocks after cancellation (#1145)",
+      "date": "2026-06-15T14:53:43-07:00",
+      "pr": 1145,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+      "pr_url": "https://github.com/agronholm/anyio/pull/1145"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-07-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+    "buggy_revision": "d517ee1d41080073cc244d8adebf822a08b762de",
+    "started": "2026-12-06T19:09:36+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-07-01"
+    },
+    "changed_files": [
+      {
+        "status": "M",
+        "old": "docs/versionhistory.rst",
+        "new": "docs/versionhistory.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/_backends/_asyncio.py",
+        "new": "src/anyio/_backends/_asyncio.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/test_synchronization.py",
+        "new": "tests/test_synchronization.py"
+      }
+    ],
+    "test_modules": [
+      "tests/test_synchronization.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "environment_profile": {
+      "revision": "d517ee1d41080073cc244d8adebf822a08b762de",
+      "commit_date": "2026-06-15T22:50:59+03:00",
+      "name": "anyio",
+      "python": "3.13",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.10, 3.11, 3.12, 3.13, 3.14, 3.15 listed)",
+      "requires_python": ">= 3.10",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'"
+      ],
+      "test_deps": [
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2026-07-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "fix_scope": {
+      "src/anyio/_backends/_asyncio.py": [
+        "Lock.acquire",
+        "Lock.release",
+        "Semaphore.acquire",
+        "Semaphore.release"
+      ]
+    },
+    "mutants": {
+      "drop-cancel-checkpoint": 4,
+      "drop-cleanup-call": 6,
+      "swallow-cancellation": 4
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/f8b9f011e548/executions",
+    "transplanted": [
+      "tests/test_synchronization.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:0da02dc46da8",
+      "image_id": "sha256:9a12387556dbcfc2f29f308c52bc9937471ffa5d55253d7f5bf3790209c6fbf1",
+      "built_now": false,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (243 passed) in 42.4s",
+      "buggy": "fail (6 failed, 237 passed) in 43.1s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 243,
+      "fail_to_pass": 6,
+      "pass_to_pass": 237,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x7e8b8ce5b660>.statistics')"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x7e8b8ce59270>.statistics')"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = LockStatistics(locked=False, owner=None, tasks_waiting=1).tasks_waiting\\n +    where LockStatistics(locked=False, owner=None, tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Lock object at 0x7e8b8ce5b110>.statistics')"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x7e8b8ce8b410>.statistics') [single exception in ExceptionGroup]"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x7e8b8cec78f0>.statistics') [single exception in ExceptionGroup]"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError('assert 1 == 0\\n +  where 1 = SemaphoreStatistics(tasks_waiting=1).tasks_waiting\\n +    where SemaphoreStatistics(tasks_waiting=1) = statistics()\\n +      where statistics = <anyio._backends._asyncio.Semaphore object at 0x7e8b8ce88ad0>.statistics') [single exception in ExceptionGroup]"
+      }
+    ],
+    "hidden_tests": [
+      "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+      "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/test_synchronization.py"
+    ],
+    "verdict": "verified",
+    "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-06T19:11:30+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "Cancelled waiters can leave anyio Lock and Semaphore in an inconsistent state on asyncio",
+    "report": "On the asyncio backend, cancelling tasks that are waiting in `Lock.acquire()` or `Semaphore.acquire()`\nwhile the primitive is contended can leave the primitive in an inconsistent state.\n\nObserved: after such a cancellation, `lock.statistics().tasks_waiting` (or\n`semaphore.statistics().tasks_waiting`) still reports a waiting task although no task is waiting\nany more, and in real applications later `acquire()` calls can block forever.\n\nExpected: a cancelled waiter must not affect the primitive. Once it has been cancelled it is no\nlonger counted as waiting, and other tasks can acquire the lock / semaphore as usual. The trio\nbackend behaves correctly.",
+    "bug_source": "manual",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/_backends/_asyncio.py",
+      "src/anyio/_backends/_trio.py",
+      "src/anyio/_core/_synchronization.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/_backends/_asyncio.py": "defines Lock, Semaphore (mentioned in the bug report)",
+      "src/anyio/_backends/_trio.py": "defines Lock, Semaphore (mentioned in the bug report)",
+      "src/anyio/_core/_synchronization.py": "defines Lock, Semaphore (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/test_synchronization.py"
+    ],
+    "style_reference": "tests/test_synchronization.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "added_identifiers": [
+      "being",
+      "drop",
+      "ownership",
+      "queued",
+      "removes",
+      "woken"
+    ]
+  },
+  "description": {
+    "requested": "auto",
+    "candidates": [
+      {
+        "source": "changelog",
+        "title": "Asyncio `Lock` and `Semaphore` deadlocks caused by cancelled waiters left queued during release (PR by @rasmusfaber, @x42005e1f and @agronholm)",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed asyncio `Lock` and `Semaphore` deadlocks caused by cancelled waiters left queued during release (PR by @rasmusfaber, @x42005e1f and @agronholm)\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [
+          "reference to the fix PR #1145 removed"
+        ],
+        "ref": {
+          "files": [
+            "docs/versionhistory.rst"
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "changelog"
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "8febb9b592e89dc5",
+    "model": "claude-sonnet-5-5"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  }
+}

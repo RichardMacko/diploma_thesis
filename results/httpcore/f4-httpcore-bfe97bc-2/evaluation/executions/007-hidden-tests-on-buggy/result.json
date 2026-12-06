@@ -1,0 +1,45 @@
+{
+  "label": "hidden-tests-on-buggy",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[asyncio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "httpcore.PoolTimeout\nhttpcore/_async/connection_pool.py:236: in handle_async_request\n    raise exc\nhttpcore/_async/connection_pool.py:227: in handle_async_request\n    connection = await status.wait_for_connection(timeout=timeout)\nhttpcore/_async/connection_pool.py:34: in wait_for_connection\n    await self._connection_acquired.wait(timeout=timeout)\nhttpcore/_synchronization.py:101: in wait\n    with map_exceptions(anyio_exc_map):\n/usr/local/lib/python3.10/contextlib.py:153: in __exit__\n    self.gen.throw(typ, value, traceback)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nmap = {<class 'TimeoutError'>: <class 'httpcore.PoolTimeout'>}\n\n    @contextlib.contextmanager\n    def map_exceptions(map: ExceptionMapping) -> Iterator[None]:\n        try:\n            yield\n        except Exception as exc:  # noqa: PIE786\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[trio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "httpcore.PoolTimeout\nhttpcore/_async/connection_pool.py:236: in handle_async_request\n    raise exc\nhttpcore/_async/connection_pool.py:227: in handle_async_request\n    connection = await status.wait_for_connection(timeout=timeout)\nhttpcore/_async/connection_pool.py:34: in wait_for_connection\n    await self._connection_acquired.wait(timeout=timeout)\nhttpcore/_synchronization.py:94: in wait\n    with map_exceptions(trio_exc_map):\n/usr/local/lib/python3.10/contextlib.py:153: in __exit__\n    self.gen.throw(typ, value, traceback)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nmap = {<class 'trio.TooSlowError'>: <class 'httpcore.PoolTimeout'>}\n\n    @contextlib.contextmanager\n    def map_exceptions(map: ExceptionMapping) -> Iterator[None]:\n        try:\n            yield\n        except Exception as exc:  # noqa: PIE786\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout",
+      "seconds": 0.018
+    }
+  ],
+  "seconds": 3.26,
+  "output_tail": "                b\"\\r\\n\",\n                b\"Hello, world!\",\n                b\"HTTP/1.1 200 OK\\r\\n\",\n                b\"Content-Type: plain/text\\r\\n\",\n                b\"Content-Length: 13\\r\\n\",\n                b\"\\r\\n\",\n                b\"Hello, world!\",\n            ]\n        )\n    \n        # Use a pool timeout of zero.\n        extensions = {\"timeout\": {\"pool\": 0}}\n    \n        # A connection pool configured to allow only one connection at a time.\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            # Two consecutive requests with a pool timeout of zero.\n            # Both succeed without raising a timeout.\n>           response = await pool.request(\n                \"GET\", \"https://example.com/\", extensions=extensions\n            )\n\ntests/_async/test_connection_pool.py:604: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nhttpcore/_async/interfaces.py:43: in request\n    response = await self.handle_async_request(request)\nhttpcore/_async/connection_pool.py:236: in handle_async_request\n    raise exc\nhttpcore/_async/connection_pool.py:227: in handle_async_request\n    connection = await status.wait_for_connection(timeout=timeout)\nhttpcore/_async/connection_pool.py:34: in wait_for_connection\n    await self._connection_acquired.wait(timeout=timeout)\nhttpcore/_synchronization.py:94: in wait\n    with map_exceptions(trio_exc_map):\n/usr/local/lib/python3.10/contextlib.py:153: in __exit__\n    self.gen.throw(typ, value, traceback)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nmap = {<class 'trio.TooSlowError'>: <class 'httpcore.PoolTimeout'>}\n\n    @contextlib.contextmanager\n    def map_exceptions(map: ExceptionMapping) -> Iterator[None]:\n        try:\n            yield\n        except Exception as exc:  # noqa: PIE786\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout\n---------------------- generated xml file: /out/junit.xml ----------------------\n=========================== short test summary info ============================\nFAILED tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[asyncio]\nFAILED tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[trio]\n2 failed in 1.30s\n\n/usr/local/lib/python3.10/site-packages/trio/_core/_multierror.py:511: RuntimeWarning: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.\n  warnings.warn(",
+  "log_dir": "<workspace>\\projects\\httpcore\\shadow\\experiments\\f4-httpcore-bfe97bc-2\\evaluation\\executions\\007-hidden-tests-on-buggy",
+  "selection": [
+    "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero"
+  ],
+  "counts": {
+    "failed": 2
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "--timeout",
+    "30",
+    "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero"
+  ],
+  "executor": "docker"
+}

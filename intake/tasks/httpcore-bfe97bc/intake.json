@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "id": "httpcore-bfe97bc",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-06T19:14:01+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "9efa14ea5179733d471a61f4b25bd4214f1f5bbd",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-06T19:14:02+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-06T19:14:40+00:00",
+      "note": "approved by Claude (autonomous F4 run on the user's instruction); model description rewritten to the verified symptom (pool timeout 0 on an idle pool)",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "c353ce297502b4c87dab0a59e0d3d2be261574d7",
+    "parent": "bfe97bcb9fe7c6a71af9ea4f81928426bd4e8485",
+    "details": {
+      "subject": "Fix pool timeout edge-case. (#688)",
+      "date": "2023-05-17T16:11:08+01:00",
+      "pr": 688,
+      "github": "encode/httpcore",
+      "commit_url": "https://github.com/encode/httpcore/commit/c353ce297502b4c87dab0a59e0d3d2be261574d7",
+      "pr_url": "https://github.com/encode/httpcore/pull/688"
+    }
+  },
+  "repo": {
+    "project": "httpcore",
+    "url": "https://github.com/encode/httpcore.git",
+    "github": "encode/httpcore",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.10-slim",
+      "pip": [
+        "h11>=0.13,<0.15",
+        "sniffio==1.*",
+        "anyio>=3.0,<5.0",
+        "certifi",
+        "h2>=3,<5",
+        "socksio==1.*",
+        "trio==0.21.0",
+        "jinja2==3.1.2",
+        "anyio==3.6.2",
+        "coverage==6.5.0",
+        "importlib-metadata==4.13.0",
+        "pytest==7.2.0",
+        "pytest-httpbin==2.0.0rc1",
+        "pytest-trio==0.7.0",
+        "werkzeug<2.1",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}"
+      },
+      "pytest_args": [],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2023-06-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "c353ce297502b4c87dab0a59e0d3d2be261574d7",
+    "buggy_revision": "bfe97bcb9fe7c6a71af9ea4f81928426bd4e8485",
+    "started": "2026-12-06T19:13:28+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.10-slim",
+      "pip": [
+        "h11>=0.13,<0.15",
+        "sniffio==1.*",
+        "anyio>=3.0,<5.0",
+        "certifi",
+        "h2>=3,<5",
+        "socksio==1.*",
+        "trio==0.21.0",
+        "jinja2==3.1.2",
+        "anyio==3.6.2",
+        "coverage==6.5.0",
+        "importlib-metadata==4.13.0",
+        "pytest==7.2.0",
+        "pytest-httpbin==2.0.0rc1",
+        "pytest-trio==0.7.0",
+        "werkzeug<2.1",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}"
+      },
+      "pytest_args": [],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2023-06-01"
+    },
+    "changed_files": [
+      {
+        "status": "M",
+        "old": "CHANGELOG.md",
+        "new": "CHANGELOG.md"
+      },
+      {
+        "status": "M",
+        "old": "httpcore/_async/connection_pool.py",
+        "new": "httpcore/_async/connection_pool.py"
+      },
+      {
+        "status": "M",
+        "old": "httpcore/_sync/connection_pool.py",
+        "new": "httpcore/_sync/connection_pool.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/_async/test_connection_pool.py",
+        "new": "tests/_async/test_connection_pool.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/_sync/test_connection_pool.py",
+        "new": "tests/_sync/test_connection_pool.py"
+      }
+    ],
+    "test_modules": [
+      "tests/_async/test_connection_pool.py",
+      "tests/_sync/test_connection_pool.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "httpcore/_async/connection_pool.py",
+      "httpcore/_sync/connection_pool.py"
+    ],
+    "environment_profile": {
+      "revision": "bfe97bcb9fe7c6a71af9ea4f81928426bd4e8485",
+      "commit_date": "2023-05-17T14:05:33+01:00",
+      "name": "httpcore",
+      "python": "3.10",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.7, 3.8, 3.9, 3.10, 3.11 listed)",
+      "requires_python": ">=3.7",
+      "layout": "flat",
+      "package_dirs": [
+        "httpcore"
+      ],
+      "build_backend": "setuptools.build_meta:__legacy__",
+      "build_requires": [
+        "setuptools",
+        "wheel"
+      ],
+      "runtime_deps": [
+        "h11>=0.13,<0.15",
+        "sniffio==1.*",
+        "anyio>=3.0,<5.0",
+        "certifi"
+      ],
+      "test_deps": [
+        "h2>=3,<5",
+        "socksio==1.*",
+        "trio==0.21.0",
+        "jinja2==3.1.2",
+        "anyio==3.6.2",
+        "coverage==6.5.0",
+        "importlib-metadata==4.13.0",
+        "pytest==7.2.0",
+        "pytest-httpbin==2.0.0rc1",
+        "pytest-trio==0.7.0",
+        "werkzeug<2.1"
+      ],
+      "test_dep_sources": [
+        "feature extra [http2]",
+        "feature extra [socks]",
+        "requirements.txt",
+        "tooling not installed: autoflake, black, flake8, isort, mkdocs, mkdocs-autorefs, mkdocs-material, mkdocs-material-extensions, mkdocstrings, mypy, trio-typing, twine, types-certifi, wheel"
+      ],
+      "pytest_plugins": [],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2023-06-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "setup.cfg",
+        "setup.py"
+      ]
+    },
+    "fix_scope": {
+      "httpcore/_async/connection_pool.py": [
+        "RequestStatus.wait_for_connection"
+      ],
+      "httpcore/_sync/connection_pool.py": [
+        "RequestStatus.wait_for_connection"
+      ]
+    },
+    "mutants": {},
+    "log_dir": "workspace/projects/httpcore/intake/verify/c353ce297502/executions",
+    "transplanted": [
+      "tests/_async/test_connection_pool.py",
+      "tests/_sync/test_connection_pool.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:0401ea2cd0f7",
+      "image_id": "sha256:a80d142cc32901bdc7cd8a954c65634e62521060d22bb11cac98f18c250d439e",
+      "built_now": false,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (45 passed) in 5.3s",
+      "buggy": "fail (2 failed, 43 passed) in 4.7s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 45,
+      "fail_to_pass": 2,
+      "pass_to_pass": 43,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "httpcore.PoolTimeout"
+      },
+      {
+        "nodeid": "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero[trio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "httpcore.PoolTimeout"
+      }
+    ],
+    "hidden_tests": [
+      "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/_async/test_connection_pool.py"
+    ],
+    "verdict": "verified",
+    "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-06T19:13:53+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "A pool timeout of 0 raises PoolTimeout even when a connection is immediately available",
+    "report": "Setting the pool timeout to zero, e.g. `extensions={\"timeout\": {\"pool\": 0}}`, is meant to say\n\"do not wait for a connection\". However, requests fail with `httpcore.PoolTimeout` even when the\npool does not have to wait at all.\n\nExample: an `AsyncConnectionPool(max_connections=1)` (or the sync `ConnectionPool`) that is idle.\nSending a request with a pool timeout of 0 raises `PoolTimeout` instead of returning the response.\n\nExpected: a pool timeout of 0 only raises `PoolTimeout` if the request would actually have to wait\nfor a connection. Requests that can be served right away succeed.",
+    "bug_source": "manual",
+    "hints_policy": "issue",
+    "source_hints": [
+      "httpcore/_exceptions.py",
+      "httpcore/_sync/connection_pool.py"
+    ],
+    "hint_reasons": {
+      "httpcore/_exceptions.py": "defines PoolTimeout (mentioned in the bug report)",
+      "httpcore/_sync/connection_pool.py": "defines ConnectionPool (mentioned in the bug report)"
+    },
+    "split": "heldout",
+    "split_reason": "default split of project httpcore",
+    "regression": [
+      "tests/_async/test_connection_pool.py",
+      "tests/_sync/test_connection_pool.py"
+    ],
+    "style_reference": "tests/_async/test_connection_pool.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "httpcore/_async/connection_pool.py",
+      "httpcore/_sync/connection_pool.py"
+    ],
+    "added_identifiers": []
+  },
+  "description": {
+    "requested": "model",
+    "candidates": [
+      {
+        "source": "model",
+        "title": "PoolTimeout raised even though a connection was already assigned to the request when the pool timeout is tiny or expires right as it is assigned",
+        "report": "With a connection pool limited in size (e.g. max_connections=1), requests that queue for a connection sometimes fail with httpcore.PoolTimeout even though a connection was actually made available to them. This shows up when the pool timeout is very short (or zero), or when a connection is freed up and handed to a waiting request at about the same moment its timeout would elapse. Example: create a ConnectionPool with max_connections=1, send a request with extensions={'timeout': {'pool': 0.1}} (or similar small value) while another request is finishing and releasing its connection. The waiting request should pick up the connection that was assigned to it and proceed, but instead it raises PoolTimeout. It happens in both the sync and async pool implementations. Expected: PoolTimeout should only be raised if no connection has actually become available for the request; if one was already assigned, the request should use it.",
+        "redactions": [],
+        "ref": {
+          "provider": "claude-code",
+          "model": "claude-sonnet-5-5"
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "model"
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "9b6ce3b967bb8af6",
+    "model": "claude-sonnet-5-5"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  }
+}

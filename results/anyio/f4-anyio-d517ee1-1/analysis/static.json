@@ -1,0 +1,120 @@
+{
+  "framework_imports": {
+    "asyncio": 7,
+    "anyio": 4,
+    "trio": 6
+  },
+  "test_infrastructure": [
+    "anyio pytest plugin (tests parametrised over anyio_backend)",
+    "pytest-timeout configured"
+  ],
+  "mentioned_identifiers": [
+    "Lock.acquire",
+    "Semaphore.acquire",
+    "acquire",
+    "Cancelled",
+    "Lock",
+    "Semaphore",
+    "Observed",
+    "Expected",
+    "Once",
+    "lock.statistics",
+    "semaphore.statistics"
+  ],
+  "definition_locations": [
+    {
+      "identifier": "Lock.acquire",
+      "file": "src/anyio/_backends/_asyncio.py",
+      "line": 1857
+    },
+    {
+      "identifier": "Lock.acquire",
+      "file": "src/anyio/_backends/_trio.py",
+      "line": 735
+    },
+    {
+      "identifier": "Lock.acquire",
+      "file": "src/anyio/_core/_synchronization.py",
+      "line": 175
+    },
+    {
+      "identifier": "Semaphore.acquire",
+      "file": "src/anyio/_backends/_asyncio.py",
+      "line": 1947
+    },
+    {
+      "identifier": "Semaphore.acquire",
+      "file": "src/anyio/_backends/_trio.py",
+      "line": 800
+    },
+    {
+      "identifier": "Semaphore.acquire",
+      "file": "src/anyio/_core/_synchronization.py",
+      "line": 432
+    },
+    {
+      "identifier": "Lock",
+      "file": "src/anyio/_backends/_asyncio.py",
+      "line": 1846
+    },
+    {
+      "identifier": "Lock",
+      "file": "src/anyio/_backends/_trio.py",
+      "line": 720
+    },
+    {
+      "identifier": "Lock",
+      "file": "src/anyio/_core/_synchronization.py",
+      "line": 155
+    },
+    {
+      "identifier": "Semaphore",
+      "file": "src/anyio/_backends/_asyncio.py",
+      "line": 1922
+    },
+    {
+      "identifier": "Semaphore",
+      "file": "src/anyio/_backends/_trio.py",
+      "line": 778
+    },
+    {
+      "identifier": "Semaphore",
+      "file": "src/anyio/_core/_synchronization.py",
+      "line": 382
+    }
+  ],
+  "candidate_files": [
+    "src/anyio/_backends/_asyncio.py",
+    "src/anyio/_backends/_trio.py",
+    "src/anyio/_core/_synchronization.py"
+  ],
+  "interruption_facts": [
+    "src/anyio/_backends/_asyncio.py :: Lock.acquire: 3 await point(s): `await AsyncIOBackend.checkpoint_if_cancelled()`; `await fut`; `await AsyncIOBackend.cancel_shielded_checkpoint()`, handlers: CancelledError, CancelledError, no shielded await",
+    "src/anyio/_backends/_asyncio.py :: Semaphore.acquire: 3 await point(s): `await AsyncIOBackend.checkpoint_if_cancelled()`; `await fut`; `await AsyncIOBackend.cancel_shielded_checkpoint()`, handlers: CancelledError, CancelledError, ValueError, no shielded await",
+    "src/anyio/_backends/_trio.py :: Lock.acquire: 3 await point(s): `await trio.lowlevel.checkpoint_if_cancelled()`; `await self.__original.acquire()`; `await self.__original._lot.park()`, handlers: trio.WouldBlock, RuntimeError, RuntimeError, no shielded await",
+    "src/anyio/_backends/_trio.py :: Semaphore.acquire: 3 await point(s): `await trio.lowlevel.checkpoint_if_cancelled()`; `await self.__original.acquire()`; `await self.__original._lot.park()`, handlers: trio.WouldBlock, no shielded await",
+    "src/anyio/_core/_synchronization.py :: Lock.__aenter__: 1 await point(s): `await self.acquire()`, no shielded await",
+    "src/anyio/_core/_synchronization.py :: Semaphore.__aenter__: 1 await point(s): `await self.acquire()`, no shielded await"
+  ],
+  "features": {
+    "frameworks": [
+      "anyio",
+      "asyncio",
+      "trio"
+    ],
+    "keywords": [
+      "cancellation",
+      "cancelled",
+      "lock"
+    ],
+    "resources": [
+      "lock",
+      "task"
+    ],
+    "interruption_types": [
+      "cancellation"
+    ]
+  },
+  "source_file_count": 43,
+  "test_file_count": 30
+}

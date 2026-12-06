@@ -1,0 +1,1678 @@
+{
+  "label": "regression-repaired",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_contextmanager[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.52
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_contextmanager[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.201
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_contextmanager[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.129
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_contextmanager[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.023
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_manual_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_manual_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.193
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_manual_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_manual_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_fast_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.111
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_fast_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.173
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_fast_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.108
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_fast_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.154
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait_wouldblock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.115
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait_wouldblock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait_wouldblock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.109
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_nowait_wouldblock[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio+uvloop-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.147
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio+uvloop-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.149
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio+eager-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.077
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[asyncio+eager-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[trio-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_async[trio-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_sync[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_sync[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_sync[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_acquire_twice_sync[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.16
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.175
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio+uvloop-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.342
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio+uvloop-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.259
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio+eager-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.151
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[asyncio+eager-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.146
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[trio-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_during_acquire[trio-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_statistics[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.188
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_statistics[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.24
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_statistics[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_statistics[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_asyncio_deadlock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_asyncio_deadlock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.207
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_asyncio_deadlock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.128
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_after_release[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.145
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_after_release[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.19
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancel_after_release[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.114
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_instantiate_outside_event_loop[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.061
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_instantiate_outside_event_loop[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_instantiate_outside_event_loop[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.057
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_instantiate_outside_event_loop[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_owner_after_release[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.275
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_owner_after_release[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.359
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_owner_after_release[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.269
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_owner_after_release[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.118
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.116
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_cancel[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.154
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_cancel[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.232
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_cancel[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_cancel[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_wait_before_set_before_cancel[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.131
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_wait_before_set_before_cancel[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.203
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_wait_before_set_before_cancel[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_event_wait_before_set_before_cancel[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_statistics[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_statistics[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.228
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_statistics[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.158
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_statistics[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_instantiate_outside_event_loop[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.069
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_instantiate_outside_event_loop[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.152
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_instantiate_outside_event_loop[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.067
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestEvent::test_instantiate_outside_event_loop[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_contextmanager[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.195
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_contextmanager[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.221
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_contextmanager[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.14
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_contextmanager[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_manual_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_manual_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_manual_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.129
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_manual_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.139
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait_wouldblock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait_wouldblock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait_wouldblock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_acquire_nowait_wouldblock[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_cancel[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.171
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_cancel[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.241
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_cancel[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.164
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_cancel[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.317
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.417
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.319
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_no_lock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.084
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_no_lock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.14
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_no_lock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_no_lock[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_statistics[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.66
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_statistics[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.795
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_statistics[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.638
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_statistics[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_instantiate_outside_event_loop[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.057
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_instantiate_outside_event_loop[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.114
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_instantiate_outside_event_loop[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.056
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_instantiate_outside_event_loop[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_for[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.392
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_for[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.498
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_for[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.378
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCondition::test_wait_for[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_contextmanager[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_contextmanager[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.209
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_contextmanager[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.136
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_contextmanager[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_manual_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.144
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_manual_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.202
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_manual_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.136
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_manual_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_fast_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.116
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_fast_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_fast_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.104
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_fast_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_nowait[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_nowait[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_nowait[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_nowait[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.211
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.171
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio+uvloop-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.219
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio+uvloop-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.225
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio+eager-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.159
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[asyncio+eager-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.146
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[trio-releaselast]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_during_acquire[trio-releasefirst]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio-2]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio+uvloop-2]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.135
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio+uvloop-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.172
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio+eager-2]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.103
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[asyncio+eager-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[trio-2]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value[trio-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value_exceeded[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value_exceeded[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value_exceeded[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_max_value_exceeded[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_statistics[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_statistics[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.253
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_statistics[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_statistics[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_race[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.126
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_race[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.181
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_race[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.119
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_acquire_race[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_asyncio_deadlock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_asyncio_deadlock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.204
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_asyncio_deadlock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.127
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_after_release[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.122
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_after_release[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancel_after_release[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.114
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_instantiate_outside_event_loop[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.055
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_instantiate_outside_event_loop[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.117
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_instantiate_outside_event_loop[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.053
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_instantiate_outside_event_loop[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_type[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_type[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_type[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_type[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_value[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_value[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.135
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_value[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_init_value[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_zero_tokens[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.129
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_zero_tokens[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_zero_tokens[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_zero_tokens[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.103
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.166
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_limit[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.428
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_limit[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.528
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_limit[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.506
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_limit[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow_twice[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.085
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow_twice[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.141
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow_twice[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_borrow_twice[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_release[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_release[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.135
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_release[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_bad_release[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.273
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.358
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.265
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_current_default_thread_limiter[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_current_default_thread_limiter[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.157
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_current_default_thread_limiter[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_current_default_thread_limiter[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_statistics[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.17
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_statistics[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.252
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_statistics[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_statistics[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_asyncio_deadlock[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.14
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_asyncio_deadlock[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.243
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_asyncio_deadlock[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.129
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_ordered_queue[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.248
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_ordered_queue[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.315
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_ordered_queue[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.221
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_ordered_queue[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens_lets_others_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.347
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens_lets_others_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.448
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens_lets_others_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.339
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_increase_tokens_lets_others_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_instantiate_outside_event_loop[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_instantiate_outside_event_loop[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.147
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_instantiate_outside_event_loop[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.066
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_instantiate_outside_event_loop[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_total_tokens_as_kwarg[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.084
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_total_tokens_as_kwarg[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.139
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_total_tokens_as_kwarg[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_total_tokens_as_kwarg[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.273
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.189
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 36.0,
+  "output_tail": "........................................................................ [ 30%]\n........................................................................ [ 61%]\n........................................................................ [ 91%]\n...................                                                      [100%]\n235 passed in 33.18s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\052-regression-repaired",
+  "selection": [
+    "tests/test_synchronization.py"
+  ],
+  "counts": {
+    "passed": 235
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_synchronization.py"
+  ],
+  "executor": "docker"
+}

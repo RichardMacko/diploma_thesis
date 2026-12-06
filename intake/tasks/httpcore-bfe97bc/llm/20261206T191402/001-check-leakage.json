@@ -1,0 +1,56 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/httpcore/_async/connection_pool.py b/httpcore/_async/connection_pool.py\nindex 10b7a55..a667cbd 100644\n--- a/httpcore/_async/connection_pool.py\n+++ b/httpcore/_async/connection_pool.py\n@@ -31,7 +31,8 @@ class RequestStatus:\n     async def wait_for_connection(\n         self, timeout: Optional[float] = None\n     ) -> AsyncConnectionInterface:\n-        await self._connection_acquired.wait(timeout=timeout)\n+        if self.connection is None:\n+            await self._connection_acquired.wait(timeout=timeout)\n         assert self.connection is not None\n         return self.connection\n \ndiff --git a/httpcore/_sync/connection_pool.py b/httpcore/_sync/connection_pool.py\nindex 1a7025e..379a5fc 100644\n--- a/httpcore/_sync/connection_pool.py\n+++ b/httpcore/_sync/connection_pool.py\n@@ -31,7 +31,8 @@ class RequestStatus:\n     def wait_for_connection(\n         self, timeout: Optional[float] = None\n     ) -> ConnectionInterface:\n-        self._connection_acquired.wait(timeout=timeout)\n+        if self.connection is None:\n+            self._connection_acquired.wait(timeout=timeout)\n         assert self.connection is not None\n         return self.connection\n \n\n\nBug report shown to the agent:\nTitle: PoolTimeout raised even though a connection was already assigned to the request when the pool timeout is tiny or expires right as it is assigned\n\nWith a connection pool limited in size (e.g. max_connections=1), requests that queue for a connection sometimes fail with httpcore.PoolTimeout even though a connection was actually made available to them. This shows up when the pool timeout is very short (or zero), or when a connection is freed up and handed to a waiting request at about the same moment its timeout would elapse. Example: create a ConnectionPool with max_connections=1, send a request with extensions={'timeout': {'pool': 0.1}} (or similar small value) while another request is finishing and releasing its connection. The waiting request should pick up the connection that was assigned to it and proceed, but instead it raises PoolTimeout. It happens in both the sync and async pool implementations. Expected: PoolTimeout should only be raised if no connection has actually become available for the request; if one was already assigned, the request should use it.",
+  "prompt_sha256": "0fd50a7118effceeba1f2433528c5fe6e4dbc718f54217b965b2ba164d1f77d9",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"Expected: PoolTimeout should only be raised if no connection has actually become available for the request; if one was already assigned, the request should use it.\", \"reason\": \"Describes the fix's logic nearly directly: check whether a connection was already assigned before raising the timeout. This points to the mechanism (check connection is None before waiting), though it is phrased as expected behavior and does not name the function, file, or identifiers.\"}, {\"quote\": \"The waiting request should pick up the connection that was assigned to it and proceed, but instead it raises PoolTimeout.\", \"reason\": \"Narrows the location to the wait-for-connection path in the pool (request status assignment), but at the level of observable behavior only.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.011596800000000003,
+    "input_tokens": 2232,
+    "output_tokens": 246,
+    "seconds": 4.41,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 2003,
+          "outputTokens": 25,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.00021280000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 246,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2230,
+          "webSearchRequests": 0,
+          "costUSD": 0.011384000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2230,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "043d7c86-9554-4a1a-808d-1f33fc077cfa",
+      "num_turns": 1
+    }
+  }
+}

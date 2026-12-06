@@ -166,7 +166,7 @@ def create_task(project: str, commit: str, task_id: str | None = None, title: st
     diff = mirror.diff(v["buggy_revision"], sha)
     # models see only the source side of the fix: test files would reveal the hidden tests
     src_diff = mirror.diff(v["buggy_revision"], sha, *v.get("source_files", [])) if v.get("source_files") else ""
-    fix_info = {"sha": sha, "pr": details["pr"], "github": repo.github}
+    fix_info = {"sha": sha, "pr": details["pr"], "github": repo.github, "date": details.get("date", "")}
     added = leakage.added_identifiers(mirror, v["buggy_revision"], sha, v.get("source_files", []))
     desc_ctx = {**fix_info, "subject": meta.get("subject", ""), "body": meta.get("body", ""), "diff": src_diff,
                 "added_identifiers": added,
@@ -240,7 +240,7 @@ def _collect_descriptions(project: str, task_id: str, how: str, ctx: dict[str, A
         out["chosen"] = "manual"
         return out
     repo = load_repo(project)
-    fix = {k: ctx.get(k) for k in ("sha", "pr", "github")}
+    fix = {k: ctx.get(k) for k in ("sha", "pr", "github", "date")}
     if how in ("auto", "issue") and repo.github:
         try:
             gh = github or _github(project)
@@ -425,6 +425,7 @@ def _fix_context(rec: dict[str, Any]) -> tuple[dict[str, Any], Any]:
     from asr.intake.mining import log_commits
     meta = next(iter(log_commits(mirror, src["ref"], max_count=1)), {})
     ctx = {"sha": src["ref"], "pr": src["details"].get("pr"), "github": rec["repo"].get("github"),
+           "date": src["details"].get("date", ""),
            "subject": meta.get("subject", ""), "body": meta.get("body", ""),
            "diff": mirror.diff(src["parent"], src["ref"], *rec["fix"]["source_files"]) if rec["fix"]["source_files"] else "",
            "added_identifiers": rec["fix"].get("added_identifiers", []),

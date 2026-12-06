@@ -1,0 +1,483 @@
+{
+  "label": "v1-M08-drop-cleanup-call",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.524
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.184
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.185
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.217
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.213
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.262
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.263
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.175
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.023
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.181
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.185
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.33
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.257
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.178
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.19
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "InvalidStateError('invalid state') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 161, in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.276
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.258
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "InvalidStateError('invalid state') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 161, in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.35
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.347
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "InvalidStateError('invalid state') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 161, in test_cancelling_middle_waiter_keeps_fifo_order_of_remaining\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.252
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.241
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 202, in test_cancel_after_handoff_passes_ownership_to_next_waiter\n    |     assert \"w1\" in order, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: hand-off invariant violated: the surviving waiter was never served after the cancelled waiter had been handed the primitive\n    | assert 'w1' in ['w0']\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.188
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.293
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 202, in test_cancel_after_handoff_passes_ownership_to_next_waiter\n    |     assert \"w1\" in order, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: hand-off invariant violated: the surviving waiter was never served after the cancelled waiter had been handed the primitive\n    | assert 'w1' in ['w0']\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.283
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.392
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 202, in test_cancel_after_handoff_passes_ownership_to_next_waiter\n    |     assert \"w1\" in order, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: hand-off invariant violated: the surviving waiter was never served after the cancelled waiter had been handed the primitive\n    | assert 'w1' in ['w0']\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.293
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.101
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.108
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.202
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.213
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.122
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.155
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_in_already_cancelled_scope_raises_and_takes_nothing[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.136
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.194
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.172
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.089
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.091
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancellation_inside_shielded_checkpoint_releases_and_propagates[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert InvalidStateError('invalid state') is None\n +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b49265d83c0>()\n +    where <built-in method exception of _asyncio.Task object at 0x7b49265d83c0> = <Task finished name='Task-194' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b49265d83c0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b49265d83c0> = <Task finished name='Task-194' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception",
+      "seconds": 0.296
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.36
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert InvalidStateError('invalid state') is None\n +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626c9f0>()\n +    where <built-in method exception of _asyncio.Task object at 0x7b492626c9f0> = <Task finished name='Task-206' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626c9f0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b492626c9f0> = <Task finished name='Task-206' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception",
+      "seconds": 0.413
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.389
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert InvalidStateError('invalid state') is None\n +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626d0d0>()\n +    where <built-in method exception of _asyncio.Task object at 0x7b492626d0d0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.exception\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626d0d0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b492626d0d0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.exception",
+      "seconds": 0.277
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.271
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-lock]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[trio-semaphore]",
+      "outcome": "skipped",
+      "kind": null,
+      "message": "asyncio-specific scenario",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 15.62,
+  "output_tail": "_ test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock] _\n  + Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 185, in test_cancel_after_handoff_passes_ownership_to_next_waiter\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 202, in test_cancel_after_handoff_passes_ownership_to_next_waiter\n    |     assert \"w1\" in order, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: hand-off invariant violated: the surviving waiter was never served after the cancelled waiter had been handed the primitive\n    | assert 'w1' in ['w0']\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/anyio/_core/_tasks.py\", line 278, in _run_coro\n    |     retval = await self._coro\n    |              ^^^^^^^^^^^^^^^^\n    |   File \"/work/tests/test_asr_generated.py\", line 46, in _waiter\n    |     prim.release()\n    |     ~~~~~~~~~~~~^^\n    |   File \"/work/src/anyio/_backends/_asyncio.py\", line 1915, in release\n    |     fut.set_result(None)\n    |     ~~~~~~~~~~~~~~^^^^^^\n    | asyncio.exceptions.InvalidStateError: invalid state\n    +------------------------------------\n_______ test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock] _______\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b49265d83c0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b49265d83c0> = <Task finished name='Task-194' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception\n___ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock] ____\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626c9f0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b492626c9f0> = <Task finished name='Task-206' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /work/tests/test_asr_generated.py:290>.exception\n____ test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock] ____\ntests/test_asr_generated.py:311: in test_native_cancel_after_handoff_wakes_next_waiter\n    assert tasks[1].exception() is None\nE   AssertionError: assert InvalidStateError('invalid state') is None\nE    +  where InvalidStateError('invalid state') = <built-in method exception of _asyncio.Task object at 0x7b492626d0d0>()\nE    +    where <built-in method exception of _asyncio.Task object at 0x7b492626d0d0> = <Task finished name='None' coro=<_native_waiter() done, defined at /work/tests/test_asr_generated.py:49> exception=InvalidStateError('invalid state') created at /usr/local/lib/python3.13/asyncio/tasks.py:1037>.exception\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+uvloop-lock]\nFAILED tests/test_asr_generated.py::test_native_cancel_after_handoff_wakes_next_waiter[asyncio+eager-lock]\n9 failed, 51 passed, 4 skipped in 12.83s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\042-v1-M08-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 51,
+    "failed": 9,
+    "skipped": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

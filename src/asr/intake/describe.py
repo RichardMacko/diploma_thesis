@@ -41,7 +41,7 @@ MAX_DIFF_CHARS = 12000
 def redact(text: str, fix: dict[str, Any]) -> tuple[str, list[str]]:
     """Remove the fix commit id and the fix PR reference from fetched text."""
     notes: list[str] = []
-    out = text or ""
+    out = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     sha = fix.get("sha") or ""
     if sha:
         pat = re.compile(rf"\b{re.escape(sha[:7])}[0-9a-f]{{0,33}}\b")
@@ -57,17 +57,25 @@ def redact(text: str, fix: dict[str, Any]) -> tuple[str, list[str]]:
         out = re.sub(rf"\s*\((?:PR\s*)?#{pr}\)", "", out)
         out = re.sub(rf"(?<![\w/])#{pr}\b", "", out)
         out = re.sub(r"\(\s*[;,]\s*", "(", out)
-        out = re.sub(r"\(\s*PR by @[\w-]+\s*\)", "", out)
         if out != before:
             notes.append(f"reference to the fix PR #{pr} removed")
+    # contributor credits of changelog entries: "(PR by @a, @b and @c)", "; PR by @a"
+    credits = re.sub(r"\s*\(\s*PR by @[^)]*\)|[;,]\s*PR by @[^)\n]*(?=\))", "", out)
+    if credits != out:
+        out = credits
+        notes.append("contributor credits removed")
     out = re.sub(r"\s+\(\s*\)", "", out)          # empty parentheses left by a removed reference (not foo())
     out = re.sub(r"[ \t]{2,}", " ", out)
     out = re.sub(r"[ \t]+\n", "\n", out)
     return out.strip(), notes
 
 
+def _strip_comments(text: str) -> str:
+    return re.sub(r"<!--.*?-->", "", (text or "").replace("\r\n", "\n"), flags=re.S)
+
+
 def _clean_issue_body(body: str) -> str:
-    body = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)        # issue-template comments
+    body = _strip_comments(body)        # issue-template comments
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
     if len(body) > MAX_ISSUE_CHARS:
         body = body[:MAX_ISSUE_CHARS].rstrip() + "\n\n[...]"
@@ -87,19 +95,30 @@ def issue_candidate(gh: GitHub, slug: str, fix: dict[str, Any], commit_message: 
             fix = {**fix, "pr": pr.get("number")}
     if pr:
         texts.append(pr.get("body") or "")
-    numbers = [n for n in linked_issues("\n".join(texts), slug) if n != fix.get("pr")]
+    # PR templates often contain an example "Fixes #123" inside an HTML comment
+    numbers = [n for n in linked_issues(_strip_comments("\n".join(texts)), slug) if n != fix.get("pr")]
+    skipped = []
     for n in numbers:
         issue = gh.issue(slug, n)
         if not issue or issue.get("pull_request"):
             continue                    # a PR, not an issue
+        closed, fixed_on = (issue.get("closed_at") or "")[:10], (fix.get("date") or "")[:10]
+        if closed and fixed_on and closed < _day_before(fixed_on):
+            skipped.append(n)           # closed long before this fix: not the issue it fixes
+            continue
         title, t_notes = redact(issue.get("title", ""), fix)
         report, r_notes = redact(_clean_issue_body(issue.get("body") or ""), fix)
         if not report:
             report = title
         return {"source": "issue", "title": title, "report": report, "redactions": t_notes + r_notes,
-                "ref": {"issue": n, "url": issue.get("html_url"), "pr": fix.get("pr"),
+                "ref": {"issue": n, "url": issue.get("html_url"), "pr": fix.get("pr"), "skipped_issues": skipped,
                         "labels": [lab.get("name") for lab in issue.get("labels", []) if isinstance(lab, dict)]}}
     return None
+
+
+def _day_before(day: str) -> str:
+    import datetime as dt
+    return (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat()
 
 
 _ENTRY_START = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
@@ -206,7 +225,8 @@ def model_candidate(transcript: Transcript, context: dict[str, Any]) -> dict[str
 
 
 def description_hash(title: str, report: str) -> str:
-    return sha256_text(f"{title.strip()}\n{report.strip()}")[:16]
+    norm = lambda s: "\n".join(l.rstrip() for l in (s or "").replace("\r\n", "\n").strip().splitlines())  # noqa: E731
+    return sha256_text(f"{norm(title)}\n{norm(report)}")[:16]
 
 
 def model_leakage_check(transcript: Transcript, title: str, report: str, diff: str) -> dict[str, Any]:

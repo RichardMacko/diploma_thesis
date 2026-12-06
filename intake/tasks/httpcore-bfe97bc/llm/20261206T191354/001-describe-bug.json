@@ -1,0 +1,56 @@
+{
+  "n": 1,
+  "purpose": "describe-bug",
+  "system": "You write realistic bug reports for a software-repair research benchmark.\nA repair agent will receive ONLY your report and the buggy source code. It must find and fix the bug\nitself, so the report must describe the problem the way a user would have reported it BEFORE any fix\nexisted:\n- what is called, under which conditions (e.g. cancellation, timeouts, closing during an operation),\n  what happens, and what is expected instead;\n- a short reproduction sketch in prose or a few lines of code is welcome.\nYou must NOT reveal the fix: no cause analysis, no description of the change, no names of functions,\nvariables or keywords that the fix introduced (a list of them is given), no commit ids, pull request or\nissue numbers, no names of the tests that verify the fix.\nAnswer with JSON only: {\"title\": \"<one line>\", \"report\": \"<several sentences>\"}",
+  "prompt": "Commit message (of the fix; do not quote it):\nFix pool timeout edge-case. (#688)\n\n\nObserved symptoms - tests that fail on the buggy revision and pass after the fix (names are confidential, use only the behaviour):\n- fails with: httpcore.PoolTimeout\n- fails with: httpcore.PoolTimeout\n\nIdentifiers introduced by the fix (must not appear in the report): none\n\nSource diff of the fix (for your understanding only; never describe it):\ndiff --git a/httpcore/_async/connection_pool.py b/httpcore/_async/connection_pool.py\nindex 10b7a55..a667cbd 100644\n--- a/httpcore/_async/connection_pool.py\n+++ b/httpcore/_async/connection_pool.py\n@@ -31,7 +31,8 @@ class RequestStatus:\n     async def wait_for_connection(\n         self, timeout: Optional[float] = None\n     ) -> AsyncConnectionInterface:\n-        await self._connection_acquired.wait(timeout=timeout)\n+        if self.connection is None:\n+            await self._connection_acquired.wait(timeout=timeout)\n         assert self.connection is not None\n         return self.connection\n \ndiff --git a/httpcore/_sync/connection_pool.py b/httpcore/_sync/connection_pool.py\nindex 1a7025e..379a5fc 100644\n--- a/httpcore/_sync/connection_pool.py\n+++ b/httpcore/_sync/connection_pool.py\n@@ -31,7 +31,8 @@ class RequestStatus:\n     def wait_for_connection(\n         self, timeout: Optional[float] = None\n     ) -> ConnectionInterface:\n-        self._connection_acquired.wait(timeout=timeout)\n+        if self.connection is None:\n+            self._connection_acquired.wait(timeout=timeout)\n         assert self.connection is not None\n         return self.connection\n \n",
+  "prompt_sha256": "03ce64bf51681766d8b3fe8f5201e61a444f436d363d279660ce64e32e912d92",
+  "response": {
+    "text": "{\"title\": \"PoolTimeout raised even though a connection was already assigned to the request when the pool timeout is tiny or expires right as it is assigned\", \"report\": \"With a connection pool limited in size (e.g. max_connections=1), requests that queue for a connection sometimes fail with httpcore.PoolTimeout even though a connection was actually made available to them. This shows up when the pool timeout is very short (or zero), or when a connection is freed up and handed to a waiting request at about the same moment its timeout would elapse. Example: create a ConnectionPool with max_connections=1, send a request with extensions={'timeout': {'pool': 0.1}} (or similar small value) while another request is finishing and releasing its connection. The waiting request should pick up the connection that was assigned to it and proceed, but instead it raises PoolTimeout. It happens in both the sync and async pool implementations. Expected: PoolTimeout should only be raised if no connection has actually become available for the request; if one was already assigned, the request should use it.\"}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0118967,
+    "input_tokens": 2092,
+    "output_tokens": 334,
+    "seconds": 5.66,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1812,
+          "outputTokens": 23,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.00019270000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 334,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2090,
+          "webSearchRequests": 0,
+          "costUSD": 0.011703999999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2090,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "3af45026-52a8-4fde-866c-22d41718fa6f",
+      "num_turns": 1
+    }
+  }
+}

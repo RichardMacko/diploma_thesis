@@ -1,0 +1,66 @@
+{
+  "trigger": "cancellation",
+  "timing": "during",
+  "resource": "Waiter registration (the _waiters deque) and ownership/value hand-off in the asyncio Lock and Semaphore",
+  "consequences": [
+    "state-consistent",
+    "no-hang"
+  ],
+  "invariants": [
+    "After a waiter blocked in Lock.acquire()/Semaphore.acquire() is cancelled and the loop has run its cancellation handling, statistics().tasks_waiting no longer counts it.",
+    "A cancelled waiter never holds the lock or a semaphore slot: lock.locked() is False and semaphore.value is restored when no other task holds or waits for it.",
+    "If a cancelled waiter had already been handed ownership or a slot (future resolved before the cancel was delivered), the handoff is passed on to the next live waiter or released.",
+    "Once the primitive is free (Lock unlocked, Semaphore value > 0), a new acquire() completes and does not block, even if cancelled waiters were queued at the time of the release.",
+    "Cancelling any subset of waiters leaves the remaining waiters served in FIFO order, and tasks_waiting equals the number of live waiters.",
+    "The cancellation is still propagated to the cancelled task (CancelledError or cancel scope exit), not swallowed.",
+    "The asyncio backend behaves the same as the trio backend for these scenarios."
+  ],
+  "suspected_locations": [
+    {
+      "file": "src/anyio/_backends/_asyncio.py",
+      "function": "Lock.release",
+      "reason": "It skips waiters whose future is already cancelled, but it does not remove them from _waiters. If every queued waiter is cancelled, it sets _owner_task = None, and the cancelled entries stay in the deque until their tasks run the CancelledError handler."
+    },
+    {
+      "file": "src/anyio/_backends/_asyncio.py",
+      "function": "Lock.acquire",
+      "reason": "The fast-path test `self._owner_task is None and not self._waiters` treats stale cancelled entries as live waiters. A new acquirer then enqueues itself on a free lock and nobody wakes it. The CancelledError handler removes the entry and calls release() only if the cancelled task is the owner, so it never wakes a waiter that was queued behind the stale entry. Lock.acquire_nowait uses the same check."
+    },
+    {
+      "file": "src/anyio/_backends/_asyncio.py",
+      "function": "Semaphore.release",
+      "reason": "Cancelled futures are skipped but left in _waiters while _value is incremented. The state becomes value > 0 with a non-empty (stale) _waiters."
+    },
+    {
+      "file": "src/anyio/_backends/_asyncio.py",
+      "function": "Semaphore.acquire",
+      "reason": "The fast-path test `self._value > 0 and not self._waiters` fails on stale cancelled entries, so a new acquirer waits although a slot is free. The handler's `_waiters.remove(fut)` succeeds for a cancelled-but-queued future and does not wake any other waiter. Semaphore.acquire_nowait ignores _waiters, which is inconsistent with acquire."
+    },
+    {
+      "file": "src/anyio/_backends/_asyncio.py",
+      "function": "Lock.statistics / Semaphore.statistics",
+      "reason": "They report len(_waiters), which includes cancelled futures whose tasks have not yet processed the cancellation."
+    }
+  ],
+  "observable_state": "Use only public API: lock.statistics().tasks_waiting, lock.statistics().locked, lock.locked(), semaphore.statistics().tasks_waiting, semaphore.value. Scenario: hold the primitive, start N waiter tasks in a task group and wait for them to block with wait_all_tasks_blocked(), cancel some of them (cancel scope), and optionally release or acquire between cancel() and the next checkpoint. Then check tasks_waiting. Finally, `with fail_after(1): await lock.acquire()` (or semaphore.acquire()) must not time out. Run the test on both asyncio and trio backends via anyio_backend.",
+  "facts": [
+    "Lock._waiters holds (task, future) tuples. Semaphore._waiters holds futures. Both statistics() methods report len(self._waiters).",
+    "Lock.release() and Semaphore.release() iterate _waiters, skip futures with fut.cancelled(), and wake the first live one.",
+    "Lock.release() does not remove the woken waiter. The waiter removes itself after `await fut`. Semaphore.release() removes the woken future itself.",
+    "Cancelled entries are removed only by the cancelled task's own `except CancelledError` handler, which runs later in the event loop, so there is a window where the deque holds stale cancelled futures.",
+    "Lock.release() with only cancelled waiters sets _owner_task = None and leaves the stale entries in the deque. Semaphore.release() with only cancelled waiters increments _value and leaves them there.",
+    "The fast-path conditions in Lock.acquire and Semaphore.acquire require `not self._waiters`. With stale entries and a free primitive, a new acquirer takes the slow path, appends a future and awaits it. The cancelled waiter's handler then removes only its own entry, and no code wakes the new waiter.",
+    "The Lock CancelledError handler calls release() only if `self._owner_task is task`. The Semaphore handler calls release() only if remove() raises ValueError, meaning the future was already woken and removed.",
+    "Lock.release() raises RuntimeError unless current_task() is the owner. The Lock handler works because ownership was transferred to the cancelled task before it ran.",
+    "The fast path (no contention) cleans up correctly. The CancelledError from cancel_shielded_checkpoint triggers release() and the exception is re-raised.",
+    "The trio backend delegates to trio's own Lock and Semaphore, which are not affected."
+  ],
+  "hypotheses": [
+    "Main hypothesis: a release() between the cancellation of a waiter's future and the waiter running its handler, followed by a new acquire() before the handler runs, leaves the new acquirer blocked forever on a free primitive (the reported later-acquire hang). It needs confirmation by a test.",
+    "Reported symptom 'tasks_waiting still reports a waiting task': statistics counted cancelled-but-not-yet-handled futures. A test that checks the count right after scope.cancel() without a checkpoint may see this transient state. One taken after wait_all_tasks_blocked() may not, so the exact timing needed is unconfirmed.",
+    "A possible second defect is a waiter whose future has already received set_result and is then cancelled before it runs. The Lock handler appears to cover it, but multi-waiter interleavings (A holds, B and C wait, A releases, B is cancelled, C is cancelled) should be tested to confirm ownership is not lost.",
+    "Plausible fix directions, not assumed: remove cancelled entries eagerly (for example via fut.add_done_callback or by pruning in release/acquire/statistics), or make the cancel handler wake the next waiter when the primitive is free. Any fix must keep cancellation propagating.",
+    "Semaphore.acquire_nowait ignores queued waiters, unlike Semaphore.acquire. This may be a separate fairness inconsistency and is probably unrelated to the report."
+  ],
+  "summary": "On asyncio, Lock and Semaphore leave cancelled waiters in `_waiters` until the cancelled task runs its handler, while `release()` skips them and the `acquire()` fast-path checks, `acquire_nowait()` (Lock) and `statistics()` still count them. This can leave a primitive that looks free but blocks later acquirers forever and report phantom waiters in `tasks_waiting`, a gap that does not exist on trio."
+}

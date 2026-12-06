@@ -1,0 +1,137 @@
+{
+  "label": "repair-a1-repaired#3",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_succeeds[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 raised PoolTimeout although the idle pool could serve the request immediately\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout\n\nDuring handling of the above exception, another exception occurred:\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_on_idle_pool_succeeds():\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            try:\n                response = await pool.request(\"GET\", URL, extensions=ZERO_POOL)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 raised PoolTimeout \"\n                    \"although the idle pool could serve the request immediately\"\n                )\nE               Failed: invariant violated: pool timeout 0 raised PoolTimeout although the idle pool could serve the request immediately\n\ntests/test_asr_generated.py:60: Failed",
+      "seconds": 0.046
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_succeeds[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: invariant violated: pool timeout 0 raised PoolTimeout although the idle pool could serve the request immediately\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout\n\nDuring handling of the above exception, another exception occurred:\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_on_idle_pool_succeeds():\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            try:\n                response = await pool.request(\"GET\", URL, extensions=ZERO_POOL)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 raised PoolTimeout \"\n                    \"although the idle pool could serve the request immediately\"\n                )\nE               Failed: invariant violated: pool timeout 0 raised PoolTimeout although the idle pool could serve the request immediately\n\ntests/test_asr_generated.py:60: Failed",
+      "seconds": 0.028
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_none_or_positive_on_idle_pool_succeeds[asyncio-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.027
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_none_or_positive_on_idle_pool_succeeds[asyncio-5.0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.025
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_none_or_positive_on_idle_pool_succeeds[trio-None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.03
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_none_or_positive_on_idle_pool_succeeds[trio-5.0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.025
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_connection_busy[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.022
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_timeout_zero_raises_only_when_connection_busy[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.029
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_usable_after_pool_timeout[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.064
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_async_pool_usable_after_pool_timeout[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.062
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_on_idle_pool_succeeds",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.023
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_none_or_positive_on_idle_pool_succeeds[None]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_none_or_positive_on_idle_pool_succeeds[5.0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.026
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_timeout_zero_raises_only_when_connection_busy",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_sync_pool_usable_after_pool_timeout",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.046
+    }
+  ],
+  "seconds": 4.57,
+  "output_tail": "\n    def __exit__(self, typ, value, traceback):\n        if typ is None:\n            try:\n                next(self.gen)\n            except StopIteration:\n                return False\n            else:\n                raise RuntimeError(\"generator didn't stop\")\n        else:\n            if value is None:\n                # Need to force instantiation so we can reliably\n                # tell if we get the same exception back\n                value = typ()\n            try:\n>               self.gen.throw(typ, value, traceback)\n\n/usr/local/lib/python3.10/contextlib.py:153: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nmap = {<class 'trio.TooSlowError'>: <class 'httpcore.PoolTimeout'>}\n\n    @contextlib.contextmanager\n    def map_exceptions(map: ExceptionMapping) -> Iterator[None]:\n        try:\n            yield\n        except Exception as exc:  # noqa: PIE786\n            for from_exc, to_exc in map.items():\n                if isinstance(exc, from_exc):\n>                   raise to_exc(exc) from exc\nE                   httpcore.PoolTimeout\n\nhttpcore/_exceptions.py:14: PoolTimeout\n\nDuring handling of the above exception, another exception occurred:\n\n    @pytest.mark.anyio\n    async def test_async_pool_timeout_zero_on_idle_pool_succeeds():\n        network_backend = AsyncMockBackend(_responses())\n        async with AsyncConnectionPool(\n            network_backend=network_backend, max_connections=1\n        ) as pool:\n            try:\n                response = await pool.request(\"GET\", URL, extensions=ZERO_POOL)\n            except PoolTimeout:\n>               pytest.fail(\n                    \"invariant violated: pool timeout 0 raised PoolTimeout \"\n                    \"although the idle pool could serve the request immediately\"\n                )\nE               Failed: invariant violated: pool timeout 0 raised PoolTimeout although the idle pool could serve the request immediately\n\ntests/test_asr_generated.py:60: Failed\n---------------------- generated xml file: /out/junit.xml ----------------------\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_succeeds[asyncio]\nFAILED tests/test_asr_generated.py::test_async_pool_timeout_zero_on_idle_pool_succeeds[trio]\n2 failed, 13 passed in 2.00s\n\n/usr/local/lib/python3.10/site-packages/trio/_core/_multierror.py:511: RuntimeWarning: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.\n  warnings.warn(",
+  "log_dir": "<workspace>\\projects\\httpcore\\shadow\\experiments\\f4-httpcore-bfe97bc-1\\executions\\006-repair-a1-repaired-3",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 13
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

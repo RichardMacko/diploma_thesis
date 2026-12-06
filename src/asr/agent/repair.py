@@ -76,16 +76,20 @@ def generate_repair(ctx: AgentContext, analysis: dict[str, Any], test: dict[str,
                            failure=buggy["output_tail"][-5000:], main_file=main_file,
                            source=ctx.sandbox.read(main_file))
     attempts = []
-    reply = extract_json(ctx.ask("repair", prompt))
+    reply = _reply(ctx.ask("repair", prompt))
     for attempt in range(1, ctx.config.max_repair_attempts + 1):
         ctx.sandbox.restore("base")
         ctx.sandbox.write(test_path, test["test"])
-        edits = reply.get("edits", [])
-        problem, details = None, ""
-        if any(e.get("file", "").startswith("tests/") or e.get("file") == test_path for e in edits):
+        edits = reply["edits"]
+        problem, details = reply.get("_error"), ""
+        if problem:
+            pass
+        elif any(str(e.get("file") or "").startswith("tests/") or e.get("file") == test_path for e in edits):
             problem = "edits touch test files; only library code may be changed"
         else:
-            files = {e["file"]: ctx.sandbox.read(e["file"]) for e in edits if ctx.sandbox.exists(e.get("file", ""))}
+            # a malformed edit (no "file") is reported by apply_edits as a failed attempt, never a crash
+            files = {e["file"]: ctx.sandbox.read(e["file"]) for e in edits
+                     if isinstance(e.get("file"), str) and e["file"] and ctx.sandbox.exists(e["file"])}
             try:
                 new = apply_edits(files, edits)
             except EditError as exc:
@@ -118,9 +122,24 @@ def generate_repair(ctx: AgentContext, analysis: dict[str, Any], test: dict[str,
             break
         ctx.sandbox.restore("base")
         ctx.sandbox.write(test_path, test["test"])
-        reply = extract_json(ctx.ask("repair-retry", RETRY.format(
+        reply = _reply(ctx.ask("repair-retry", RETRY.format(
             problem=problem, details=details, edits=json.dumps(edits, indent=2), main_file=main_file,
             source=ctx.sandbox.read(main_file))))
     ctx.sandbox.restore("base")
     ctx.sandbox.write(test_path, test["test"])
     return {"accepted": False, "attempts": attempts, "patch": "", "changed_files": []}
+
+
+def _reply(text: str) -> dict:
+    """The model's repair answer as ``{"edits": [dict, ...], "rationale": ...}``. Unparseable or
+    malformed answers become a failed attempt (``_error``) instead of crashing the experiment."""
+    try:
+        data = extract_json(text)
+    except ValueError:
+        return {"edits": [], "rationale": None, "_error": "the answer contained no JSON object"}
+    if not isinstance(data, dict):
+        return {"edits": [], "rationale": None, "_error": "the answer was not a JSON object with 'edits'"}
+    edits = data.get("edits")
+    if not isinstance(edits, list) or not all(isinstance(e, dict) for e in edits):
+        return {"edits": [], "rationale": data.get("rationale"), "_error": "'edits' must be a list of objects"}
+    return {**data, "edits": edits}

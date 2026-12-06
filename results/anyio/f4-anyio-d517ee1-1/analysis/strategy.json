@@ -1,0 +1,100 @@
+{
+  "candidates": [
+    {
+      "name": "timeout-expiry",
+      "score": 5,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'during'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Run the operation under an already-expired deadline (move_on_after(0) / fail_after(0)).",
+      "template": "with move_on_after(0):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "cancel-at-await-point",
+      "score": 4,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'during'",
+        "framework supported"
+      ],
+      "summary": "Block the operation at a controlled await (Event), cancel from the test, then release.",
+      "template": "async with create_task_group() as tg:\n    tg.start_soon(run_operation_until_blocked)\n    await wait_all_tasks_blocked()\n    tg.cancel_scope.cancel()\nassert <resource invariant>"
+    },
+    {
+      "name": "pre-cancelled-scope",
+      "score": 4,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Cancel the enclosing scope before invoking the operation; first checkpoint raises.",
+      "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "early-close",
+      "score": 3,
+      "reasons": [
+        "matches timing 'during'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Consume part of a stream/generator and close it early; check resources are released.",
+      "template": "agen = <operation>()\nawait agen.__anext__()\nawait agen.aclose()\nassert <resource invariant>"
+    },
+    {
+      "name": "exception-injection",
+      "score": 3,
+      "reasons": [
+        "matches timing 'during'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Make an inner I/O call raise (monkeypatch); check original error surfaces and cleanup ran.",
+      "template": "monkeypatch.setattr(<target>, <attr>, raising_stub)\nwith pytest.raises(<OriginalError>):\n    await <operation>()\nassert <resource invariant>"
+    }
+  ],
+  "shortlist": [
+    "timeout-expiry",
+    "cancel-at-await-point",
+    "pre-cancelled-scope",
+    "early-close",
+    "exception-injection"
+  ],
+  "choice": {
+    "strategy": "cancel-at-await-point",
+    "rationale": "The defect only exists while waiters are queued in `_waiters` behind a held primitive, and they are cancelled while parked at the `await fut` inside Lock.acquire / Semaphore.acquire. The test therefore has to create real contention, park N waiters at that await, and cancel them from the test task. The reproduction window is the gap between the cancel and the cancelled tasks running their `except CancelledError` handlers. Within that gap, release() and a new acquire() are issued with no intervening checkpoint. `wait_all_tasks_blocked()` makes the parking deterministic without sleeps. Pre-cancelled and expired-deadline scopes never queue a waiter behind a holder, so they cannot reach the stale-entry state. Because asyncio delivers scope cancellation via the event loop (call_soon), the exact moment the futures become cancelled relative to the release() is a hypothesis. The test should include both orderings (release before the cancel is delivered, and release after a single checkpoint) rather than assume one.",
+    "rejected": [
+      {
+        "name": "timeout-expiry",
+        "reason": "Ranked highest by the framework, but `move_on_after(0)` / `fail_after(0)` is equivalent to pre-cancellation. The operation is interrupted at its first checkpoint, before any waiter is queued behind a holder. It never produces the stale-waiter state (cancelled future still in `_waiters` while the primitive is released), so it would pass on the buggy code. It also provides no way to interleave release() / acquire() between the cancel and the handler."
+      },
+      {
+        "name": "pre-cancelled-scope",
+        "reason": "Same problem as timeout-expiry: it exercises the uncontended fast path, which the facts say already cleans up correctly. It cannot create the contended queue state that triggers the bug."
+      },
+      {
+        "name": "early-close",
+        "reason": "Lock and Semaphore acquisition has no generator or stream to close early. The trigger is task cancellation, not aclose()."
+      },
+      {
+        "name": "exception-injection",
+        "reason": "The bug is not an I/O error or callback exception. It is a cancellation-ordering issue in the waiter bookkeeping, and stubbing a primitive would not reproduce the real `_waiters` interleaving."
+      }
+    ],
+    "invariants_to_assert": [
+      "After a waiter blocked in Lock.acquire()/Semaphore.acquire() is cancelled and the loop has run its cancellation handling, statistics().tasks_waiting no longer counts it.",
+      "A cancelled waiter never holds the lock or a semaphore slot: lock.locked() is False and semaphore.value is restored when no other task holds or waits for it.",
+      "Once the primitive is free (Lock unlocked, Semaphore value > 0), a new acquire() completes and does not block, even if cancelled waiters were queued at the time of the release.",
+      "If a cancelled waiter had already been handed ownership or a slot (future resolved before the cancel was delivered), the handoff is passed on to the next live waiter or released.",
+      "Cancelling any subset of waiters leaves the remaining waiters served in FIFO order, and tasks_waiting equals the number of live waiters.",
+      "The cancellation is still propagated to the cancelled task (CancelledError or cancel scope exit), not swallowed.",
+      "The asyncio backend behaves the same as the trio backend for these scenarios."
+    ],
+    "test_plan": "Parametrise over Lock and Semaphore(1) and run on both anyio backends via anyio_backend. Arrange: the test task acquires the primitive, then starts one or more waiter tasks in a task group, each inside its own CancelScope and each calling acquire(), and calls `await wait_all_tasks_blocked()` so all waiters are parked at the contended await. Assert tasks_waiting equals the number of waiters. Interrupt: call `scope.cancel()` on the waiter scope(s) and then, with no checkpoint in between, call release() on the holder. Variant A releases immediately after cancel(). Variant B inserts a single `await checkpoint()` between cancel() and release(), so the cancelled futures are in the stale window. Optionally add the A-holds, B and C wait, A releases, B and C cancelled interleaving. Assert: after the task group exits, tasks_waiting is 0 and the primitive reports unlocked / value restored. Each cancelled waiter's scope reports cancelled_caught, so the cancellation was propagated. Finally `with fail_after(1): await primitive.acquire()` must not time out (this catches the hang), and a surviving uncancelled waiter must still be served in FIFO order. Before treating it as a reproduction, check that on the buggy asyncio code the failure message names the stale `tasks_waiting` count or the acquire timeout, not a setup error."
+  },
+  "template": "async with create_task_group() as tg:\n    tg.start_soon(run_operation_until_blocked)\n    await wait_all_tasks_blocked()\n    tg.cancel_scope.cancel()\nassert <resource invariant>"
+}

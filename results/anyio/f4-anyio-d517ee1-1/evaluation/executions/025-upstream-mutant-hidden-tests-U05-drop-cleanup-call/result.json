@@ -1,0 +1,91 @@
+{
+  "label": "upstream-mutant-hidden-tests-U05-drop-cleanup-call",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.49
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.22
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.155
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.141
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.235
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    }
+  ],
+  "seconds": 5.15,
+  "output_tail": "........                                                                 [100%]\n8 passed in 2.36s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\025-upstream-mutant-hidden-tests-U05-drop-cleanup-call",
+  "selection": [
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "counts": {
+    "passed": 8
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "executor": "docker"
+}

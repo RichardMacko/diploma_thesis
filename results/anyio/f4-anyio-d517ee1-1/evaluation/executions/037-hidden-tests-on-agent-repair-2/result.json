@@ -1,0 +1,91 @@
+{
+  "label": "hidden-tests-on-agent-repair#2",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.605
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.294
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.198
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.028
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.161
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.254
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.145
+    },
+    {
+      "nodeid": "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    }
+  ],
+  "seconds": 6.06,
+  "output_tail": "........                                                                 [100%]\n8 passed in 2.82s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\evaluation\\executions\\037-hidden-tests-on-agent-repair-2",
+  "selection": [
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "counts": {
+    "passed": 8
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+    "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+  ],
+  "executor": "docker"
+}

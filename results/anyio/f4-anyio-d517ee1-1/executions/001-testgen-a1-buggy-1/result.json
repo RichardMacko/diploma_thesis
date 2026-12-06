@@ -1,0 +1,314 @@
+{
+  "label": "testgen-a1-buggy#1",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789def30>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789def30>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.733
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b784aefd0>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b784aefd0>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.266
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789dc230>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789dc230>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.375
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b7851ecb0>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b7851ecb0>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.266
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78535c70>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78535c70>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.31
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b7851edf0>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b7851edf0>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.321
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b784ade50>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b784ade50>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.37
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78531810>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78531810>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.356
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789ddf90>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789ddf90>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.153
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789de030>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789de030>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.167
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b783800f0>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b783800f0>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.223
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError('no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\\nassert not True\\n +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78530410>.cancelled_caught') [single exception in ExceptionGroup]\n+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78530410>.cancelled_caught\n    +------------------------------------",
+      "seconds": 1.176
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.031
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-1-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[trio-2-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.197
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.199
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.277
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.298
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.204
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_state_consistent_after_cancel_release_and_cancellation_handling[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.278
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.274
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.374
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.375
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.286
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.326
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancelling_middle_waiter_keeps_fifo_order_of_remaining[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.317
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.302
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.417
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+uvloop-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.401
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.361
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[asyncio+eager-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.294
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-lock]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::test_cancel_after_handoff_passes_ownership_to_next_waiter[trio-semaphore]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 26.61,
+  "output_tail": "    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b789de030>.cancelled_caught\n    +------------------------------------\n_ test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock] _\n  + Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b783800f0>.cancelled_caught\n    +------------------------------------\n_ test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore] _\n  + Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/test_asr_generated.py\", line 59, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n  |     async with create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~^^\n  |   File \"/work/src/anyio/_backends/_asyncio.py\", line 811, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         \"unhandled errors in a TaskGroup\", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/tests/test_asr_generated.py\", line 73, in test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang\n    |     assert not timeout_scope.cancelled_caught, (\n    |     ...<2 lines>...\n    |     )\n    | AssertionError: no-hang invariant violated: acquire() on a free primitive blocked because cancelled waiters were still queued\n    | assert not True\n    |  +  where True = <anyio._backends._asyncio.CancelScope object at 0x7b3b78530410>.cancelled_caught\n    +------------------------------------\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio-2-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+uvloop-2-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-1-semaphore]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-lock]\nFAILED tests/test_asr_generated.py::test_acquire_after_cancel_and_release_without_checkpoint_does_not_hang[asyncio+eager-2-semaphore]\n12 failed, 28 passed in 22.67s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f4-anyio-d517ee1-1\\executions\\001-testgen-a1-buggy-1",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 12,
+    "passed": 28
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}
