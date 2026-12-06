@@ -1,0 +1,173 @@
+{
+  "label": "v0-M01-drop-cleanup-call",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.128
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.159
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.097
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.149
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.126
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.008
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.192
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.098
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.114
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.168
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.087
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.153
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.087
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    }
+  ],
+  "seconds": 6.19,
+  "output_tail": "....................                                                     [100%]\n20 passed in 3.05s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\007-v0-M01-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 20
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

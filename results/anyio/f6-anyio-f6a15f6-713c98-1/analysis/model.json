@@ -1,0 +1,59 @@
+{
+  "trigger": "cancellation",
+  "timing": "during-cleanup",
+  "resource": "Underlying send and receive streams wrapped by StapledByteStream (the second stream is left open if the first aclose() is interrupted)",
+  "consequences": [
+    "resource-released",
+    "state-consistent",
+    "cancellation-propagated"
+  ],
+  "invariants": [
+    "After StapledByteStream.aclose() returns normally, both send_stream and receive_stream are closed.",
+    "If aclose() is called inside a cancelled scope (pre-cancelled, or cancelled while awaiting), both underlying streams are still closed once aclose() has been called (cleanup is not abandoned after the first stream).",
+    "If the first stream's aclose() raises an exception, the receive stream is still closed and the original exception is not masked.",
+    "A cancellation pending on the caller's scope is still delivered after aclose() (the cancel scope is reported as cancelled_caught / the next checkpoint raises), i.e. shielding does not swallow cancellation.",
+    "Calling aclose() twice, or after send_eof(), does not raise and does not hang.",
+    "send_eof() closes only send_stream and leaves receive_stream usable."
+  ],
+  "suspected_locations": [
+    {
+      "file": "src/anyio/streams/stapled.py",
+      "function": "StapledByteStream.aclose",
+      "reason": "Two sequential unshielded awaits. In anyio/trio (level-triggered cancellation), if the surrounding scope is cancelled, the first `await self.send_stream.aclose()` may raise cancellation at its checkpoint (or after closing its own resource), so the second `await self.receive_stream.aclose()` is never reached and receive_stream stays open. The same happens if the first aclose() raises any exception, since there is no try/finally."
+    },
+    {
+      "file": "src/anyio/streams/stapled.py",
+      "function": "StapledObjectStream.aclose",
+      "reason": "Identical structure (sequential unshielded awaits of send_stream.aclose() then receive_stream.aclose()); sibling path with the same risk."
+    },
+    {
+      "file": "src/anyio/streams/stapled.py",
+      "function": "MultiListener.aclose",
+      "reason": "Awaits listener.aclose() for each listener, presumably in a loop; one interrupted/failed aclose() may leave the remaining listeners open. The loop body is not shown, so this is a lower-confidence sibling."
+    },
+    {
+      "file": "src/anyio/streams/stapled.py",
+      "function": "StapledByteStream.send_eof",
+      "reason": "Single unshielded `await self.send_stream.aclose()`. If cancelled, the send side may remain open and EOF not signalled; lower severity because it is a single resource and the caller is being cancelled anyway."
+    }
+  ],
+  "observable_state": "Build StapledByteStream from two public in-memory streams, e.g. create_memory_object_stream is not byte-typed, so use simple test-local ByteSendStream/ByteReceiveStream subclasses (or anyio.streams.memory/buffered wrappers) that record closed flags, or use real streams whose closure is observable: after `with CancelScope() as scope: scope.cancel(); await stapled.aclose()` check that both underlying streams report closed (e.g. a subsequent send raises ClosedResourceError / BrokenResourceError on the send side, receive raises ClosedResourceError on the receive side, or the test-double's closed flag is set). Also check scope.cancelled_caught / that the next `await checkpoint()` raises to verify the cancellation was still propagated. Run under both asyncio and trio backends via anyio_backend, since behaviour differs between edge- and level-triggered cancellation.",
+  "facts": [
+    "StapledByteStream.aclose() awaits send_stream.aclose() and then receive_stream.aclose() sequentially, with no try/finally, no CancelScope(shield=True) and no exception handling.",
+    "If the first await raises (cancellation or any exception), the second await is skipped, so receive_stream.aclose() is never called.",
+    "send_eof() reuses send_stream.aclose(), so after send_eof() a following aclose() calls send_stream.aclose() a second time (relies on idempotent aclose of the underlying stream).",
+    "StapledObjectStream.aclose has the same structure; MultiListener.aclose has one await listener.aclose() (loop structure not shown).",
+    "The test suite uses the anyio pytest plugin parametrised over anyio_backend, so tests can run on asyncio and trio, and pytest-timeout is configured as a guard against hangs.",
+    "The code shown does not itself show whether the underlying aclose() implementations contain a checkpoint; the exact behaviour depends on the concrete stream type."
+  ],
+  "hypotheses": [
+    "On trio and on asyncio with anyio cancel scopes, a pre-cancelled scope causes the first send_stream.aclose() to raise at its checkpoint after (or while) closing its own resource, leaving receive_stream open. This needs confirmation, since many anyio streams close synchronously first and then call checkpoint() / are shielded internally.",
+    "For many concrete streams (e.g. memory streams, whose aclose() just calls close() and does not await anything cancellable), the bug may not be reproducible, in which case a test needs a test-double stream whose aclose() contains a checkpoint (await sleep(0) / checkpoint()) after marking itself closed, or one that raises, to show the skipped second close.",
+    "If the first aclose() raises a non-cancellation exception, receive_stream stays open (no try/finally); this is a separate exception-trigger variant of the same defect.",
+    "A fix would likely close both streams even on failure (try/finally, or closing the second stream in a shielded scope) and then deliver pending cancellation, but the exact shape is not assumed here; it must satisfy both resource-released and cancellation-propagated invariants.",
+    "The report's specific claim, that cleanup on the line `await self.send_stream.aclose()` is abandoned half-way, is only true for the receive stream being left open; the send stream's own cleanup depends on its implementation and may be correct.",
+    "On asyncio, edge-triggered cancellation may let the second aclose() still run if the CancelledError was already consumed, so the defect may reproduce only on trio / on anyio's level-triggered scopes. This needs a run on both backends.",
+    "The finding may be unconfirmed with real stream types if all of their aclose() implementations are shielded or synchronous."
+  ],
+  "summary": "StapledByteStream.aclose() sequentially awaits send_stream.aclose() and receive_stream.aclose() with no try/finally or shielding, so an interruption (cancellation or exception) in the first call can skip closing the receive stream, and the same pattern exists in StapledObjectStream.aclose. Whether this is observable depends on whether the underlying aclose() has a cancellable checkpoint, so a confirming test should use stream test-doubles with a checkpoint after marking closed, run on both asyncio and trio, and also assert that the cancellation is still propagated."
+}

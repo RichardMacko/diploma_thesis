@@ -1,0 +1,173 @@
+{
+  "label": "v0-M03-delete-finally-body",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb42210a3c0>.closed\ntests/test_asr_generated.py:71: in test_aclose_without_cancellation_closes_both_streams\n    assert receive_stream.closed, \"resource-released: receive stream not closed\"\nE   AssertionError: resource-released: receive stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb42210a3c0>.closed",
+      "seconds": 0.121
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421dc4910>.closed\ntests/test_asr_generated.py:71: in test_aclose_without_cancellation_closes_both_streams\n    assert receive_stream.closed, \"resource-released: receive stream not closed\"\nE   AssertionError: resource-released: receive stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421dc4910>.closed",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421d43c50>.closed\ntests/test_asr_generated.py:71: in test_aclose_without_cancellation_closes_both_streams\n    assert receive_stream.closed, \"resource-released: receive stream not closed\"\nE   AssertionError: resource-released: receive stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421d43c50>.closed",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e77490>.closed\ntests/test_asr_generated.py:71: in test_aclose_without_cancellation_closes_both_streams\n    assert receive_stream.closed, \"resource-released: receive stream not closed\"\nE   AssertionError: resource-released: receive stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e77490>.closed",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a98050>.closed\ntests/test_asr_generated.py:90: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a98050>.closed",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a94dd0>.closed\ntests/test_asr_generated.py:90: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a94dd0>.closed",
+      "seconds": 0.153
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb422113570>.closed\ntests/test_asr_generated.py:90: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb422113570>.closed",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a89590>.closed\ntests/test_asr_generated.py:90: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: cleanup abandoned after the first stream; receive stream left open when aclose() ran in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421a89590>.closed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: cancellation delivered but receive stream left open\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e93c50>.closed\ntests/test_asr_generated.py:112: in test_aclose_in_cancelled_scope_still_propagates_cancellation\n    assert receive_stream.closed, (\nE   AssertionError: state-consistent: cancellation delivered but receive stream left open\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e93c50>.closed",
+      "seconds": 0.086
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: cancellation delivered but receive stream left open\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e5b650>.closed\ntests/test_asr_generated.py:112: in test_aclose_in_cancelled_scope_still_propagates_cancellation\n    assert receive_stream.closed, (\nE   AssertionError: state-consistent: cancellation delivered but receive stream left open\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e5b650>.closed",
+      "seconds": 0.151
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: cancellation delivered but receive stream left open\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e94aa0>.closed\ntests/test_asr_generated.py:112: in test_aclose_in_cancelled_scope_still_propagates_cancellation\n    assert receive_stream.closed, (\nE   AssertionError: state-consistent: cancellation delivered but receive stream left open\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e94aa0>.closed",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: cancellation delivered but receive stream left open\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e966c0>.closed\ntests/test_asr_generated.py:112: in test_aclose_in_cancelled_scope_still_propagates_cancellation\n    assert receive_stream.closed, (\nE   AssertionError: state-consistent: cancellation delivered but receive stream left open\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421e966c0>.closed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (1, 0) == (1, 1)\n  \n  At index 1 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.097
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (1, 0) == (1, 1)\n  \n  At index 1 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.144
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (1, 0) == (1, 1)\n  \n  At index 1 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.082
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (1, 0) == (1, 1)\n  \n  At index 1 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad4110>.closed\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad4110>.closed",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8520>.closed\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8520>.closed",
+      "seconds": 0.145
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8890>.closed\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8890>.closed",
+      "seconds": 0.096
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421af9090>.closed\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421af9090>.closed",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 6.59,
+  "output_tail": "    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff\n_ TestStapledByteStreamInterruption.test_aclose_cancellation_closes_each_stream_exactly_once[trio] _\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (1, 0) == (1, 1)\nE     \nE     At index 1 diff: 0 != 1\nE     Use -v to get more diff\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio] _\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad4110>.closed\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop] _\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8520>.closed\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager] _\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421ad8890>.closed\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[trio] _\ntests/test_asr_generated.py:147: in test_aclose_closes_receive_stream_when_send_close_raises\n    assert receive_stream.closed, (\nE   AssertionError: resource-released: receive stream left open after send_stream.aclose() raised (original exception must be preserved and cleanup completed)\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteReceiveStream object at 0x7cb421af9090>.closed\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]\n20 failed in 3.51s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\009-v0-M03-delete-finally-body",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 20
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

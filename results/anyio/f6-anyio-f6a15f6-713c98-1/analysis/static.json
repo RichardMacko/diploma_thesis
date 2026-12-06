@@ -1,0 +1,62 @@
+{
+  "framework_imports": {
+    "asyncio": 7,
+    "anyio": 5,
+    "trio": 6
+  },
+  "test_infrastructure": [
+    "anyio pytest plugin (tests parametrised over anyio_backend)",
+    "pytest-timeout configured"
+  ],
+  "mentioned_identifiers": [
+    "Suspected",
+    "StapledByteStream.aclose",
+    "Exploratory",
+    "Location",
+    "Suspicion",
+    "send_stream.aclose"
+  ],
+  "definition_locations": [
+    {
+      "identifier": "StapledByteStream.aclose",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 55
+    }
+  ],
+  "candidate_files": [
+    "src/anyio/streams/stapled.py"
+  ],
+  "interruption_facts": [
+    "src/anyio/streams/stapled.py :: StapledByteStream.receive: 1 await point(s): `await self.receive_stream.receive(max_bytes)`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledByteStream.send: 1 await point(s): `await self.send_stream.send(item)`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledByteStream.send_eof: 1 await point(s): `await self.send_stream.aclose()`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledByteStream.aclose: 2 await point(s): `await self.send_stream.aclose()`; `await self.receive_stream.aclose()`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledObjectStream.receive: 1 await point(s): `await self.receive_stream.receive()`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledObjectStream.send: 1 await point(s): `await self.send_stream.send(item)`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledObjectStream.send_eof: 1 await point(s): `await self.send_stream.aclose()`, no shielded await",
+    "src/anyio/streams/stapled.py :: StapledObjectStream.aclose: 2 await point(s): `await self.send_stream.aclose()`; `await self.receive_stream.aclose()`, no shielded await",
+    "src/anyio/streams/stapled.py :: MultiListener.aclose: 1 await point(s): `await listener.aclose()`, no shielded await"
+  ],
+  "features": {
+    "frameworks": [
+      "anyio",
+      "asyncio",
+      "trio"
+    ],
+    "keywords": [
+      "aclose",
+      "cancellation",
+      "cancelled",
+      "cleanup"
+    ],
+    "resources": [
+      "task"
+    ],
+    "interruption_types": [
+      "cancellation",
+      "early-close"
+    ]
+  },
+  "source_file_count": 46,
+  "test_file_count": 32
+}

@@ -296,6 +296,25 @@ The remaining misses are mostly changes inside anyio's own cancellation machiner
 not cover. Evidence: `intake/validation/f6-scan-recall-<project>-2026-12-06-v1.json` and
 `...-v2.json`.
 
+**End-to-end validation.** One exploratory task went through the full chain:
+
+1. **Scan:** anyio at `f6a15f6`, finding `f713c98d56f` (`interruptible-cleanup-method`, medium
+   confidence) in `StapledByteStream.aclose()`.
+2. **Draft:** `asr task from-finding` created the draft. The environment check passed
+   (`tests/streams/test_stapled.py`, 35 tests).
+3. **Curation:** the finding was checked by reading the code, then the draft was approved. This
+   step was done by Claude on the user's instruction; the task history records it.
+4. **Run:** `asr run` with Claude Code / Sonnet took 5 minutes and cost $0.35. The finding was
+   **confirmed**.
+
+The agent's test uses a send stream whose `aclose()` checkpoints or raises. In that case the
+stapled receive stream is never closed. This holds for `StapledByteStream` and
+`StapledObjectStream`, and the scanner had flagged both. The `try/finally` repair passed
+validation and is kept as `patches/repair.diff`. Mutation score 1.0 (6/6), regression clean.
+
+Reading the test, the reproduction is legitimate. Whether upstream treats it as a bug was not
+tested; nothing was reported. Evidence: `results/anyio/f6-anyio-f6a15f6-713c98-1`.
+
 ## What is versioned
 
 | Versioned (small, evidence) | Not versioned (git-ignored `workspace/`) |

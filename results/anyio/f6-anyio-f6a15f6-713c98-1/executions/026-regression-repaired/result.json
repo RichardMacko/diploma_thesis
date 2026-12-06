@@ -1,0 +1,278 @@
+{
+  "label": "regression-repaired",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_send[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.13
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_send[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_send[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.068
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_send[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_send_eof[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_send_eof[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.128
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_send_eof[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_send_eof[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_aclose[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.072
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_aclose[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.127
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_aclose[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_aclose[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio-0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio--1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio+uvloop-0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.128
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio+uvloop--1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio+eager-0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.067
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[asyncio+eager--1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.067
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[trio-0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledByteStream::test_receive_invalid_max_bytes[trio--1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_receive_send[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_receive_send[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.13
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_receive_send[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.068
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_receive_send[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_nowait_implemented",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_nowait_not_implemented",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_nowait_does_not_mask_attribute_error",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_eof[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_eof[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.131
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_eof[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.065
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_send_eof[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_aclose[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.068
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_aclose[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.136
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_aclose[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.066
+    },
+    {
+      "nodeid": "tests/streams/test_stapled.py::TestStapledObjectStream::test_aclose[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    }
+  ],
+  "seconds": 7.44,
+  "output_tail": "...................................                                      [100%]\n35 passed in 3.62s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\026-regression-repaired",
+  "selection": [
+    "tests/streams/test_stapled.py"
+  ],
+  "counts": {
+    "passed": 35
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/streams/test_stapled.py"
+  ],
+  "executor": "docker"
+}

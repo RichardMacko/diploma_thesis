@@ -1,0 +1,887 @@
+{
+  "final_version": 1,
+  "final_test": "from __future__ import annotations\n\nfrom typing import Any\n\nimport pytest\n\nfrom anyio import CancelScope\nfrom anyio.abc import (\n    ByteReceiveStream,\n    ByteSendStream,\n    Listener,\n    ObjectReceiveStream,\n    ObjectSendStream,\n)\nfrom anyio.lowlevel import checkpoint\nfrom anyio.streams.stapled import (\n    MultiListener,\n    StapledByteStream,\n    StapledObjectStream,\n)\n\n\nclass CheckpointingByteSendStream(ByteSendStream):\n    \"\"\"Marks itself closed, then hits a checkpoint (like a stream whose aclose() yields).\"\"\"\n\n    def __init__(self, error: BaseException | None = None) -> None:\n        self.closed = False\n        self.close_calls = 0\n        self._error = error\n\n    async def send(self, item: bytes) -> None:\n        raise NotImplementedError\n\n    async def aclose(self) -> None:\n        self.close_calls += 1\n        self.closed = True\n        if self._error is not None:\n            raise self._error\n\n        await checkpoint()\n\n\nclass CheckpointingByteReceiveStream(ByteReceiveStream):\n    def __init__(self) -> None:\n        self.closed = False\n        self.close_calls = 0\n\n    async def receive(self, max_bytes: int = 65536) -> bytes:\n        raise NotImplementedError\n\n    async def aclose(self) -> None:\n        self.close_calls += 1\n        self.closed = True\n        await checkpoint()\n\n\nclass CheckpointingObjectSendStream(ObjectSendStream[Any]):\n    def __init__(self, error: BaseException | None = None) -> None:\n        self.closed = False\n        self.close_calls = 0\n        self._error = error\n\n    async def send(self, item: Any) -> None:\n        raise NotImplementedError\n\n    async def aclose(self) -> None:\n        self.close_calls += 1\n        self.closed = True\n        if self._error is not None:\n            raise self._error\n\n        await checkpoint()\n\n\nclass CheckpointingObjectReceiveStream(ObjectReceiveStream[Any]):\n    def __init__(self) -> None:\n        self.closed = False\n        self.close_calls = 0\n\n    async def receive(self) -> Any:\n        raise NotImplementedError\n\n    async def aclose(self) -> None:\n        self.close_calls += 1\n        self.closed = True\n        await checkpoint()\n\n\nclass RecordingListener(Listener[Any]):\n    def __init__(self) -> None:\n        self.closed = False\n        self.close_calls = 0\n\n    async def serve(self, handler: Any, task_group: Any = None) -> None:\n        raise NotImplementedError\n\n    async def aclose(self) -> None:\n        self.close_calls += 1\n        self.closed = True\n\n\nclass TestStapledByteStreamInterruption:\n    @pytest.fixture\n    def send_stream(self) -> CheckpointingByteSendStream:\n        return CheckpointingByteSendStream()\n\n    @pytest.fixture\n    def receive_stream(self) -> CheckpointingByteReceiveStream:\n        return CheckpointingByteReceiveStream()\n\n    @pytest.fixture\n    def stapled(\n        self,\n        send_stream: CheckpointingByteSendStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> StapledByteStream:\n        return StapledByteStream(send_stream, receive_stream)\n\n    async def test_aclose_without_cancellation_closes_both_streams(\n        self,\n        stapled: StapledByteStream,\n        send_stream: CheckpointingByteSendStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> None:\n        # Control: no interruption at all\n        await stapled.aclose()\n        assert send_stream.closed, \"resource-released: send stream not closed\"\n        assert receive_stream.closed, \"resource-released: receive stream not closed\"\n\n    async def test_aclose_in_cancelled_scope_closes_both_streams(\n        self,\n        stapled: StapledByteStream,\n        send_stream: CheckpointingByteSendStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> None:\n        with CancelScope() as scope:\n            scope.cancel()\n            await stapled.aclose()\n            # If aclose() itself swallowed/shielded the cancellation, the next\n            # checkpoint must still deliver it.\n            await checkpoint()\n\n        assert send_stream.closed, (\n            \"resource-released: send stream was not closed by aclose() in a \"\n            \"cancelled scope\"\n        )\n        assert receive_stream.closed, (\n            \"resource-released: cleanup abandoned after the first stream; \"\n            \"receive stream left open when aclose() ran in a cancelled scope\"\n        )\n\n    async def test_aclose_in_cancelled_scope_still_propagates_cancellation(\n        self,\n        stapled: StapledByteStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> None:\n        with CancelScope() as scope:\n            scope.cancel()\n            await stapled.aclose()\n            await checkpoint()\n            pytest.fail(\n                \"cancellation-propagated: cancellation was swallowed; code after \"\n                \"aclose() and a checkpoint ran inside a cancelled scope\"\n            )\n\n        assert scope.cancelled_caught, (\n            \"cancellation-propagated: cancel scope did not report the cancellation\"\n        )\n        assert receive_stream.closed, (\n            \"state-consistent: cancellation delivered but receive stream left open\"\n        )\n\n    async def test_aclose_cancellation_closes_each_stream_exactly_once(\n        self,\n        stapled: StapledByteStream,\n        send_stream: CheckpointingByteSendStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> None:\n        with CancelScope() as scope:\n            scope.cancel()\n            await stapled.aclose()\n            await checkpoint()\n\n        assert scope.cancelled_caught, (\n            \"cancellation-propagated: cancel scope did not report the cancellation\"\n        )\n        assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\n            \"state-consistent: each underlying stream should be closed exactly once\"\n        )\n\n    async def test_aclose_closes_receive_stream_when_send_close_raises(\n        self, receive_stream: CheckpointingByteReceiveStream\n    ) -> None:\n        class BoomError(Exception):\n            pass\n\n        send_stream = CheckpointingByteSendStream(error=BoomError(\"boom\"))\n        stapled = StapledByteStream(send_stream, receive_stream)\n\n        with pytest.raises(BoomError):\n            await stapled.aclose()\n\n        assert send_stream.closed, \"resource-released: send stream not closed\"\n        assert receive_stream.closed, (\n            \"resource-released: receive stream left open after send_stream.aclose() \"\n            \"raised (original exception must be preserved and cleanup completed)\"\n        )\n\n    async def test_send_eof_closes_only_send_stream(\n        self,\n        stapled: StapledByteStream,\n        send_stream: CheckpointingByteSendStream,\n        receive_stream: CheckpointingByteReceiveStream,\n    ) -> None:\n        await stapled.send_eof()\n\n        assert send_stream.closed, (\n            \"resource-released: send_eof() did not close the send stream\"\n        )\n        assert send_stream.close_calls == 1, (\n            \"state-consistent: send stream should be closed exactly once by send_eof()\"\n        )\n        assert not receive_stream.closed, (\n            \"state-consistent: send_eof() must not close the receive stream\"\n        )\n\n\nclass TestStapledObjectStreamInterruption:\n    @pytest.fixture\n    def send_stream(self) -> CheckpointingObjectSendStream:\n        return CheckpointingObjectSendStream()\n\n    @pytest.fixture\n    def receive_stream(self) -> CheckpointingObjectReceiveStream:\n        return CheckpointingObjectReceiveStream()\n\n    @pytest.fixture\n    def stapled(\n        self,\n        send_stream: CheckpointingObjectSendStream,\n        receive_stream: CheckpointingObjectReceiveStream,\n    ) -> StapledObjectStream[Any]:\n        return StapledObjectStream(send_stream, receive_stream)\n\n    async def test_aclose_without_cancellation_closes_both_streams(\n        self,\n        stapled: StapledObjectStream[Any],\n        send_stream: CheckpointingObjectSendStream,\n        receive_stream: CheckpointingObjectReceiveStream,\n    ) -> None:\n        await stapled.aclose()\n\n        assert send_stream.closed, \"resource-released: send stream not closed\"\n        assert receive_stream.closed, \"resource-released: receive stream not closed\"\n        assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\n            \"state-consistent: each underlying stream should be closed exactly once\"\n        )\n\n    async def test_aclose_in_cancelled_scope_closes_both_streams(\n        self,\n        stapled: StapledObjectStream[Any],\n        send_stream: CheckpointingObjectSendStream,\n        receive_stream: CheckpointingObjectReceiveStream,\n    ) -> None:\n        with CancelScope() as scope:\n            scope.cancel()\n            await stapled.aclose()\n            await checkpoint()\n            pytest.fail(\n                \"cancellation-propagated: cancellation was swallowed; code after \"\n                \"aclose() and a checkpoint ran inside a cancelled scope\"\n            )\n\n        assert scope.cancelled_caught, (\n            \"cancellation-propagated: cancel scope did not report the cancellation\"\n        )\n        assert send_stream.closed, (\n            \"resource-released: send stream not closed in a cancelled scope\"\n        )\n        assert receive_stream.closed, (\n            \"resource-released: receive stream left open when aclose() ran in a \"\n            \"cancelled scope\"\n        )\n        assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\n            \"state-consistent: each underlying stream should be closed exactly once\"\n        )\n\n    async def test_aclose_closes_receive_stream_when_send_close_raises(\n        self, receive_stream: CheckpointingObjectReceiveStream\n    ) -> None:\n        class BoomError(Exception):\n            pass\n\n        send_stream = CheckpointingObjectSendStream(error=BoomError(\"boom\"))\n        stapled = StapledObjectStream(send_stream, receive_stream)\n\n        with pytest.raises(BoomError):\n            await stapled.aclose()\n\n        assert send_stream.closed, \"resource-released: send stream not closed\"\n        assert receive_stream.closed, (\n            \"resource-released: receive stream left open after send_stream.aclose() \"\n            \"raised (original exception must be preserved and cleanup completed)\"\n        )\n\n\nclass TestMultiListenerClose:\n    async def test_aclose_closes_every_listener(self) -> None:\n        listeners = [RecordingListener(), RecordingListener(), RecordingListener()]\n        multi = MultiListener(listeners)\n\n        await multi.aclose()\n\n        for index, listener in enumerate(listeners):\n            assert listener.closed, f\"resource-released: listener {index} not closed\"\n            assert listener.close_calls == 1, (\n                f\"state-consistent: listener {index} should be closed exactly once\"\n            )",
+  "scope": {
+    "src/anyio/streams/stapled.py": [
+      "MultiListener.aclose",
+      "StapledByteStream.aclose",
+      "StapledByteStream.send_eof",
+      "StapledObjectStream.aclose"
+    ]
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 53,
+      "function": "StapledByteStream.send_eof",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        53,
+        8
+      ],
+      "end": [
+        53,
+        39
+      ],
+      "sha": "01d3cf6a73ac"
+    },
+    {
+      "id": "M02",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 57,
+      "function": "StapledByteStream.aclose",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        57,
+        12
+      ],
+      "end": [
+        57,
+        43
+      ],
+      "sha": "aba0b281db7e"
+    },
+    {
+      "id": "M03",
+      "operator": "delete-finally-body",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 59,
+      "function": "StapledByteStream.aclose",
+      "description": "emptied finally block (1 statement(s))",
+      "original": "await self.receive_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        59,
+        12
+      ],
+      "end": [
+        59,
+        46
+      ],
+      "sha": "89449198dafe"
+    },
+    {
+      "id": "M04",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 105,
+      "function": "StapledObjectStream.aclose",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        105,
+        12
+      ],
+      "end": [
+        105,
+        43
+      ],
+      "sha": "6c8d1026f330"
+    },
+    {
+      "id": "M05",
+      "operator": "delete-finally-body",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 107,
+      "function": "StapledObjectStream.aclose",
+      "description": "emptied finally block (1 statement(s))",
+      "original": "await self.receive_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        107,
+        12
+      ],
+      "end": [
+        107,
+        46
+      ],
+      "sha": "2c4f274e28f7"
+    },
+    {
+      "id": "M06",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 156,
+      "function": "MultiListener.aclose",
+      "description": "removed cleanup call `listener.aclose()`",
+      "original": "await listener.aclose()",
+      "replacement": "pass",
+      "start": [
+        156,
+        12
+      ],
+      "end": [
+        156,
+        35
+      ],
+      "sha": "75c2b2ddbd97"
+    }
+  ],
+  "final_results": [
+    {
+      "id": "M01",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 53,
+      "function": "StapledByteStream.send_eof",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        53,
+        8
+      ],
+      "end": [
+        53,
+        39
+      ],
+      "sha": "01d3cf6a73ac",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\019-v1-M01-drop-cleanup-call",
+      "note": ""
+    },
+    {
+      "id": "M02",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 57,
+      "function": "StapledByteStream.aclose",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        57,
+        12
+      ],
+      "end": [
+        57,
+        43
+      ],
+      "sha": "aba0b281db7e",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\020-v1-M02-drop-cleanup-call",
+      "note": ""
+    },
+    {
+      "id": "M03",
+      "operator": "delete-finally-body",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 59,
+      "function": "StapledByteStream.aclose",
+      "description": "emptied finally block (1 statement(s))",
+      "original": "await self.receive_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        59,
+        12
+      ],
+      "end": [
+        59,
+        46
+      ],
+      "sha": "89449198dafe",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\021-v1-M03-delete-finally-body",
+      "note": ""
+    },
+    {
+      "id": "M04",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 105,
+      "function": "StapledObjectStream.aclose",
+      "description": "removed cleanup call `self.send_stream.aclose()`",
+      "original": "await self.send_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        105,
+        12
+      ],
+      "end": [
+        105,
+        43
+      ],
+      "sha": "6c8d1026f330",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\022-v1-M04-drop-cleanup-call",
+      "note": ""
+    },
+    {
+      "id": "M05",
+      "operator": "delete-finally-body",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 107,
+      "function": "StapledObjectStream.aclose",
+      "description": "emptied finally block (1 statement(s))",
+      "original": "await self.receive_stream.aclose()",
+      "replacement": "pass",
+      "start": [
+        107,
+        12
+      ],
+      "end": [
+        107,
+        46
+      ],
+      "sha": "2c4f274e28f7",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+        "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\023-v1-M05-delete-finally-body",
+      "note": ""
+    },
+    {
+      "id": "M06",
+      "operator": "drop-cleanup-call",
+      "file": "src/anyio/streams/stapled.py",
+      "line": 156,
+      "function": "MultiListener.aclose",
+      "description": "removed cleanup call `listener.aclose()`",
+      "original": "await listener.aclose()",
+      "replacement": "pass",
+      "start": [
+        156,
+        12
+      ],
+      "end": [
+        156,
+        35
+      ],
+      "sha": "75c2b2ddbd97",
+      "status": "killed",
+      "killing_tests": [
+        "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio]",
+        "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+uvloop]",
+        "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+eager]",
+        "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[trio]"
+      ],
+      "kill_kinds": [
+        "assertion"
+      ],
+      "run_status": "fail",
+      "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\024-v1-M06-drop-cleanup-call",
+      "note": ""
+    }
+  ],
+  "final_summary": {
+    "killed": 6,
+    "survived": 0,
+    "invalid": 0,
+    "error": 0,
+    "total": 6,
+    "claimed_equivalent": 0,
+    "score": 1.0,
+    "score_excluding_claimed_equivalent": 1.0
+  },
+  "history": [
+    {
+      "version": 0,
+      "event": "initial",
+      "summary": {
+        "killed": 2,
+        "survived": 4,
+        "invalid": 0,
+        "error": 0,
+        "total": 6,
+        "claimed_equivalent": 0,
+        "score": 0.333,
+        "score_excluding_claimed_equivalent": 0.333
+      },
+      "results": [
+        {
+          "id": "M01",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 53,
+          "function": "StapledByteStream.send_eof",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            53,
+            8
+          ],
+          "end": [
+            53,
+            39
+          ],
+          "sha": "01d3cf6a73ac",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\007-v0-M01-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M02",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 57,
+          "function": "StapledByteStream.aclose",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            57,
+            12
+          ],
+          "end": [
+            57,
+            43
+          ],
+          "sha": "aba0b281db7e",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\008-v0-M02-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M03",
+          "operator": "delete-finally-body",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 59,
+          "function": "StapledByteStream.aclose",
+          "description": "emptied finally block (1 statement(s))",
+          "original": "await self.receive_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            59,
+            12
+          ],
+          "end": [
+            59,
+            46
+          ],
+          "sha": "89449198dafe",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\009-v0-M03-delete-finally-body",
+          "note": ""
+        },
+        {
+          "id": "M04",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 105,
+          "function": "StapledObjectStream.aclose",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            105,
+            12
+          ],
+          "end": [
+            105,
+            43
+          ],
+          "sha": "6c8d1026f330",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\010-v0-M04-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M05",
+          "operator": "delete-finally-body",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 107,
+          "function": "StapledObjectStream.aclose",
+          "description": "emptied finally block (1 statement(s))",
+          "original": "await self.receive_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            107,
+            12
+          ],
+          "end": [
+            107,
+            46
+          ],
+          "sha": "2c4f274e28f7",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\011-v0-M05-delete-finally-body",
+          "note": ""
+        },
+        {
+          "id": "M06",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 156,
+          "function": "MultiListener.aclose",
+          "description": "removed cleanup call `listener.aclose()`",
+          "original": "await listener.aclose()",
+          "replacement": "pass",
+          "start": [
+            156,
+            12
+          ],
+          "end": [
+            156,
+            35
+          ],
+          "sha": "75c2b2ddbd97",
+          "status": "survived",
+          "killing_tests": [],
+          "kill_kinds": [],
+          "run_status": "pass",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\012-v0-M06-drop-cleanup-call",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "iteration": 1,
+      "survivors": [
+        "M01",
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "verdicts": [
+        {
+          "mutant": "M01",
+          "verdict": "test-gap",
+          "reason": "StapledByteStream.send_eof() closes the send stream. No test calls it, so removing the call goes unnoticed. The scenario is reachable and cheap to cover, although it is a sibling method of the reported aclose(). The new test asserts the send stream is closed and the receive stream stays open.",
+          "strategy": "assert-resource-released"
+        },
+        {
+          "mutant": "M04",
+          "verdict": "test-gap",
+          "reason": "StapledObjectStream.aclose() has the same try/finally cleanup pattern as the repaired StapledByteStream.aclose(), but the tests only exercise the byte-stream variant. Nothing checks that the send stream is closed. The new tests cover plain close, close in a cancelled scope, and close in a cancelled scope with exactly-once counts.",
+          "strategy": "assert-resource-released"
+        },
+        {
+          "mutant": "M05",
+          "verdict": "test-gap",
+          "reason": "The finally body of StapledObjectStream.aclose() is never reached by a test. The new tests use an exit path that goes through the finally block, either send aclose() raising or cancellation, and assert that the receive stream is closed. They also assert that the original exception is preserved and that the cancellation propagates.",
+          "strategy": "add-exception-path"
+        },
+        {
+          "mutant": "M06",
+          "verdict": "test-gap",
+          "reason": "MultiListener.aclose() is untested. This is a different class from the reported bug, but a plain test that every listener is closed kills the mutant. I deliberately avoid a cancelled-scope test here because MultiListener has no try/finally. A cancellation at the first listener would legitimately skip the rest, and that would be a separate finding.",
+          "strategy": "assert-resource-released"
+        }
+      ],
+      "event": "accepted",
+      "reasons": [],
+      "buggy": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "repaired": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "newly_killed": [
+        "M01",
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "summary": {
+        "killed": 6,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "total": 6,
+        "claimed_equivalent": 0,
+        "score": 1.0,
+        "score_excluding_claimed_equivalent": 1.0
+      },
+      "results": [
+        {
+          "id": "M01",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 53,
+          "function": "StapledByteStream.send_eof",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            53,
+            8
+          ],
+          "end": [
+            53,
+            39
+          ],
+          "sha": "01d3cf6a73ac",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\019-v1-M01-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M02",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 57,
+          "function": "StapledByteStream.aclose",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            57,
+            12
+          ],
+          "end": [
+            57,
+            43
+          ],
+          "sha": "aba0b281db7e",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\020-v1-M02-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M03",
+          "operator": "delete-finally-body",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 59,
+          "function": "StapledByteStream.aclose",
+          "description": "emptied finally block (1 statement(s))",
+          "original": "await self.receive_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            59,
+            12
+          ],
+          "end": [
+            59,
+            46
+          ],
+          "sha": "89449198dafe",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\021-v1-M03-delete-finally-body",
+          "note": ""
+        },
+        {
+          "id": "M04",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 105,
+          "function": "StapledObjectStream.aclose",
+          "description": "removed cleanup call `self.send_stream.aclose()`",
+          "original": "await self.send_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            105,
+            12
+          ],
+          "end": [
+            105,
+            43
+          ],
+          "sha": "6c8d1026f330",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\022-v1-M04-drop-cleanup-call",
+          "note": ""
+        },
+        {
+          "id": "M05",
+          "operator": "delete-finally-body",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 107,
+          "function": "StapledObjectStream.aclose",
+          "description": "emptied finally block (1 statement(s))",
+          "original": "await self.receive_stream.aclose()",
+          "replacement": "pass",
+          "start": [
+            107,
+            12
+          ],
+          "end": [
+            107,
+            46
+          ],
+          "sha": "2c4f274e28f7",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+            "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\023-v1-M05-delete-finally-body",
+          "note": ""
+        },
+        {
+          "id": "M06",
+          "operator": "drop-cleanup-call",
+          "file": "src/anyio/streams/stapled.py",
+          "line": 156,
+          "function": "MultiListener.aclose",
+          "description": "removed cleanup call `listener.aclose()`",
+          "original": "await listener.aclose()",
+          "replacement": "pass",
+          "start": [
+            156,
+            12
+          ],
+          "end": [
+            156,
+            35
+          ],
+          "sha": "75c2b2ddbd97",
+          "status": "killed",
+          "killing_tests": [
+            "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio]",
+            "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+uvloop]",
+            "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+eager]",
+            "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[trio]"
+          ],
+          "kill_kinds": [
+            "assertion"
+          ],
+          "run_status": "fail",
+          "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\024-v1-M06-drop-cleanup-call",
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

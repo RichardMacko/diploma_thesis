@@ -1,0 +1,314 @@
+{
+  "label": "v1-M04-drop-cleanup-call",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.127
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.18
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.093
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.157
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.081
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.089
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.216
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.122
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.155
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.094
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.13
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.075
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.162
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_send_eof_closes_only_send_stream[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348852660>.closed\ntests/test_asr_generated.py:253: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348852660>.closed",
+      "seconds": 0.077
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348ae5090>.closed\ntests/test_asr_generated.py:253: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348ae5090>.closed",
+      "seconds": 0.131
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348ae60d0>.closed\ntests/test_asr_generated.py:253: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348ae60d0>.closed",
+      "seconds": 0.072
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3488936f0>.closed\ntests/test_asr_generated.py:253: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3488936f0>.closed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348893e10>.closed\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348893e10>.closed",
+      "seconds": 0.091
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d34846d910>.closed\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d34846d910>.closed",
+      "seconds": 0.16
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5040>.closed\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5040>.closed",
+      "seconds": 0.099
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5bf0>.closed\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5bf0>.closed",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.08
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.136
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.07
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.065
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestMultiListenerClose::test_aclose_closes_every_listener[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 8.23,
+  "output_tail": "E   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3488936f0>.closed\n_ TestStapledObjectStreamInterruption.test_aclose_in_cancelled_scope_closes_both_streams[asyncio] _\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d348893e10>.closed\n_ TestStapledObjectStreamInterruption.test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop] _\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d34846d910>.closed\n_ TestStapledObjectStreamInterruption.test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager] _\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5040>.closed\n_ TestStapledObjectStreamInterruption.test_aclose_in_cancelled_scope_closes_both_streams[trio] _\ntests/test_asr_generated.py:277: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream not closed in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingObjectSendStream object at 0x70d3484c5bf0>.closed\n_ TestStapledObjectStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio] _\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledObjectStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop] _\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledObjectStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager] _\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledObjectStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[trio] _\ntests/test_asr_generated.py:297: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledObjectStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]\n12 failed, 28 passed in 5.13s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\022-v1-M04-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 28,
+    "failed": 12
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

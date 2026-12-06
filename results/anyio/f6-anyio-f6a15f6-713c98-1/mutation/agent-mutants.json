@@ -1,0 +1,116 @@
+[
+  {
+    "id": "M01",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 53,
+    "function": "StapledByteStream.send_eof",
+    "description": "removed cleanup call `self.send_stream.aclose()`",
+    "original": "await self.send_stream.aclose()",
+    "replacement": "pass",
+    "start": [
+      53,
+      8
+    ],
+    "end": [
+      53,
+      39
+    ],
+    "sha": "01d3cf6a73ac"
+  },
+  {
+    "id": "M02",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 57,
+    "function": "StapledByteStream.aclose",
+    "description": "removed cleanup call `self.send_stream.aclose()`",
+    "original": "await self.send_stream.aclose()",
+    "replacement": "pass",
+    "start": [
+      57,
+      12
+    ],
+    "end": [
+      57,
+      43
+    ],
+    "sha": "aba0b281db7e"
+  },
+  {
+    "id": "M03",
+    "operator": "delete-finally-body",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 59,
+    "function": "StapledByteStream.aclose",
+    "description": "emptied finally block (1 statement(s))",
+    "original": "await self.receive_stream.aclose()",
+    "replacement": "pass",
+    "start": [
+      59,
+      12
+    ],
+    "end": [
+      59,
+      46
+    ],
+    "sha": "89449198dafe"
+  },
+  {
+    "id": "M04",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 105,
+    "function": "StapledObjectStream.aclose",
+    "description": "removed cleanup call `self.send_stream.aclose()`",
+    "original": "await self.send_stream.aclose()",
+    "replacement": "pass",
+    "start": [
+      105,
+      12
+    ],
+    "end": [
+      105,
+      43
+    ],
+    "sha": "6c8d1026f330"
+  },
+  {
+    "id": "M05",
+    "operator": "delete-finally-body",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 107,
+    "function": "StapledObjectStream.aclose",
+    "description": "emptied finally block (1 statement(s))",
+    "original": "await self.receive_stream.aclose()",
+    "replacement": "pass",
+    "start": [
+      107,
+      12
+    ],
+    "end": [
+      107,
+      46
+    ],
+    "sha": "2c4f274e28f7"
+  },
+  {
+    "id": "M06",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/streams/stapled.py",
+    "line": 156,
+    "function": "MultiListener.aclose",
+    "description": "removed cleanup call `listener.aclose()`",
+    "original": "await listener.aclose()",
+    "replacement": "pass",
+    "start": [
+      156,
+      12
+    ],
+    "end": [
+      156,
+      35
+    ],
+    "sha": "75c2b2ddbd97"
+  }
+]

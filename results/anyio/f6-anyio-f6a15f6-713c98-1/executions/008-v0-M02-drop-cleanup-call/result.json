@@ -1,0 +1,174 @@
+{
+  "label": "v0-M02-drop-cleanup-call",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238a91d30>.closed\ntests/test_asr_generated.py:70: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238a91d30>.closed",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238750690>.closed\ntests/test_asr_generated.py:70: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238750690>.closed",
+      "seconds": 0.146
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x7932388979d0>.closed\ntests/test_asr_generated.py:70: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x7932388979d0>.closed",
+      "seconds": 0.095
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream not closed\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238807360>.closed\ntests/test_asr_generated.py:70: in test_aclose_without_cancellation_closes_both_streams\n    assert send_stream.closed, \"resource-released: send stream not closed\"\nE   AssertionError: resource-released: send stream not closed\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238807360>.closed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238807bb0>.closed\ntests/test_asr_generated.py:86: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238807bb0>.closed",
+      "seconds": 0.094
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238414b90>.closed\ntests/test_asr_generated.py:86: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238414b90>.closed",
+      "seconds": 0.158
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238a9b350>.closed\ntests/test_asr_generated.py:86: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x793238a9b350>.closed",
+      "seconds": 0.09
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nassert False\n +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x79323840d6a0>.closed\ntests/test_asr_generated.py:86: in test_aclose_in_cancelled_scope_closes_both_streams\n    assert send_stream.closed, (\nE   AssertionError: resource-released: send stream was not closed by aclose() in a cancelled scope\nE   assert False\nE    +  where False = <tests.test_asr_generated.CheckpointingByteSendStream object at 0x79323840d6a0>.closed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.153
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.084
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_still_propagates_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (0, 1) == (1, 1)\n  \n  At index 0 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (0, 1) == (1, 1)\n  \n  At index 0 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.152
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (0, 1) == (1, 1)\n  \n  At index 0 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.083
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: state-consistent: each underlying stream should be closed exactly once\nassert (0, 1) == (1, 1)\n  \n  At index 0 diff: 0 != 1\n  Use -v to get more diff\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.095
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.146
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.085
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE BoomError\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 6.86,
+  "output_tail": "    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff\n_ TestStapledByteStreamInterruption.test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager] _\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff\n_ TestStapledByteStreamInterruption.test_aclose_cancellation_closes_each_stream_exactly_once[trio] _\ntests/test_asr_generated.py:130: in test_aclose_cancellation_closes_each_stream_exactly_once\n    assert (send_stream.close_calls, receive_stream.close_calls) == (1, 1), (\nE   AssertionError: state-consistent: each underlying stream should be closed exactly once\nE   assert (0, 1) == (1, 1)\nE     \nE     At index 0 diff: 0 != 1\nE     Use -v to get more diff\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio] _\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop] _\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager] _\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n_ TestStapledByteStreamInterruption.test_aclose_closes_receive_stream_when_send_close_raises[trio] _\ntests/test_asr_generated.py:143: in test_aclose_closes_receive_stream_when_send_close_raises\n    with pytest.raises(BoomError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BoomError\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_without_cancellation_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_in_cancelled_scope_closes_both_streams[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_cancellation_closes_each_stream_exactly_once[trio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestStapledByteStreamInterruption::test_aclose_closes_receive_stream_when_send_close_raises[trio]\n16 failed, 4 passed in 3.57s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\f6-anyio-f6a15f6-713c98-1\\executions\\008-v0-M02-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 16,
+    "passed": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

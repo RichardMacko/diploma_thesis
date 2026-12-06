@@ -30,3 +30,4 @@ content is changed.
 
 `demo-anyio-2` was replayed after F0 + F1 (`f1-compat-replay-demo-anyio-2`, shadow commit
 `2931e69`) with identical outcome, evaluation, image, skills, patches and final test.
+| [anyio/f6-anyio-f6a15f6-713c98-1](anyio/f6-anyio-f6a15f6-713c98-1/report.md) | `anyio-f6a15f6-713c98` (exploratory, F6; no oracle) | `8ca1a2a` | agent-completed (5 min, $0.35). Finding **confirmed**: the agent test shows that `StapledByteStream/StapledObjectStream.aclose()` leaves the receive stream open when closing the send stream is cancelled or raises. Repair (`try/finally`) validated and kept as a patch. Mutation score 1.0 (6/6) and regression is clean. The hidden evaluation was skipped because there is no oracle. This is a plausible defect that has not been reported upstream. |

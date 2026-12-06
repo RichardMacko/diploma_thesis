@@ -1,0 +1,95 @@
+{
+  "candidates": [
+    {
+      "name": "pre-cancelled-scope",
+      "score": 5,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'during-cleanup'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Cancel the enclosing scope before invoking the operation; first checkpoint raises.",
+      "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "cancel-at-await-point",
+      "score": 4,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'during-cleanup'",
+        "framework supported"
+      ],
+      "summary": "Block the operation at a controlled await (Event), cancel from the test, then release.",
+      "template": "async with create_task_group() as tg:\n    tg.start_soon(run_operation_until_blocked)\n    await wait_all_tasks_blocked()\n    tg.cancel_scope.cancel()\nassert <resource invariant>"
+    },
+    {
+      "name": "timeout-expiry",
+      "score": 4,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Run the operation under an already-expired deadline (move_on_after(0) / fail_after(0)).",
+      "template": "with move_on_after(0):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "exception-injection",
+      "score": 3,
+      "reasons": [
+        "matches timing 'during-cleanup'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Make an inner I/O call raise (monkeypatch); check original error surfaces and cleanup ran.",
+      "template": "monkeypatch.setattr(<target>, <attr>, raising_stub)\nwith pytest.raises(<OriginalError>):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "early-close",
+      "score": 2,
+      "reasons": [
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Consume part of a stream/generator and close it early; check resources are released.",
+      "template": "agen = <operation>()\nawait agen.__anext__()\nawait agen.aclose()\nassert <resource invariant>"
+    }
+  ],
+  "shortlist": [
+    "pre-cancelled-scope",
+    "cancel-at-await-point",
+    "timeout-expiry",
+    "exception-injection",
+    "early-close"
+  ],
+  "choice": {
+    "strategy": "pre-cancelled-scope",
+    "rationale": "The trigger is cancellation during cleanup, and the suspected defect is the second, unshielded await being skipped when the first aclose() hits a cancelled scope. A pre-cancelled CancelScope makes the first checkpoint inside send_stream.aclose() observe the cancellation every time, with no timing dependence. It is also the cheapest approach to run on both asyncio and trio. In anyio's level-triggered model the scope stays cancelled, so the skipped receive_stream.aclose() is directly observable. The test needs test-double streams whose aclose() marks itself closed and then hits a checkpoint (e.g. `await checkpoint()`). Real memory streams close synchronously and may hide the bug, so they are not suitable on their own. The test also asserts the propagation invariant separately, because a fix that closes both streams but swallows the cancellation would otherwise pass.",
+    "rejected": [
+      {
+        "name": "cancel-at-await-point",
+        "reason": "It needs a controllable blocking point (Event) inside the test-double's aclose() plus wait_all_tasks_blocked(). That is more machinery for the same coverage. The pre-cancelled scope already forces the first checkpoint to raise deterministically. It is a reasonable follow-up only if the bug must be shown for cancellation arriving mid-await, which is not required to confirm the defect."
+      },
+      {
+        "name": "timeout-expiry",
+        "reason": "move_on_after(0) is functionally equivalent to pre-cancellation here. It adds the timeout code path, which the report does not target, and it hides the pytest.raises check on the cancellation exception. It adds no extra signal."
+      },
+      {
+        "name": "exception-injection",
+        "reason": "It covers the separate variant where the first aclose() raises a non-cancellation error and the receive stream is left open. That is a valid secondary test for the missing try/finally, but the reported trigger is cancellation. It should not be the primary reproduction, though it can be added later to guard the 'original exception preserved' invariant."
+      },
+      {
+        "name": "early-close",
+        "reason": "It applies to generators and streams closed before exhaustion. Here aclose() is itself the operation under test, not a consumer closing a producer early, so the template does not map onto this bug."
+      }
+    ],
+    "invariants_to_assert": [
+      "If aclose() is called inside a cancelled scope (pre-cancelled, or cancelled while awaiting), both underlying streams are still closed once aclose() has been called (cleanup is not abandoned after the first stream).",
+      "A cancellation pending on the caller's scope is still delivered after aclose() (the cancel scope is reported as cancelled_caught / the next checkpoint raises), i.e. shielding does not swallow cancellation.",
+      "After StapledByteStream.aclose() returns normally, both send_stream and receive_stream are closed."
+    ],
+    "test_plan": "Arrange: define test-local ByteSendStream and ByteReceiveStream subclasses whose aclose() sets a `closed` flag first and then awaits `checkpoint()`. Build a StapledByteStream from one of each, and parametrise over the asyncio and trio backends via anyio_backend. Interrupt: enter `with CancelScope() as scope:`, call `scope.cancel()`, then `await stapled.aclose()`. Assert: after the scope exits, both `send.closed` and `receive.closed` are True (on the buggy code receive.closed stays False because the first checkpoint raised, which is the expected failure). Assert separately that the cancellation was propagated, for example `scope.cancelled_caught` is True, or the next `await checkpoint()` inside a still-cancelled scope raises. Finally, check that the failure message names the unclosed receive stream rather than an import or typo error, and as a control run the same stapled stream without cancellation to confirm both flags become True."
+  },
+  "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+}

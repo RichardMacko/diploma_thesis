@@ -1,0 +1,24 @@
+{
+  "restored_invariants": [
+    "Resource release: if send_stream.aclose() raises (a cancellation exception, a timeout, or an ordinary error), receive_stream.aclose() is still attempted. Before the repair it was skipped, so the receive half could stay open.",
+    "Exception propagation: the exception from the send-side close still propagates to the caller, so cancellation is not swallowed. The tests check this for CancelScope cancellation and for a plain error, as long as receive_stream.aclose() does not raise itself.",
+    "Each underlying stream is closed at most once per StapledByteStream/StapledObjectStream aclose() call (asserted as exactly once in the tests)."
+  ],
+  "mechanism": "In StapledByteStream.aclose() and StapledObjectStream.aclose(), `await self.send_stream.aclose()` is wrapped in `try:` and `await self.receive_stream.aclose()` is moved into the matching `finally:`. No shielding was added. The fix covers the case where the first close is interrupted, but it does not protect the second close from interruption. In a still-cancelled scope, receive_stream.aclose() can be cancelled at its own first checkpoint. The tests pass only because their mock streams set `closed = True` before they hit a checkpoint. Real stream types that yield before releasing the resource may still leak the receive half. The repair should be described as ordering/exception-safety, not as cancellation-proof cleanup.",
+  "non_interrupted_path_risk": "Very low. With no exception, the order and the number of calls are identical to before (send close, then receive close). Behaviour differs only when send_stream.aclose() raises. In that case receive_stream.aclose() now runs, and if it also raises, its exception replaces the send-side one. The send-side exception is kept only as __context__. The tests do not cover this double-failure case. There is no new await point, shield, or state on the normal path.",
+  "sibling_paths": [
+    "MultiListener.aclose() in the same file (stapled.py) is the clear sibling. From the usual anyio implementation, which is not shown in the diff, it closes listeners in a sequential loop, so a cancellation or error in listener N skips listeners N+1 onward. It was not changed. The added TestMultiListenerClose only checks the non-interrupted path, so it does not exercise or guard against this defect.",
+    "StapledByteStream.send_eof() and StapledObjectStream.send_eof() close only the send side, so they have no two-step cleanup. The tests confirm only that send_eof() closes the send stream and leaves the receive stream open.",
+    "Other composite or wrapper streams that call several aclose() methods in sequence could have the same pattern. They cannot be assessed from the supplied material and were not audited."
+  ],
+  "unverified": [
+    "Backend coverage is not stated. It is unknown whether the tests ran on asyncio only or also on trio, and with or without uvloop. Cancellation semantics differ: trio and anyio scopes are level-triggered, while native asyncio cancellation is edge-triggered.",
+    "The Python version(s) and the platform (e.g. Windows vs Linux) are not reported.",
+    "The tests use mock streams that mark themselves closed before yielding. Real streams (sockets, TLS, memory object streams, subprocess pipes) were not tested, and for some of them the second close could still be cancelled before releasing the resource.",
+    "There is no test where both send_stream.aclose() and receive_stream.aclose() raise. Which exception is surfaced and how the chaining looks (exception groups, __context__) is unverified.",
+    "The interaction with shielded or already-cancelled outer scopes, or with a cancellation that arrives while the second close is running, is not exercised.",
+    "Mutation testing is small (6 mutants, all killed) and does not show completeness. The regression run (35 tests in tests/streams/test_stapled.py) covers only that file, so other test modules that use stapled streams were not run.",
+    "The MultiListener defect is a hypothesis from reading the upstream implementation. Nothing in the supplied evidence demonstrates it."
+  ],
+  "confidence": "medium"
+}
