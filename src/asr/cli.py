@@ -215,18 +215,45 @@ def cmd_repo_survey(a):
 
 
 # --- intake: tasks ---------------------------------------------------------------------------------------
+def _intake_provider(a):
+    """LLM provider for model descriptions / the model-based leakage check (``--provider``)."""
+    if not getattr(a, "provider", None):
+        return None
+    from asr.llm.base import make_provider
+    return make_provider(a.provider, a.model)
+
+
 def cmd_task_create(a):
     from asr.intake import service, terminal
     report = Path(a.description_file).read_text(encoding="utf-8") if a.description_file else ""
+    provider = _intake_provider(a)
     data = _intake_call(service.create_task, a.project, a.commit, task_id=a.task_id, title=a.title or "",
                         report=report, hints=a.hint or [], hints_policy=a.hints_policy, split=a.split,
-                        reruns=a.reruns, force=a.force, log=_print)
+                        reruns=a.reruns, force=a.force, log=_print, describe_with=a.describe, provider=provider)
     _print("")
     if a.no_review or not sys.stdin.isatty():
         _print(terminal.render_review(data))
         _print(f"\ndraft created. Review and approve with: asr task review {data['id']}")
     else:
-        terminal.interactive_review(data["id"], say=_print)
+        terminal.interactive_review(data["id"], say=_print, provider=provider)
+
+
+def cmd_task_describe(a):
+    from asr.intake import service, terminal
+    data = _intake_call(service.describe_task, a.task, a.source, provider=_intake_provider(a), log=_print)
+    _print(terminal.render_review(data))
+
+
+def cmd_task_check_leakage(a):
+    from asr.intake import service, terminal
+    provider = _intake_provider(a)
+    if provider is None:
+        sys.exit("error: --provider is required for the model-based leakage check")
+    data = _intake_call(service.check_leakage_model, a.task, provider)
+    ml = data["description"]["model_leakage"]
+    _print(f"model-based leakage check: {ml['verdict']}")
+    for f in ml.get("findings", []):
+        _print(f"  \"{f.get('quote', '')}\" - {f.get('reason', '')}")
 
 
 def cmd_task_review(a):
@@ -234,7 +261,7 @@ def cmd_task_review(a):
     if a.print:
         _print(terminal.render_review(_intake_call(service.review_data, a.task)))
         return
-    _intake_call(terminal.interactive_review, a.task, say=_print)
+    _intake_call(terminal.interactive_review, a.task, say=_print, provider=_intake_provider(a))
 
 
 def cmd_task_approve(a):
@@ -328,10 +355,23 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--split", choices=["development", "heldout"]); s.add_argument("--reruns", type=int, default=3)
     s.add_argument("--force", action="store_true", help="re-create an existing draft")
     s.add_argument("--no-review", action="store_true", help="do not start the interactive review")
+    s.add_argument("--describe", choices=["auto", "issue", "changelog", "model", "manual"], default="auto",
+                   help="description source (auto: issue -> changelog -> model; manual if --title is given)")
+    s.add_argument("--provider", choices=["claude-code", "anthropic"],
+                   help="LLM for a model-written description and the model-based leakage check")
+    s.add_argument("--model")
     s.set_defaults(fn=cmd_task_create)
     s = tp.add_parser("review", help="interactive review of a draft (edit, approve, reject)")
     s.add_argument("task"); s.add_argument("--print", action="store_true", help="only print the review")
+    s.add_argument("--provider", choices=["claude-code", "anthropic"]); s.add_argument("--model")
     s.set_defaults(fn=cmd_task_review)
+    s = tp.add_parser("describe", help="(re)generate the description of a draft from issue, changelog or model")
+    s.add_argument("task"); s.add_argument("--source", required=True, choices=["issue", "changelog", "model"])
+    s.add_argument("--provider", choices=["claude-code", "anthropic"]); s.add_argument("--model")
+    s.set_defaults(fn=cmd_task_describe)
+    s = tp.add_parser("check-leakage", help="model-based check whether the description reveals the fix")
+    s.add_argument("task"); s.add_argument("--provider", choices=["claude-code", "anthropic"], default="claude-code")
+    s.add_argument("--model"); s.set_defaults(fn=cmd_task_check_leakage)
     s = tp.add_parser("approve", help="non-interactive approval")
     s.add_argument("task"); s.add_argument("--yes", action="store_true")
     s.add_argument("--acknowledge-warnings", action="store_true"); s.add_argument("--note")

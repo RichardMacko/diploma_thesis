@@ -1,0 +1,56 @@
+{
+  "n": 3,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_core/_tempfile.py b/src/anyio/_core/_tempfile.py\nindex 90505db..56dda47 100644\n--- a/src/anyio/_core/_tempfile.py\n+++ b/src/anyio/_core/_tempfile.py\n@@ -518,7 +518,10 @@ class TemporaryDirectory(Generic[AnyStr]):\n \n     async def cleanup(self) -> None:\n         if self._tempdir is not None:\n-            await to_thread.run_sync(self._tempdir.cleanup)\n+            with CancelScope(shield=True):\n+                await to_thread.run_sync(self._tempdir.cleanup)\n+\n+            await checkpoint_if_cancelled()\n \n \n @overload\n\n\nBug report shown to the agent:\nTitle: TemporaryDirectory.cleanup() leaves directory on disk when called from an already-cancelled task\n\nWhen an anyio.TemporaryDirectory is used without the async context manager and cleanup() is awaited from a finally block while the host task is already cancelled (for example, the surrounding cancel scope was cancelled or the task was cancelled), the temporary directory is not removed. The call is interrupted by the cancellation right away and the actual deletion never runs, so the directory and its contents stay on disk. Reproduction: create a TemporaryDirectory, await its __aenter__ (or open it), then inside a cancelled CancelScope, call `await tmp.cleanup()` and afterwards check whether the directory path still exists. It does exist, but expected behavior is that cleanup completes and the directory is deleted, with cancellation still being delivered to the task afterwards as usual. Cleaning up via `async with` already behaves correctly in this situation; only the explicit cleanup() call leaks the directory.",
+  "prompt_sha256": "3d29323d496e11d28d8dbecfc94be67060b4ef7471df767662e6ba55208ab144",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"the cleanup completes and the directory is deleted, with cancellation still being delivered to the task afterwards as usual\", \"reason\": \"Describes the expected behavior in a way that closely mirrors the fix mechanism (shielded deletion followed by re-delivery of cancellation via a checkpoint). It does not name CancelScope(shield=True) or checkpoint_if_cancelled, so it stays a behavioral description, but it narrows the solution space.\"}, {\"quote\": \"Cleaning up via `async with` already behaves correctly in this situation; only the explicit cleanup() call leaks the directory.\", \"reason\": \"Points to the exact method (cleanup()) where the change belongs. However, cleanup() is the public API that misbehaves, so this is mostly acceptable symptom localization.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.011034700000000001,
+    "input_tokens": 2006,
+    "output_tokens": 282,
+    "seconds": 4.92,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1777,
+          "outputTokens": 34,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.00019470000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 282,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2004,
+          "webSearchRequests": 0,
+          "costUSD": 0.01084,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2004,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "9bb8a828-e08b-43d6-a6e9-2c46a9bb8cd6",
+      "num_turns": 1
+    }
+  }
+}

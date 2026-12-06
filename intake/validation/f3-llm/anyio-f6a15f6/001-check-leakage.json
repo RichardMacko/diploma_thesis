@@ -1,0 +1,56 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_core/_tempfile.py b/src/anyio/_core/_tempfile.py\nindex 90505db..56dda47 100644\n--- a/src/anyio/_core/_tempfile.py\n+++ b/src/anyio/_core/_tempfile.py\n@@ -518,7 +518,10 @@ class TemporaryDirectory(Generic[AnyStr]):\n \n     async def cleanup(self) -> None:\n         if self._tempdir is not None:\n-            await to_thread.run_sync(self._tempdir.cleanup)\n+            with CancelScope(shield=True):\n+                await to_thread.run_sync(self._tempdir.cleanup)\n+\n+            await checkpoint_if_cancelled()\n \n \n @overload\n\n\nBug report shown to the agent:\nTitle: TemporaryDirectory.cleanup() leaves the directory behind when the calling task is already cancelled\n\nWhen `await td.cleanup()` is called on an `anyio.TemporaryDirectory` from code whose cancel scope\nhas already been cancelled (for example from a `finally:` block or a shutdown path of a task that\nis being cancelled), the temporary directory is left on disk.\n\nLeaving the `async with TemporaryDirectory()` block under the same conditions does remove the\ndirectory, so the explicit `cleanup()` method behaves differently from the context manager.\n\nExpected: calling `cleanup()` removes the temporary directory even if the calling task has been\ncancelled.",
+  "prompt_sha256": "8e5e5fdd7c09695e5534bdd2de88e3e9ba8bbc6598f254ef3009fa60f639ab53",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"Leaving the `async with TemporaryDirectory()` block under the same conditions does remove the directory, so the explicit `cleanup()` method behaves differently from the context manager.\", \"reason\": \"Points to the context manager's behavior as a reference, which nudges toward making cleanup() robust to cancellation (shielding). It does not name the CancelScope(shield=True) mechanism or the checkpoint, so it stays at the level of a hint.\"}, {\"quote\": \"Expected: calling `cleanup()` removes the temporary directory even if the calling task has been cancelled.\", \"reason\": \"States the expected behavior, which is the observable problem. It implies cancellation must not interrupt cleanup, but does not give the implementation.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.010374,
+    "input_tokens": 1899,
+    "output_tokens": 260,
+    "seconds": 5.12,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1670,
+          "outputTokens": 30,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.00018200000000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 260,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 1897,
+          "webSearchRequests": 0,
+          "costUSD": 0.010192,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 1897,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "c8eaedc7-ce6d-411a-9b31-882689381012",
+      "num_turns": 1
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "n": 2,
+  "purpose": "describe-bug",
+  "system": "You write realistic bug reports for a software-repair research benchmark.\nA repair agent will receive ONLY your report and the buggy source code. It must find and fix the bug\nitself, so the report must describe the problem the way a user would have reported it BEFORE any fix\nexisted:\n- what is called, under which conditions (e.g. cancellation, timeouts, closing during an operation),\n  what happens, and what is expected instead;\n- a short reproduction sketch in prose or a few lines of code is welcome.\nYou must NOT reveal the fix: no cause analysis, no description of the change, no names of functions,\nvariables or keywords that the fix introduced (a list of them is given), no commit ids, pull request or\nissue numbers, no names of the tests that verify the fix.\nAnswer with JSON only: {\"title\": \"<one line>\", \"report\": \"<several sentences>\"}",
+  "prompt": "Commit message (of the fix; do not quote it):\nShield TemporaryDirectory.cleanup() from cancellation (#1316)\nTemporaryDirectory.cleanup() ran the synchronous cleanup via to_thread.run_sync, which performs a cancellation checkpoint on entry. If the host task was already cancelled when cleanup() was called (as it normally is, from a finally block), that checkpoint aborted the cleanup before the worker thread ran, leaking the temporary directory.\n\n#1304 fixed this same failure in __aexit__ by wrapping the call in a shielded CancelScope, but left cleanup() with the identical bug a few lines below. Apply the same fix to cleanup(), and add a regression test mirroring the one #1304 added for __aexit__.\n\n---------\n\nCo-authored-by: Alex Grönholm <alex.gronholm@nextday.fi>\n\nChangelog entry:\nThe project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `TemporaryDirectory.cleanup()` reacting to cancellation prematurely when the host task was already cancelled, causing the actual cleanup operation to be skipped\n\nReproduce the problem described above; the expected behaviour is that it does not occur.\n\nObserved symptoms - tests that fail on the buggy revision and pass after the fix (names are confidential, use only the behaviour):\n- fails with: AssertionError: assert not True\n- fails with: AssertionError: assert not True\n- fails with: AssertionError: assert not True\n- fails with: AssertionError: assert not True\n\nIdentifiers introduced by the fix (must not appear in the report): none\n\nSource diff of the fix (for your understanding only; never describe it):\ndiff --git a/src/anyio/_core/_tempfile.py b/src/anyio/_core/_tempfile.py\nindex 90505db..56dda47 100644\n--- a/src/anyio/_core/_tempfile.py\n+++ b/src/anyio/_core/_tempfile.py\n@@ -518,7 +518,10 @@ class TemporaryDirectory(Generic[AnyStr]):\n \n     async def cleanup(self) -> None:\n         if self._tempdir is not None:\n-            await to_thread.run_sync(self._tempdir.cleanup)\n+            with CancelScope(shield=True):\n+                await to_thread.run_sync(self._tempdir.cleanup)\n+\n+            await checkpoint_if_cancelled()\n \n \n @overload\n",
+  "prompt_sha256": "97b82ed7cc1f2df2cb1476ada4d3329545c4cd32e607f03cddbe0a3365d178be",
+  "response": {
+    "text": "{\"title\": \"TemporaryDirectory.cleanup() leaves directory on disk when called from an already-cancelled task\", \"report\": \"When an anyio.TemporaryDirectory is used without the async context manager and cleanup() is awaited from a finally block while the host task is already cancelled (for example, the surrounding cancel scope was cancelled or the task was cancelled), the temporary directory is not removed. The call is interrupted by the cancellation right away and the actual deletion never runs, so the directory and its contents stay on disk. Reproduction: create a TemporaryDirectory, await its __aenter__ (or open it), then inside a cancelled CancelScope, call `await tmp.cleanup()` and afterwards check whether the directory path still exists. It does exist, but expected behavior is that cleanup completes and the directory is deleted, with cancellation still being delivered to the task afterwards as usual. Cleaning up via `async with` already behaves correctly in this situation; only the explicit cleanup() call leaks the directory.\"}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.012674600000000001,
+    "input_tokens": 2271,
+    "output_tokens": 338,
+    "seconds": 5.64,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1991,
+          "outputTokens": 31,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.0002146,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 0,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 338,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2269,
+          "webSearchRequests": 0,
+          "costUSD": 0.01246,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2269,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "a2d93302-1db8-4ce9-8524-27baa504f4ff",
+      "num_turns": 1
+    }
+  }
+}

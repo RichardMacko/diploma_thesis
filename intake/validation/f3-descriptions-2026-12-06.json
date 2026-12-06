@@ -1,0 +1,145 @@
+{
+  "purpose": "phase F3 validation: description retrieval (issue, changelog, model) and model-based leakage check",
+  "date": "2026-12-06",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "e5ce47b3c260163203274b692bbfb15d977b5a75",
+    "uncommitted_changes": true
+  },
+  "cases": [
+    {
+      "project": "anyio",
+      "commit": "f6a15f617a2f",
+      "subject": "Shield TemporaryDirectory.cleanup() from cancellation (#1316)",
+      "pr": 1316,
+      "issue": null,
+      "changelog": {
+        "title": "`TemporaryDirectory.cleanup()` reacting to cancellation prematurely when the host task was already cancelled, causing the actual cleanup operation to be skipped",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `TemporaryDirectory.cleanup()` reacting to cancellation prematurely when the host task was already cancelled, causing the actual cleanup operation to be skipped\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": []
+      },
+      "fix_source_files": [
+        "src/anyio/_core/_tempfile.py"
+      ],
+      "changelog_lexical_leakage": [],
+      "model_check_manual_task": {
+        "verdict": "hint",
+        "findings": [
+          {
+            "quote": "Leaving the `async with TemporaryDirectory()` block under the same conditions does remove the directory, so the explicit `cleanup()` method behaves differently from the context manager.",
+            "reason": "Points to the context manager's behavior as a reference, which nudges toward making cleanup() robust to cancellation (shielding). It does not name the CancelScope(shield=True) mechanism or the checkpoint, so it stays at the level of a hint."
+          },
+          {
+            "quote": "Expected: calling `cleanup()` removes the temporary directory even if the calling task has been cancelled.",
+            "reason": "States the expected behavior, which is the observable problem. It implies cancellation must not interrupt cleanup, but does not give the implementation."
+          }
+        ],
+        "hash": "51615527b6ecc366",
+        "model": "claude-sonnet-5-5"
+      },
+      "model_description": {
+        "title": "TemporaryDirectory.cleanup() leaves directory on disk when called from an already-cancelled task",
+        "report": "When an anyio.TemporaryDirectory is used without the async context manager and cleanup() is awaited from a finally block while the host task is already cancelled (for example, the surrounding cancel scope was cancelled or the task was cancelled), the temporary directory is not removed. The call is interrupted by the cancellation right away and the actual deletion never runs, so the directory and its contents stay on disk. Reproduction: create a TemporaryDirectory, await its __aenter__ (or open it), then inside a cancelled CancelScope, call `await tmp.cleanup()` and afterwards check whether the directory path still exists. It does exist, but expected behavior is that cleanup completes and the directory is deleted, with cancellation still being delivered to the task afterwards as usual. Cleaning up via `async with` already behaves correctly in this situation; only the explicit cleanup() call leaks the directory."
+      },
+      "model_check_model_description": {
+        "verdict": "hint",
+        "findings": [
+          {
+            "quote": "the cleanup completes and the directory is deleted, with cancellation still being delivered to the task afterwards as usual",
+            "reason": "Describes the expected behavior in a way that closely mirrors the fix mechanism (shielded deletion followed by re-delivery of cancellation via a checkpoint). It does not name CancelScope(shield=True) or checkpoint_if_cancelled, so it stays a behavioral description, but it narrows the solution space."
+          },
+          {
+            "quote": "Cleaning up via `async with` already behaves correctly in this situation; only the explicit cleanup() call leaks the directory.",
+            "reason": "Points to the exact method (cleanup()) where the change belongs. However, cleanup() is the public API that misbehaves, so this is mostly acceptable symptom localization."
+          }
+        ],
+        "hash": "1e6232db4037dd00",
+        "model": "claude-sonnet-5-5"
+      },
+      "llm": {
+        "calls": 3,
+        "cost_usd": 0.0341,
+        "seconds": 15.7,
+        "models": [
+          "claude-sonnet-5-5"
+        ]
+      }
+    },
+    {
+      "project": "httpcore",
+      "commit": "31a4a56f5d8c",
+      "subject": "Support async cancellations. (#726)",
+      "pr": 726,
+      "issue": {
+        "number": 642,
+        "title": "Support async cancellations.",
+        "report_chars": 1255,
+        "redactions": []
+      },
+      "changelog": {
+        "title": "Support async cancellations, ensuring that the connection pool is left in a clean state when cancellations occur",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Support async cancellations, ensuring that the connection pool is left in a clean state when cancellations occur.\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [
+          "reference to the fix PR #726 removed"
+        ]
+      },
+      "fix_source_files": [
+        "httpcore/_async/connection_pool.py",
+        "httpcore/_async/http11.py",
+        "httpcore/_async/http2.py",
+        "httpcore/_sync/connection_pool.py",
+        "httpcore/_sync/http11.py",
+        "httpcore/_sync/http2.py",
+        "httpcore/_synchronization.py"
+      ],
+      "issue_lexical_leakage": [],
+      "changelog_lexical_leakage": [
+        "'clean' was added by the fix and does not occur in the buggy code"
+      ]
+    },
+    {
+      "project": "httpcore",
+      "commit": "7ddb4cabecb5",
+      "subject": "Resolve race condition around exceptions during streaming a response. (#491)",
+      "pr": 491,
+      "issue": null,
+      "changelog": {
+        "title": "Resolve race condition around exceptions during streaming a response",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Resolve race condition around exceptions during streaming a response.\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [
+          "reference to the fix PR #491 removed"
+        ]
+      },
+      "fix_source_files": [
+        "httpcore/_async/connection_pool.py",
+        "httpcore/_async/http11.py",
+        "httpcore/_async/http2.py",
+        "httpcore/_sync/connection_pool.py",
+        "httpcore/_sync/http11.py",
+        "httpcore/_sync/http2.py"
+      ],
+      "changelog_lexical_leakage": [
+        "'streaming' was added by the fix and does not occur in the buggy code"
+      ]
+    },
+    {
+      "project": "httpcore",
+      "commit": "c353ce297502",
+      "subject": "Fix pool timeout edge-case. (#688)",
+      "pr": 688,
+      "issue": null,
+      "changelog": {
+        "title": "Pool timeout edge-case",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fix pool timeout edge-case.\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [
+          "reference to the fix PR #688 removed"
+        ]
+      },
+      "fix_source_files": [
+        "httpcore/_async/connection_pool.py",
+        "httpcore/_sync/connection_pool.py"
+      ],
+      "changelog_lexical_leakage": []
+    }
+  ]
+}

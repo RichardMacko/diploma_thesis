@@ -34,11 +34,16 @@ def render_review(d: dict[str, Any]) -> str:
          rule("2. Links"),
          f"  commit:       {d['links'].get('commit') or '-'}",
          f"  pull request: {d['links'].get('pull_request') or '-'}",
-         f"  issue:        {d['links'].get('issue') or '- (issue retrieval arrives with phase F3)'}", "",
+         f"  issue:        {d['links'].get('issue') or '- (no linked issue found)'}"
+         "   (links are curator-side; the agent never sees them)", "",
          rule(f"3. Bug description shown to the agent (source: {d['description']['source']})"),
          f"  Title: {d['description']['title'] or '(missing)'}",
-         _wrap(d['description']['report'] or "(missing)"), "",
-         "  Explanation for the reviewer (hidden from the agent):"]
+         _wrap(d['description']['report'] or "(missing)"), ""]
+    for alt in d["description"].get("alternatives", []):
+        L.append(f"  alternative from {alt['source']} ([c] to use it): {alt['title'][:90]}")
+    if d["description"].get("alternatives"):
+        L.append("")
+    L.append("  Explanation for the reviewer (hidden from the agent):")
     for file, fns in d["explanation"]["fix_scope"].items():
         L.append(f"    fix changes {file}: {', '.join(fns) or '(module level)'}")
     if d["explanation"]["mutants"]:
@@ -90,11 +95,11 @@ def _read_block(ask: Ask, say: Say) -> str:
         lines.append(line)
 
 
-MENU = ("[a] approve  [t] edit title  [d] edit description  [h] edit source hints  [s] split  "
-        "[r] reject  [v] view again  [q] quit (keep draft)")
+MENU = ("[a] approve  [t] edit title  [d] edit description  [c] use other description source  "
+        "[m] model leakage check  [h] edit source hints  [s] split  [r] reject  [v] view again  [q] quit (keep draft)")
 
 
-def interactive_review(task_id: str, ask: Ask = input, say: Say = print) -> str:
+def interactive_review(task_id: str, ask: Ask = input, say: Say = print, provider=None) -> str:
     """Returns the final status of the task."""
     data = service.review_data(task_id)
     say(render_review(data))
@@ -115,6 +120,20 @@ def interactive_review(task_id: str, ask: Ask = input, say: Say = print) -> str:
                 say(render_review(data))
             elif choice == "d":
                 data = service.update_draft(task_id, report=_read_block(ask, say))
+                say(render_review(data))
+            elif choice == "c":
+                srcs = [a["source"] for a in data["description"].get("alternatives", [])]
+                src = ask(f"use description from [{'/'.join(srcs + ['model'] if provider else srcs)}]: ").strip()
+                if src in srcs:
+                    data = service.use_description(task_id, src)
+                else:
+                    data = service.describe_task(task_id, src, provider=provider, log=say)
+                say(render_review(data))
+            elif choice == "m":
+                if provider is None:
+                    say("no model provider: start the review with --provider claude-code|anthropic")
+                    continue
+                data = service.check_leakage_model(task_id, provider)
                 say(render_review(data))
             elif choice == "h":
                 hints = [h.strip() for h in ask("source hints (comma separated, empty = none): ").split(",") if h.strip()]

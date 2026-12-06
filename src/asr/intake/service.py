@@ -4,6 +4,8 @@ these functions; all state lives on disk, so both front-ends see the same tasks.
     add_repo -> mine_candidates -> create_task (verify + draft) -> review_data / update_draft
              -> approve | reject                     (historical mode, phase F1)
     detect_environment / environment_for             (per-revision environment, phase F2)
+    create_task(describe=...) / describe_task / check_leakage_model
+                                                     (issue -> changelog -> model descriptions, phase F3)
     scan -> create_task_from_finding -> ...          (exploratory mode, phase F6, not implemented)
 """
 from __future__ import annotations
@@ -13,7 +15,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from asr.config import Environment, load_task
-from asr.intake import drafts, leakage
+from asr.intake import describe, drafts, leakage
+from asr.intake.github import GitHub, GitHubError
 from asr.intake.mining import MiningResult, mine
 from asr.intake.models import INTAKE_SCHEMA, TaskSource
 from asr.intake.profile import Profile, detect
@@ -126,9 +129,17 @@ def _guard_new_task(task_id: str, force: bool) -> None:
 def create_task(project: str, commit: str, task_id: str | None = None, title: str = "", report: str = "",
                 hints: list[str] | None = None, hints_policy: str = "issue", split: str | None = None,
                 bug_source: str = "manual", reruns: int = 3, force: bool = False,
-                log: Log | None = None) -> dict[str, Any]:
+                log: Log | None = None, describe_with: str = "auto", provider=None,
+                github: GitHub | None = None) -> dict[str, Any]:
+    """``describe_with``: auto (issue -> changelog -> model if a provider is given; ``manual`` when a
+    title/report is passed), issue, changelog, model, manual. ``provider``: an LLM provider for the
+    model description and the model-based leakage check (optional)."""
     if hints_policy not in ("issue", "oracle-files", "none"):
         raise IntakeError("hints_policy must be issue, oracle-files or none")
+    if describe_with not in ("auto", "manual", *describe.SOURCES):
+        raise IntakeError(f"describe_with must be auto, manual or one of {describe.SOURCES}")
+    if describe_with == "auto" and (title.strip() or report.strip()):
+        describe_with = "manual"
     repo = load_repo(project)
     mirror = repo.mirror()
     if not mirror.has_commit(commit):
@@ -151,6 +162,26 @@ def create_task(project: str, commit: str, task_id: str | None = None, title: st
         details["commit_url"] = f"https://github.com/{repo.github}/commit/{sha}"
         if details["pr"]:
             details["pr_url"] = f"https://github.com/{repo.github}/pull/{details['pr']}"
+    say = log or (lambda m: None)
+    diff = mirror.diff(v["buggy_revision"], sha)
+    # models see only the source side of the fix: test files would reveal the hidden tests
+    src_diff = mirror.diff(v["buggy_revision"], sha, *v.get("source_files", [])) if v.get("source_files") else ""
+    fix_info = {"sha": sha, "pr": details["pr"], "github": repo.github}
+    added = leakage.added_identifiers(mirror, v["buggy_revision"], sha, v.get("source_files", []))
+    desc_ctx = {**fix_info, "subject": meta.get("subject", ""), "body": meta.get("body", ""), "diff": src_diff,
+                "added_identifiers": added,
+                "failures": [f"- fails with: {n['buggy_message'] or n['buggy_kind'] or 'failure'}"
+                             for n in v.get("fail_to_pass", []) if n.get("stable")][:10]}
+    description = _collect_descriptions(project, task_id, describe_with, desc_ctx, mirror, v["buggy_revision"],
+                                        provider, github, say)
+    chosen = next((c for c in description["candidates"] if c["source"] == description["chosen"]), None)
+    if chosen:
+        title, report, bug_source = chosen["title"], chosen["report"], chosen["source"]
+        say(f"description from {chosen['source']}" + (f" ({', '.join(chosen['redactions'])})" if chosen["redactions"] else ""))
+    issue = next((c for c in description["candidates"] if c["source"] == "issue"), None)
+    if issue:
+        details["issue"] = issue["ref"]["issue"]
+        details["issue_url"] = issue["ref"]["url"]
     files = drafts.tree_files(mirror, v["buggy_revision"])
     fix_src = v.get("source_files", [])
     if hints_policy == "oracle-files":
@@ -178,15 +209,70 @@ def create_task(project: str, commit: str, task_id: str | None = None, title: st
                       "split_reason": "given explicitly" if split else f"default split of project {project}",
                       "regression": refs["regression"], "style_reference": refs["style_reference"],
                       "reference_tests_origin": refs["origin"]},
-        "fix": {"source_files": fix_src,
-                "added_identifiers": leakage.added_identifiers(mirror, v["buggy_revision"], sha, fix_src)},
+        "fix": {"source_files": fix_src, "added_identifiers": added},
+        "description": description,
     }
-    diff = mirror.diff(v["buggy_revision"], sha)
     write_text(drafts.record_dir(task_id) / "fix.diff", diff if len(diff) < 200_000 else
                f"(diff of {len(diff)} bytes omitted; see {details.get('commit_url', sha)})\n")
+    if provider is not None and title and report:
+        rec["model_leakage"] = describe.model_leakage_check(_transcript(task_id, provider), title, report, src_diff)
+        say(f"model-based leakage check: {rec['model_leakage']['verdict']}")
     _refresh(rec)
     drafts.write_files(rec)
     return review_data(task_id)
+
+
+def _github(project: str) -> GitHub:
+    return GitHub(cache_dir=_work_dir(project) / "github")
+
+
+def _transcript(task_id: str, provider):
+    from asr.llm.base import Transcript
+    stamp = now_iso().replace(":", "").replace("-", "")[:15]
+    return Transcript(provider, drafts.record_dir(task_id) / "llm" / stamp)
+
+
+def _collect_descriptions(project: str, task_id: str, how: str, ctx: dict[str, Any], mirror, buggy: str,
+                          provider, github: GitHub | None, say: Log) -> dict[str, Any]:
+    """Phase F3: description candidates in priority order issue -> changelog -> model."""
+    out: dict[str, Any] = {"requested": how, "candidates": [], "errors": [], "chosen": None}
+    if how == "manual":
+        out["chosen"] = "manual"
+        return out
+    repo = load_repo(project)
+    fix = {k: ctx.get(k) for k in ("sha", "pr", "github")}
+    if how in ("auto", "issue") and repo.github:
+        try:
+            gh = github or _github(project)
+            c = describe.issue_candidate(gh, repo.github, fix, f"{ctx['subject']}\n{ctx['body']}")
+            if c:
+                out["candidates"].append(c)
+            elif how == "issue":
+                out["errors"].append("no linked issue found (closing keyword in the PR or the commit message)")
+        except GitHubError as exc:
+            out["errors"].append(str(exc))
+            say(f"GitHub: {exc}")
+    if how in ("auto", "changelog"):
+        c = describe.changelog_candidate(mirror, buggy, fix)
+        if c:
+            out["candidates"].append(c)
+        elif how == "changelog":
+            out["errors"].append("the fix adds no changelog entry")
+    want_model = how == "model" or (how == "auto" and not out["candidates"])
+    if want_model:
+        if provider is None:
+            out["errors"].append("no model provider given (--provider) for a model-written description")
+        else:
+            c = describe.model_candidate(_transcript(task_id, provider), ctx)
+            if c:
+                out["candidates"].append(c)
+            else:
+                out["errors"].append("the model returned no usable description")
+    order = {s: i for i, s in enumerate(describe.SOURCES)}
+    out["candidates"].sort(key=lambda c: order[c["source"]])
+    preferred = [c for c in out["candidates"] if how in ("auto", c["source"])]
+    out["chosen"] = preferred[0]["source"] if preferred else None
+    return out
 
 
 def _refresh(rec: dict[str, Any]) -> None:
@@ -195,14 +281,41 @@ def _refresh(rec: dict[str, Any]) -> None:
     fix = {"sha": rec["source"]["ref"], "pr": rec["source"]["details"].get("pr"),
            "github": rec["repo"].get("github"), **rec.get("fix", {})}
     rec["leakage"] = leakage.check(d, task_text, fix)
+    ml = rec.get("model_leakage")
+    if ml:
+        findings = rec["leakage"]["findings"]
+        if ml["hash"] != describe.description_hash(d["title"], d["report"]):
+            findings.append({"severity": "warn", "field": "model",
+                             "message": "the model-based leakage check is stale (description edited since); "
+                                        f"re-run: asr task check-leakage {rec['id']}"})
+        elif ml["verdict"] in ("hint", "reveals", "error"):
+            detail = "; ".join(f"\"{f.get('quote', '')[:80]}\" - {f.get('reason', '')[:120]}" for f in ml["findings"][:3])
+            findings.append({"severity": "warn", "field": "model",
+                             "message": f"model-based check ({ml.get('model')}): {ml['verdict']}" + (f": {detail}" if detail else "")})
+        else:
+            findings.append({"severity": "info", "field": "model",
+                             "message": f"model-based check ({ml.get('model')}): no leakage found"})
+        rec["leakage"]["warnings"] = sum(1 for f in findings if f["severity"] == "warn")
 
 
 def _uncertainties(rec: dict[str, Any]) -> list[str]:
     d, v, out = rec["decisions"], rec["verification"], []
     if not d["title"] or not d["report"]:
         out.append("bug description is missing (required before approval)")
+    desc = rec.get("description") or {}
     if d["bug_source"] == "manual":
-        out.append("bug description was written by hand (issue / changelog retrieval arrives with phase F3)")
+        out.append("bug description was written by hand")
+    elif d["bug_source"] == "changelog":
+        out.append("bug description derived from a changelog entry (written after the fix; check it describes the symptom)")
+    elif d["bug_source"] == "model":
+        out.append("bug description written by a model - check it carefully against the hidden explanation")
+    for c in desc.get("candidates", []):
+        if c["source"] == d["bug_source"] and c.get("redactions"):
+            out.append(f"{c['source']} text was redacted automatically: {', '.join(c['redactions'])}")
+    for e in desc.get("errors", []):
+        out.append(f"description retrieval: {e}")
+    if "model_leakage" not in rec and d["title"]:
+        out.append(f"no model-based leakage check yet (asr task check-leakage {rec['id']} --provider ...)")
     if v["verdict"] not in ("verified", "verified-with-warnings"):
         out.append(f"oracle verification did not succeed: {v['verdict']} - {v['reason']}")
     elif v["verdict"] == "verified-with-warnings":
@@ -251,7 +364,11 @@ def review_data(task_id: str) -> dict[str, Any]:
                        "fix_subject": src["details"].get("subject")},
         "links": {"commit": src["details"].get("commit_url"), "pull_request": src["details"].get("pr_url"),
                   "issue": src["details"].get("issue_url")},
-        "description": {"title": d["title"], "report": d["report"], "source": d["bug_source"]},
+        "description": {"title": d["title"], "report": d["report"], "source": d["bug_source"],
+                        "alternatives": [{"source": c["source"], "title": c["title"], "report": c["report"]}
+                                         for c in (rec.get("description") or {}).get("candidates", [])
+                                         if c["source"] != d["bug_source"]],
+                        "model_leakage": rec.get("model_leakage")},
         "explanation": {"fix_scope": v.get("fix_scope", {}), "mutants": v.get("mutants", {}),
                         "hidden_tests": [{"nodeid": n["nodeid"], "category": n["category"], "buggy": n["buggy"][0] if n["buggy"] else None,
                                           "message": n["buggy_message"]} for n in v.get("fail_to_pass", [])]},
@@ -288,6 +405,80 @@ def update_draft(task_id: str, **changes: Any) -> dict[str, Any]:
         rec["decisions"][k] = val.strip() if isinstance(val, str) else val
         if k == "split":
             rec["decisions"]["split_reason"] = "chosen by the reviewer"
+    _refresh(rec)
+    drafts.write_files(rec)
+    return review_data(task_id)
+
+
+def _draft(task_id: str) -> dict[str, Any]:
+    rec = drafts.load_record(task_id)
+    if rec["status"] != "draft":
+        raise IntakeError(f"{task_id} is {rec['status']}; only drafts can be edited")
+    drafts.sync_from_task_file(rec)
+    return rec
+
+
+def _fix_context(rec: dict[str, Any]) -> tuple[dict[str, Any], Any]:
+    project = rec["repo"]["project"]
+    mirror = load_repo(project).mirror()
+    src, v = rec["source"], rec["verification"]
+    from asr.intake.mining import log_commits
+    meta = next(iter(log_commits(mirror, src["ref"], max_count=1)), {})
+    ctx = {"sha": src["ref"], "pr": src["details"].get("pr"), "github": rec["repo"].get("github"),
+           "subject": meta.get("subject", ""), "body": meta.get("body", ""),
+           "diff": mirror.diff(src["parent"], src["ref"], *rec["fix"]["source_files"]) if rec["fix"]["source_files"] else "",
+           "added_identifiers": rec["fix"].get("added_identifiers", []),
+           "failures": [f"- fails with: {n['buggy_message'] or n['buggy_kind'] or 'failure'}"
+                        for n in v.get("fail_to_pass", []) if n.get("stable")][:10]}
+    return ctx, mirror
+
+
+def describe_task(task_id: str, source: str, provider=None, github: GitHub | None = None,
+                  log: Log | None = None) -> dict[str, Any]:
+    """(Re)generate the description of a draft from ``source`` (issue, changelog, model) and use it."""
+    if source not in describe.SOURCES:
+        raise IntakeError(f"source must be one of {describe.SOURCES}")
+    rec = _draft(task_id)
+    ctx, mirror = _fix_context(rec)
+    got = _collect_descriptions(rec["repo"]["project"], task_id, source, ctx, mirror, rec["source"]["parent"],
+                                provider, github, log or (lambda m: None))
+    old = rec.get("description") or {"candidates": [], "errors": []}
+    cands = [c for c in old.get("candidates", []) if c["source"] != source] + got["candidates"]
+    rec["description"] = {**old, "candidates": cands, "errors": got["errors"], "chosen": got["chosen"] or old.get("chosen")}
+    new = next((c for c in got["candidates"] if c["source"] == source), None)
+    if new is None:
+        drafts.write_files(rec)
+        raise IntakeError(f"no description from {source}: " + "; ".join(got["errors"] or ["nothing found"]))
+    d = rec["decisions"]
+    d.update(title=new["title"], report=new["report"], bug_source=source)
+    if new["source"] == "issue":
+        rec["source"]["details"].update(issue=new["ref"]["issue"], issue_url=new["ref"]["url"])
+    _refresh(rec)
+    drafts.write_files(rec)
+    return review_data(task_id)
+
+
+def use_description(task_id: str, source: str) -> dict[str, Any]:
+    """Switch a draft to an already retrieved description candidate."""
+    rec = _draft(task_id)
+    cand = next((c for c in (rec.get("description") or {}).get("candidates", []) if c["source"] == source), None)
+    if cand is None:
+        raise IntakeError(f"no {source} description was retrieved for {task_id}")
+    rec["decisions"].update(title=cand["title"], report=cand["report"], bug_source=source)
+    _refresh(rec)
+    drafts.write_files(rec)
+    return review_data(task_id)
+
+
+def check_leakage_model(task_id: str, provider) -> dict[str, Any]:
+    """Run (or re-run) the model-based leakage check on the current description of a draft."""
+    rec = _draft(task_id)
+    d = rec["decisions"]
+    if not d["title"] or not d["report"]:
+        raise IntakeError("the draft has no description to check")
+    ctx, _ = _fix_context(rec)
+    rec["model_leakage"] = describe.model_leakage_check(_transcript(task_id, provider), d["title"], d["report"],
+                                                        ctx["diff"])
     _refresh(rec)
     drafts.write_files(rec)
     return review_data(task_id)

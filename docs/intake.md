@@ -27,7 +27,10 @@ asr repo env anyio --rev 623a480                       # what would be installed
 asr repo candidates anyio --since 2025-06-01          # ranked candidates (offline, from the mirror)
 asr repo verify anyio 46b9422                          # optional: verify one commit, no draft
 asr repo survey anyio --since 2025-06-01               # verify all candidates -> intake/surveys/
-asr task create anyio --commit f6a15f6 --title "..." --description-file report.txt
+asr task create anyio --commit f6a15f6                 # description: issue -> changelog -> model
+asr task create anyio --commit f6a15f6 --provider claude-code   # + model description / leakage check
+asr task describe anyio-623a480 --source model --provider claude-code   # regenerate the description
+asr task check-leakage anyio-623a480 --provider claude-code             # model-based leakage check
 asr task review anyio-623a480                          # interactive: edit, approve, reject
 asr task approve anyio-623a480 --yes                   # non-interactive alternative
 asr run anyio-623a480                                  # drafts are refused unless --allow-draft
@@ -35,8 +38,9 @@ asr run anyio-623a480                                  # drafts are refused unle
 
 The test environment is detected per revision (phase F2, below). A fixed environment copied
 from an existing task (`--env-from-task`, the F1 behaviour) remains possible; `--detect-env`
-switches a registered repository back to detection. Until phase F3 the bug description is given
-by hand (`--title`, `--description-file`, or edited during review).
+switches a registered repository back to detection. The bug description is retrieved
+automatically (phase F3, below) or given by hand (`--title`, `--description-file`, or edited
+during review).
 
 ## Historical mode in detail
 
@@ -110,6 +114,41 @@ Image hash compatibility: `installer`, `exclude_newer` and the pinned uv version
 enter the Docker image spec only when set, so the F0/F1 tasks keep their image
 (`asr-env:cc45a4b8df96`).
 
+### Bug descriptions (`intake/describe.py`, `intake/github.py`, phase F3)
+
+| Priority | Source | Rule |
+|---|---|---|
+| 1 | **issue** | the GitHub issue the fix declares as fixed: closing keyword (`Fixes #N`) in the PR body or the commit message, or an issue URL of the same repository. The PR is found from the commit subject `(#N)` or `GET /commits/<sha>/pulls`. The PR body itself is never used (it describes the fix). Issue-template comments are removed. |
+| 2 | **changelog** | entries the fix added to changelog files (`- Fixed X when Y`), RST markup removed, turned into a short report |
+| 3 | **model** | only with `--provider`: a model writes the report from the commit message, changelog/issue text, the failure messages of the hidden tests on the buggy revision (never their names) and the *source* diff of the fix (never the test diff), with instructions to describe only observable behaviour and a list of identifiers the fix introduced |
+
+`--describe auto` (default) takes the first available source; `--title`/`--description-file`
+mean `manual`. All retrieved candidates are kept in the record, shown as alternatives in the
+review (`[c]` switches) and can be regenerated (`asr task describe`).
+
+* **Redaction**: the fix commit id and the fix PR reference/URL (including RST links and "PR
+  by @user") are removed from every retrieved text; the review lists what was removed.
+* **Links stay curator-side**: the issue number/URL is shown to the reviewer but never written to
+  `task.toml` - from the issue the agent could find the fixing PR.
+* **GitHub access**: unauthenticated REST (60 requests/hour); `GITHUB_TOKEN` is used when set and
+  is never stored; responses are cached in `workspace/projects/<p>/intake/github/`; generic
+  User-Agent. A rate limit is recorded as a retrieval error and the next source is used.
+* **Model-based leakage check** (`asr task check-leakage`, `[m]` in the review, automatic at
+  `task create --provider`): a model compares the description with the source diff of the fix and
+  answers `none` / `hint` / `reveals` with quoted findings. `hint`/`reveals` become leakage
+  *warnings* (acknowledged at approval); the verdict is tied to a hash of the description and is
+  reported as stale after every edit. Model calls are recorded in `intake/tasks/<id>/llm/`.
+
+Validation (`intake/validation/f3-descriptions-2026-12-06.json`, transcripts in
+`intake/validation/f3-llm/`, 3 model calls, $0.034): anyio `f6a15f6` has no linked issue (PR
+#1316 has no closing keyword) -> changelog description, lexically clean; httpcore `31a4a56`
+-> issue #642; httpcore `7ddb4ca`, `c353ce2` -> changelog (PR reference redacted). The model
+check rates the hand-written description of `anyio-tempdir-cleanup-cancel` as a **hint**
+(pointing at the correct context-manager behaviour narrows the solution space) and also the
+model-written description (the expected behaviour "cleanup completes, cancellation still
+delivered" mirrors the fix). Lexical warnings appear for changelog words the fix introduced
+(`clean`, `streaming`) - expected false positives that the reviewer acknowledges.
+
 ### Leakage check (`intake/leakage.py`)
 
 * **block**: the fix commit id (7+ characters), the fix's PR reference/URL, oracle vocabulary in
@@ -120,8 +159,8 @@ enter the Docker image spec only when set, so the F0/F1 tasks keep their image
 
 Limitation: the check is lexical. If the buggy file already uses the fix's vocabulary (anyio
 `f6a15f6`: `CancelScope(shield=True)` and `checkpoint_if_cancelled()` already occur in a sibling
-method), a description such as "shield the cleanup" is *not* flagged. The human reviewer remains
-responsible; phase F3 adds a model-based check.
+method), a description such as "shield the cleanup" is *not* flagged. The model-based check
+(F3, above) covers meaning; the human reviewer remains responsible.
 
 ## What is versioned
 
@@ -130,7 +169,8 @@ responsible; phase F3 adds a model-based check.
 | `intake/repos/<project>.toml` - registry | mirrors, sandboxes |
 | `intake/tasks/<id>/intake.json` - full curation record | `workspace/projects/<p>/intake/verify/<sha>/executions/` - pytest logs, JUnit XML |
 | `intake/tasks/<id>/fix.diff` - the fix (diffs > 200 kB are omitted) | `workspace/projects/<p>/intake/candidates.json` - mining cache |
-| `intake/tasks/<id>/review.md` - review snapshot at approval | |
+| `intake/tasks/<id>/review.md` - review snapshot at approval | `workspace/projects/<p>/intake/github/` - GitHub API cache |
+| `intake/tasks/<id>/llm/` - model calls (description, leakage check) | |
 | `intake/surveys/<project>-<date>.json` - verdict of every candidate | |
 | `intake/validation/*.json` - phase validation evidence | |
 | `tasks/<id>/task.toml`, `oracle/<id>/oracle.toml` | |
@@ -150,7 +190,7 @@ never overwrites a task or oracle it did not create, nor an approved task.
 | F0 | schema, intake skeleton, isolation, compatibility | done |
 | F1 | mining, verification, drafts, terminal review/approval | done |
 | F2 | profile + installation (`uv` in Docker, date-bounded dependencies, package install, blockers) | done |
-| F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | planned |
+| F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | done |
 | F4 | end-to-end runs on intake tasks (anyio, httpcore) | planned |
 | F5 | web UI wizard over `asr.intake.service` | planned |
 | F6 | exploratory mode (scan, findings, confirmed/unconfirmed outcomes) | planned |

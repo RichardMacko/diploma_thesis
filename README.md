@@ -37,7 +37,7 @@ Preparing new tasks from a repository's history (intake, see `docs/intake.md`):
 asr repo add <github-url>                          # register: mirror + detected environment
 asr repo env <project> --rev <sha>                 # environment detected for a revision
 asr repo candidates <project>                      # ranked candidate fix commits
-asr task create <project> --commit <sha>           # verify the oracle by execution, create a draft
+asr task create <project> --commit <sha>           # verify the oracle, describe the bug (issue/changelog/model), draft
 asr task review <task-id>                          # interactive review and approval
 ```
 
