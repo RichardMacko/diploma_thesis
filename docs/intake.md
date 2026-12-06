@@ -22,7 +22,8 @@ before a series of known fixes shows how many of those later-fixed locations it 
 ## Workflow (terminal; the web UI will call the same `asr.intake.service` functions)
 
 ```bash
-asr repo add https://github.com/agronholm/anyio.git --env-from-task anyio-tempdir-cleanup-cancel --split development
+asr repo add https://github.com/agronholm/anyio.git --split development   # mirror + detected environment
+asr repo env anyio --rev 623a480                       # what would be installed for a revision (no execution)
 asr repo candidates anyio --since 2025-06-01          # ranked candidates (offline, from the mirror)
 asr repo verify anyio 46b9422                          # optional: verify one commit, no draft
 asr repo survey anyio --since 2025-06-01               # verify all candidates -> intake/surveys/
@@ -32,9 +33,10 @@ asr task approve anyio-623a480 --yes                   # non-interactive alterna
 asr run anyio-623a480                                  # drafts are refused unless --allow-draft
 ```
 
-Until phase F2 the test environment of a repository is copied from an existing task
-(`--env-from-task`); until phase F3 the bug description is given by hand (`--title`,
-`--description-file`, or edited during review).
+The test environment is detected per revision (phase F2, below). A fixed environment copied
+from an existing task (`--env-from-task`, the F1 behaviour) remains possible; `--detect-env`
+switches a registered repository back to detection. Until phase F3 the bug description is given
+by hand (`--title`, `--description-file`, or edited during review).
 
 ## Historical mode in detail
 
@@ -55,7 +57,8 @@ Until phase F2 the test environment of a repository is copied from an existing t
    Verdicts: `verified`, `verified-with-warnings`, `rejected` (`no-test-modules`,
    `buggy-collection-error`, `no-fail-to-pass`, `api-change`, `flaky`), `inconclusive` (the run
    on the buggy revision hit the overall timeout - possibly a hang, no per-test results),
-   `environment-failure`.
+   `environment-failure`, `blocked` (an environment blocker the curator has not accepted;
+   nothing is executed).
 3. **Draft** (`intake/drafts.py`, `intake/service.py`): `intake/tasks/<id>/intake.json` is the
    single source of truth; `tasks/<id>/task.toml` (status `draft`) and `oracle/<id>/oracle.toml`
    are rendered from it.
@@ -74,6 +77,38 @@ Until phase F2 the test environment of a repository is copied from an existing t
    (title, report, hints, split) are synced into the record before every review and approval.
    Approval requires: verified oracle, a description, no blocking leakage finding, and explicit
    acknowledgement of leakage warnings.
+
+### Environment detection (`intake/profile.py`, phase F2)
+
+The environment is detected from the **buggy revision** of each candidate (never from the fix,
+because the resulting `[environment]` table is part of the agent-visible `task.toml`). Only
+files in the mirror are read; nothing is executed.
+
+| Aspect | Rule |
+|---|---|
+| Python | newest version listed in the classifiers (within 3.9-3.14 and `requires-python`) that was released at least one year before the commit, so date-bounded dependencies have wheels for it |
+| Dependencies | runtime dependencies + test dependency groups (PEP 735, `include-group` resolved) + test extras + all *feature* extras (e.g. `anyio[trio]`; not docs/lint/typing) + requirements files (`requirements*.txt`, `requirements/test*.txt`, `-r` followed, `-e .[x]` expanded) + `pytest`, `pytest-timeout` |
+| Date bound | `uv pip install --exclude-newer <first day of the next month>`: old revisions get the libraries of their time (this removes the pytest-9 failures of the F1 survey) and one image serves all commits of a month |
+| Layout | `src/<pkg>` -> `PYTHONPATH={work}/src`, otherwise `{work}` |
+| Own pytest plugins | `pytest11` entry points -> `-p <module>` (entry points do not exist without installation) |
+| Install mode | `pythonpath` (default) or `package` when the package reads its own distribution metadata (`importlib.metadata.version("<name>")`): before each run a *copy* of the sandbox is installed with `--no-deps --no-build-isolation --offline`, so build artefacts never enter the agent's diff (an editable install would write into the sandbox) |
+| Blockers | `native-extension` (C/Cython/Rust: extension modules, maturin/scikit-build/meson backends, `.pyx`), `services` (service containers in CI workflows, docker-compose), `python-version` (no supported version satisfies `requires-python`), `no-metadata` |
+| Warnings | system packages installed in CI (`apt-get install`), dynamic dependencies, no test dependencies found |
+
+A candidate whose profile has a blocker the repository has not accepted gets the verdict
+`blocked`. `asr repo add <url> --accept-blocker <kind>` records the curator's decision in the
+registry; `--python`, `--install`, `--timeout` and `--per-test-timeout` are stored as
+`env_overrides`. The profile is stored in the verification record (`environment_profile`) and
+shown in the review (uncertainties list its warnings and accepted blockers).
+
+Validation (`intake/validation/f2-environment-2026-12-06.json`): with detected environments, all
+8 checked fixes verify - anyio `f6a15f6` (reproduces the manual oracle's hidden test exactly),
+`9369d80`, `f8b9f01`, `97827b0` (three former F1 environment failures) and httpcore `31a4a56`,
+`7ddb4ca`, `7b04cda`, `c353ce2` (Python 3.9-3.11, dependencies from 2022-2024).
+
+Image hash compatibility: `installer`, `exclude_newer` and the pinned uv version (`uv==0.13.13`)
+enter the Docker image spec only when set, so the F0/F1 tasks keep their image
+(`asr-env:cc45a4b8df96`).
 
 ### Leakage check (`intake/leakage.py`)
 
@@ -97,6 +132,7 @@ responsible; phase F3 adds a model-based check.
 | `intake/tasks/<id>/fix.diff` - the fix (diffs > 200 kB are omitted) | `workspace/projects/<p>/intake/candidates.json` - mining cache |
 | `intake/tasks/<id>/review.md` - review snapshot at approval | |
 | `intake/surveys/<project>-<date>.json` - verdict of every candidate | |
+| `intake/validation/*.json` - phase validation evidence | |
 | `tasks/<id>/task.toml`, `oracle/<id>/oracle.toml` | |
 
 ## Compatibility
@@ -113,7 +149,7 @@ never overwrites a task or oracle it did not create, nor an approved task.
 |---|---|---|
 | F0 | schema, intake skeleton, isolation, compatibility | done |
 | F1 | mining, verification, drafts, terminal review/approval | done |
-| F2 | profile + installation (`uv` in Docker, editable install, blockers) | planned |
+| F2 | profile + installation (`uv` in Docker, date-bounded dependencies, package install, blockers) | done |
 | F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | planned |
 | F4 | end-to-end runs on intake tasks (anyio, httpcore) | planned |
 | F5 | web UI wizard over `asr.intake.service` | planned |

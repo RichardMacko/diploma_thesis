@@ -3,6 +3,7 @@ these functions; all state lives on disk, so both front-ends see the same tasks.
 
     add_repo -> mine_candidates -> create_task (verify + draft) -> review_data / update_draft
              -> approve | reject                     (historical mode, phase F1)
+    detect_environment / environment_for             (per-revision environment, phase F2)
     scan -> create_task_from_finding -> ...          (exploratory mode, phase F6, not implemented)
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ from asr.config import Environment, load_task
 from asr.intake import drafts, leakage
 from asr.intake.mining import MiningResult, mine
 from asr.intake.models import INTAKE_SCHEMA, TaskSource
+from asr.intake.profile import Profile, detect
 from asr.intake.repos import RepoRecord, add_repo, list_repos, load_repo  # noqa: F401 (re-exported API)
 from asr.intake.verify import verify_fix
 from asr.paths import layout
@@ -41,18 +43,36 @@ def mine_candidates(project: str, since: str | None = None, until: str | None = 
     return res
 
 
+def detect_environment(project: str, rev: str = "HEAD") -> tuple[Environment, Profile]:
+    """Phase F2: the environment of ``project`` at revision ``rev`` (repository overrides applied)."""
+    repo = load_repo(project)
+    prof = detect(repo.mirror(), rev)
+    return Environment(**prof.environment(repo.env_overrides)), prof
+
+
+def environment_for(project: str, buggy: str) -> tuple[Environment, Profile | None]:
+    """The environment used to verify a fix whose buggy revision is ``buggy``. Detected from the
+    buggy revision (never from the fix) unless the repository uses a fixed environment."""
+    repo = load_repo(project)
+    if repo.detects_environment:
+        return detect_environment(project, buggy)
+    if not repo.environment:
+        raise IntakeError(f"repository {project} has no test environment: re-register it without --env-from-task "
+                          "to detect it automatically")
+    return Environment(**repo.environment), None
+
+
 def verify_commit(project: str, commit: str, reruns: int = 3, log: Log | None = None) -> dict[str, Any]:
     repo = load_repo(project)
-    if not repo.environment:
-        raise IntakeError(f"repository {project} has no test environment yet. In this phase it is copied from an "
-                          f"existing task: asr repo add {repo.url} --env-from-task <task-id> "
-                          "(automatic detection arrives with phase F2)")
     mirror = repo.mirror()
     if not mirror.has_commit(commit):
         raise IntakeError(f"commit {commit} not found in the mirror of {project} (try: asr repo add ... --fetch)")
     sha = mirror.resolve(commit)
-    return verify_fix(mirror, Environment(**repo.environment), sha, _work_dir(project) / "verify" / sha[:12],
-                      reruns=reruns, log=log)
+    from asr.intake.verify import first_parent
+    env, prof = environment_for(project, first_parent(mirror, sha))
+    return verify_fix(mirror, env, sha, _work_dir(project) / "verify" / sha[:12], reruns=reruns, log=log,
+                      profile=prof.to_dict() if prof else None,
+                      blockers=[b.to_dict() for b in prof.unaccepted(repo.accepted_blockers)] if prof else [])
 
 
 def survey(project: str, since: str | None = None, until: str | None = None, top: int | None = None,
@@ -147,7 +167,7 @@ def create_task(project: str, commit: str, task_id: str | None = None, title: st
         "created": now_iso(), "framework": framework_revision(),
         "history": [{"status": "draft", "at": now_iso(), "note": "created by asr task create"}],
         "source": TaskSource("historical", "commit", sha, v["buggy_revision"], details).to_dict(),
-        "repo": {"project": project, "url": repo.url, "github": repo.github, "environment": repo.environment,
+        "repo": {"project": project, "url": repo.url, "github": repo.github, "environment": v["environment"],
                  "environment_source": repo.environment_source,
                  "generated_test_path": repo.tests.get("generated_test_path", "tests/test_asr_generated.py")},
         "verification": v,
@@ -190,7 +210,15 @@ def _uncertainties(rec: dict[str, Any]) -> list[str]:
     if v.get("hidden_tests_excluded"):
         out.append(f"{len(v['hidden_tests_excluded'])} fail-to-pass test function(s) excluded (a parametrisation fails on the fix)")
     if rec["repo"]["environment_source"].startswith("task:"):
-        out.append(f"environment copied from {rec['repo']['environment_source']} - not detected for this revision (phase F2)")
+        out.append(f"environment copied from {rec['repo']['environment_source']} - not detected for this revision")
+    prof = v.get("environment_profile")
+    if prof:
+        for w in prof.get("warnings", []):
+            out.append(f"environment: {w['kind']} - {w['detail']}")
+        for b in prof.get("blockers", []):
+            out.append(f"environment blocker (accepted for this repository): {b['kind']} - {b['detail']}")
+        out.append(f"environment detected at the buggy revision: Python {prof['python']}, install={prof['install']}, "
+                   f"dependencies as of {prof['exclude_newer']}")
     if not d["regression"]:
         out.append("no regression test module selected (regression validation will be skipped)")
     if not d["source_hints"] and d["hints_policy"] != "none":
@@ -231,7 +259,8 @@ def review_data(task_id: str) -> dict[str, Any]:
                   "hints_policy": d["hints_policy"], "fix_source_files": rec["fix"]["source_files"],
                   "regression": d["regression"], "style_reference": d["style_reference"],
                   "reference_tests_origin": d.get("reference_tests_origin")},
-        "environment": {"settings": rec["repo"]["environment"], "source": rec["repo"]["environment_source"]},
+        "environment": {"settings": rec["repo"]["environment"], "source": rec["repo"]["environment_source"],
+                        "profile": rec["verification"].get("environment_profile")},
         "verification": {k: v.get(k) for k in ("verdict", "reason", "counts", "full_runs", "hidden_tests",
                                                 "hidden_test_files", "reruns", "log_dir")},
         "split": {"value": d["split"], "reason": d.get("split_reason")},

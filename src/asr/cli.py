@@ -117,13 +117,57 @@ def _intake_call(fn, *args, **kwargs):
         sys.exit(f"error: {exc}")
 
 
+def _overrides(a) -> dict:
+    o = {}
+    if getattr(a, "python", None):
+        o["base_image"] = f"python:{a.python}-slim"
+    if getattr(a, "install", None):
+        o["install"] = a.install
+    if getattr(a, "timeout", None):
+        o["timeout_seconds"] = a.timeout
+    if getattr(a, "per_test_timeout", None):
+        o["per_test_timeout"] = a.per_test_timeout
+    return o
+
+
+def _print_profile(prof, accepted=()) -> None:
+    d = prof.to_dict()
+    _print(f"environment at {d['revision'][:12]} ({d['commit_date'][:10]}): {d['name'] or '?'}\n"
+           f"  python {d['python']} - {d['python_reason']}\n"
+           f"  layout {d['layout']}; install {d['install']} - {d['install_reason']}\n"
+           f"  dependencies as of {d['exclude_newer']} (uv --exclude-newer); test deps from: "
+           f"{', '.join(d['test_dep_sources']) or 'none found'}\n"
+           f"  own pytest plugins: {', '.join(d['pytest_plugins']) or 'none'}")
+    for b in d["blockers"]:
+        _print(f"  BLOCKER {b['kind']}{' (accepted)' if b['kind'] in accepted else ''}: {b['detail']}")
+    for w in d["warnings"]:
+        _print(f"  warning {w['kind']}: {w['detail']}")
+
+
 def cmd_repo_add(a):
     from asr.intake import service
     r = _intake_call(service.add_repo, a.url, project=a.name, env_from_task=a.env_from_task,
-                     default_split=a.split, mirror_source=a.mirror_source, fetch=a.fetch)
+                     default_split=a.split, mirror_source=a.mirror_source, fetch=a.fetch,
+                     accept_blockers=a.accept_blocker, env_overrides=_overrides(a), detect_env=a.detect_env)
     _print(f"registered {r.project}: {r.url}\n  registry: {r.path}\n  default split: {r.default_split}\n"
-           f"  environment: {r.environment_source}"
-           + ("" if r.environment else "  (none yet: copy one with --env-from-task; detection arrives with F2)"))
+           f"  environment: {r.environment_source}")
+    if r.detects_environment:
+        _, prof = _intake_call(service.detect_environment, r.project, "HEAD")
+        _print_profile(prof, r.accepted_blockers)
+        if prof.unaccepted(r.accepted_blockers):
+            _print("\ncandidates of this repository will be 'blocked' until the blocker is resolved or accepted "
+                   "(asr repo add <url> --accept-blocker <kind>)")
+
+
+def cmd_repo_env(a):
+    from asr.intake import service
+    env, prof = _intake_call(service.detect_environment, a.project, a.rev)
+    repo = service.load_repo(a.project)
+    _print_profile(prof, repo.accepted_blockers)
+    if not repo.detects_environment:
+        _print(f"\nnote: {a.project} uses a fixed environment ({repo.environment_source}); detection shown for comparison")
+    if a.json:
+        _print(json.dumps({"environment": env.__dict__, "profile": prof.to_dict()}, indent=2))
 
 
 def cmd_repo_list(a):
@@ -247,10 +291,21 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("repo", help="register repositories and mine candidate bugs (intake)").add_subparsers(dest="rcmd", required=True)
     s = rp.add_parser("add", help="register a repository (mirror + registry entry)")
     s.add_argument("url"); s.add_argument("--name", help="project name (default: from the URL)")
-    s.add_argument("--env-from-task", help="copy the test environment of an existing task (until F2 detection)")
+    s.add_argument("--env-from-task", help="use the fixed test environment of an existing task instead of detection")
+    s.add_argument("--detect-env", action="store_true",
+                   help="switch a registered repository from a fixed environment to per-revision detection")
     s.add_argument("--split", choices=["development", "heldout"], help="default split for its tasks")
+    s.add_argument("--accept-blocker", action="append", metavar="KIND",
+                   help="accept an environment blocker (native-extension, services, python-version, no-metadata)")
+    s.add_argument("--python", help="override the detected Python version (e.g. 3.12)")
+    s.add_argument("--install", choices=["pythonpath", "package"], help="override the detected install mode")
+    s.add_argument("--timeout", type=int, help="overall pytest timeout in seconds (default 600)")
+    s.add_argument("--per-test-timeout", type=int, help="per-test timeout in seconds (default 30)")
     s.add_argument("--mirror-source"); s.add_argument("--fetch", action="store_true"); s.set_defaults(fn=cmd_repo_add)
     rp.add_parser("list", help="registered repositories").set_defaults(fn=cmd_repo_list)
+    s = rp.add_parser("env", help="show the detected test environment of a revision (no execution)")
+    s.add_argument("project"); s.add_argument("--rev", default="HEAD"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_repo_env)
     s = rp.add_parser("candidates", help="historical mode: candidate fix commits from the Git history")
     s.add_argument("project"); s.add_argument("--since"); s.add_argument("--until")
     s.add_argument("--limit", type=int, default=25); s.add_argument("--reasons", action="store_true")

@@ -34,7 +34,8 @@ asr web                                        # UI at http://127.0.0.1:8765
 Preparing new tasks from a repository's history (intake, see `docs/intake.md`):
 
 ```bash
-asr repo add <github-url> --env-from-task <task>   # register (environment detection: phase F2)
+asr repo add <github-url>                          # register: mirror + detected environment
+asr repo env <project> --rev <sha>                 # environment detected for a revision
 asr repo candidates <project>                      # ranked candidate fix commits
 asr task create <project> --commit <sha>           # verify the oracle by execution, create a draft
 asr task review <task-id>                          # interactive review and approval

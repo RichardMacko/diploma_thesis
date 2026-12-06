@@ -11,7 +11,7 @@ Test transplantation:
     attribute, unexpected keyword, ...), which indicates a feature rather than a bug fix.
 
 Verdicts: verified | verified-with-warnings | rejected (reason) | inconclusive (buggy run timed out)
-| environment-failure (reason).
+| environment-failure (reason) | blocked (environment blocker not accepted, nothing executed).
 Execution logs stay in the git-ignored workspace; the returned record holds the summary.
 """
 from __future__ import annotations
@@ -111,7 +111,8 @@ def _outcomes(runs: list[PytestRun]) -> dict[str, list[str]]:
 
 
 def verify_fix(mirror: Mirror, environment: Environment, fix: str, work_root: Path, reruns: int = 3,
-               log=None) -> dict[str, Any]:
+               log=None, profile: dict[str, Any] | None = None,
+               blockers: list[dict[str, str]] | None = None) -> dict[str, Any]:
     say = log or (lambda m: None)
     sha = mirror.resolve(fix)
     parent = first_parent(mirror, sha)
@@ -127,6 +128,8 @@ def verify_fix(mirror: Mirror, environment: Environment, fix: str, work_root: Pa
         "test_modules": modules, "test_support_files": support,
         "source_files": [c[2] or c[1] for c in src_changes],
     }
+    if profile:
+        rec["environment_profile"] = profile
 
     def finish(verdict: str, reason: str, **extra) -> dict[str, Any]:
         rec.update(verdict=verdict, reason=reason, finished=now_iso(), **extra)
@@ -147,6 +150,10 @@ def verify_fix(mirror: Mirror, environment: Environment, fix: str, work_root: Pa
     rec["mutants"] = mutation_relevance(mirror, parent, sha, list(scope))
     if not modules:
         return finish("rejected", "no-test-modules: the fix changes no test module that could serve as oracle")
+    if blockers:
+        return finish("blocked", "environment blocker(s) not accepted for this repository: "
+                      + "; ".join(f"{b['kind']}: {b['detail']}" for b in blockers)
+                      + " (accept with: asr repo add <url> --accept-blocker <kind>)", blockers=blockers)
 
     root = Path(work_root)
     remove_tree(root)

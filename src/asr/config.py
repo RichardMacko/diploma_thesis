@@ -25,9 +25,13 @@ class Environment:
     python: str = "python"               # interpreter for the local executor
     network: str = "none"                # docker network for test runs ("none" = isolated)
     # How the project under test becomes importable. "pythonpath" (default, the original behaviour)
-    # relies on ``env``; other modes ("editable", ...) are introduced with automatic environment
-    # detection (intake phase F2).
+    # relies on ``env``; "package" installs a copy of the sandbox (--no-deps) inside the container
+    # before every run, for code that needs its own distribution metadata (intake phase F2).
     install: str = "pythonpath"
+    # How the image installs ``pip``: "pip" (original) or "uv" (intake F2). ``exclude_newer``
+    # (YYYY-MM-DD, uv only) resolves dependencies as they were on that date.
+    installer: str = "pip"
+    exclude_newer: str = ""
 
     def spec(self) -> dict[str, Any]:
         """The part that defines the Docker image (hash -> image tag).
@@ -38,6 +42,11 @@ class Environment:
         spec: dict[str, Any] = {"base_image": self.base_image, "pip": sorted(self.pip)}
         if self.install != "pythonpath":
             spec["install"] = self.install
+        if self.installer != "pip":
+            from asr.execution.docker import UV_VERSION
+            spec["installer"] = f"{self.installer}=={UV_VERSION}" if self.installer == "uv" else self.installer
+        if self.exclude_newer:
+            spec["exclude_newer"] = self.exclude_newer
         return spec
 
 
@@ -104,6 +113,7 @@ def load_task(task: str | Path) -> Task:
         bug_source=bug.get("source", "manual"), hints_policy=bug.get("hints_policy", "unspecified"),
     )
     for name, value, allowed in (("status", task.status, TASK_STATUSES), ("mode", task.mode, TASK_MODES),
+                                 ("install", env.install, INSTALL_MODES), ("installer", env.installer, INSTALLERS),
                                  ("hints_policy", task.hints_policy, HINTS_POLICIES),
                                  ("split", task.split, SPLITS)):
         if value not in allowed:
@@ -115,6 +125,8 @@ TASK_STATUSES = ("draft", "ready", "rejected")
 TASK_MODES = ("historical", "exploratory")
 HINTS_POLICIES = ("none", "issue", "oracle-files", "unspecified")
 SPLITS = ("development", "heldout")
+INSTALL_MODES = ("pythonpath", "package")
+INSTALLERS = ("pip", "uv")
 
 
 def list_tasks() -> list[Task]:

@@ -11,6 +11,21 @@ from typing import Any
 from asr.execution.base import ExecResult, Executor
 from asr.util import short_hash
 
+UV_VERSION = "0.13.13"          # pinned: part of the image spec when installer = "uv"
+
+# install = "package": install a copy of the sandbox (never the sandbox itself, so no build
+# artefacts appear in the agent's diff) without dependencies and offline, then run the command.
+_PACKAGE_RUN = (
+    'rm -rf /tmp/asr-pkg && mkdir -p /tmp/asr-pkg && cp -a /work/. /tmp/asr-pkg/ && rm -rf /tmp/asr-pkg/.git && '
+    'export SETUPTOOLS_SCM_PRETEND_VERSION="${SETUPTOOLS_SCM_PRETEND_VERSION:-0.0.0}" && '
+    '@INSTALL@ /tmp/asr-pkg >/tmp/asr-install.log 2>&1 || '
+    '{ echo "asr: installing the project failed"; cat /tmp/asr-install.log; exit 4; }; '
+    'exec "$@"')
+_PACKAGE_INSTALL = {
+    "uv": "uv pip install --system --no-deps --no-build-isolation --offline -q",
+    "pip": "pip install --no-deps --no-build-isolation --no-index -q",
+}
+
 
 class DockerExecutor(Executor):
     name = "docker"
@@ -28,7 +43,13 @@ class DockerExecutor(Executor):
 
     def dockerfile(self) -> str:
         lines = [f"FROM {self.env.base_image}"]
-        if self.env.pip:
+        if self.env.installer == "uv":
+            lines.append("RUN " + json.dumps(["pip", "install", "--no-cache-dir", f"uv=={UV_VERSION}"]))
+            if self.env.pip:
+                bound = ["--exclude-newer", self.env.exclude_newer] if self.env.exclude_newer else []
+                lines.append("RUN " + json.dumps(["uv", "pip", "install", "--system", "--no-cache", *bound,
+                                                  *self.env.pip]))
+        elif self.env.pip:
             lines.append("RUN " + json.dumps(["pip", "install", "--no-cache-dir", *self.env.pip]))
         lines += ["ENV PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1", "WORKDIR /work"]
         return "\n".join(lines) + "\n"
@@ -50,6 +71,14 @@ class DockerExecutor(Executor):
         return {"executor": "docker", "image": self.image, "image_id": inspect.stdout.strip(),
                 "built_now": built, "dockerfile": self.dockerfile(), "network": self.env.network}
 
+    def wrap(self, argv: list[str]) -> list[str]:
+        if self.env.install == "pythonpath":
+            return list(argv)
+        if self.env.install == "package":
+            script = _PACKAGE_RUN.replace("@INSTALL@", _PACKAGE_INSTALL[self.env.installer])
+            return ["sh", "-c", script, "asr-run", *argv]
+        raise ValueError(f"unknown install mode {self.env.install!r}")
+
     def run(self, workdir: Path, argv: list[str], out_dir: Path, timeout: float) -> ExecResult:
         out_dir.mkdir(parents=True, exist_ok=True)
         name = f"asr-{uuid.uuid4().hex[:12]}"
@@ -58,7 +87,7 @@ class DockerExecutor(Executor):
                "-w", "/work"]
         for k, v in self.expand_env(workdir).items():
             cmd += ["-e", f"{k}={v}"]
-        cmd += [self.image, *argv]
+        cmd += [self.image, *self.wrap(argv)]
         t0 = time.monotonic()
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",

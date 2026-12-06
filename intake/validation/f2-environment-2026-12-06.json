@@ -1,0 +1,187 @@
+{
+  "purpose": "phase F2 validation: verification with environments detected per buggy revision (uv, date-bounded dependencies)",
+  "date": "2026-12-06",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "db7b0c28e02385590bf79c7a8d4ceb2353211837",
+    "uncommitted_changes": true
+  },
+  "anyio": {
+    "before_f2": {
+      "f6a15f6": "verified (fixed env copied from task)",
+      "9369d80": "environment-failure",
+      "f8b9f01": "environment-failure",
+      "97827b0": "environment-failure"
+    },
+    "with_detected_environment": {
+      "f6a15f6": {
+        "verdict": "verified",
+        "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 96,
+          "fail_to_pass": 4,
+          "pass_to_pass": 92,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.14",
+        "bound": "2026-11-01",
+        "image": "asr-env:43626fd2bf1a",
+        "seconds": 122
+      },
+      "9369d80": {
+        "verdict": "verified",
+        "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 235,
+          "fail_to_pass": 3,
+          "pass_to_pass": 232,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.13",
+        "bound": "2026-04-01",
+        "image": "asr-env:1027243b738e",
+        "seconds": 240
+      },
+      "f8b9f01": {
+        "verdict": "verified",
+        "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/test_synchronization.py::TestLock::test_cancelled_after_acquire",
+          "tests/test_synchronization.py::TestSemaphore::test_cancelled_after_acquire"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 243,
+          "fail_to_pass": 6,
+          "pass_to_pass": 237,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.13",
+        "bound": "2026-07-01",
+        "image": "asr-env:0da02dc46da8",
+        "seconds": 130
+      },
+      "97827b0": {
+        "verdict": "verified",
+        "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/test_sockets.py::TestUNIXStream::test_close_after_cancelled_io"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 1584,
+          "fail_to_pass": 16,
+          "pass_to_pass": 1308,
+          "fail_on_fixed": 260,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.13",
+        "bound": "2026-09-01",
+        "image": "asr-env:69dce9a10c58",
+        "seconds": 573
+      }
+    }
+  },
+  "httpcore": {
+    "first_attempt": {
+      "31a4a56": "environment-failure",
+      "7ddb4ca": "environment-failure",
+      "7b04cda": "verified",
+      "c353ce2": "environment-failure"
+    },
+    "first_attempt_cause": "setup.py install_requires was not read (fixed: literal setup() keywords parsed with ast)",
+    "with_detected_environment": {
+      "7b04cda": {
+        "verdict": "verified",
+        "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/_async/test_connection_pool.py::test_connection_pool_with_keepalive"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 51,
+          "fail_to_pass": 1,
+          "pass_to_pass": 0,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.11",
+        "bound": "2024-03-01",
+        "image": "asr-env:f290586322e8",
+        "seconds": 88
+      },
+      "31a4a56": {
+        "verdict": "verified",
+        "reason": "7 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/test_cancellations.py::test_connection_pool_timeout_during_request",
+          "tests/test_cancellations.py::test_connection_pool_timeout_during_response",
+          "tests/test_cancellations.py::test_h11_timeout_during_request",
+          "tests/test_cancellations.py::test_h11_timeout_during_response",
+          "tests/test_cancellations.py::test_h2_timeout_during_handshake",
+          "tests/test_cancellations.py::test_h2_timeout_during_request",
+          "tests/test_cancellations.py::test_h2_timeout_during_response"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 14,
+          "fail_to_pass": 14,
+          "pass_to_pass": 0,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.10",
+        "bound": "2023-08-01",
+        "image": "asr-env:2bba7c3043ce",
+        "seconds": 30
+      },
+      "7ddb4ca": {
+        "verdict": "verified",
+        "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/_async/test_connection_pool.py::test_connection_pool_closed_while_request_in_flight",
+          "tests/_sync/test_connection_pool.py::test_connection_pool_closed_while_request_in_flight"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 57,
+          "fail_to_pass": 3,
+          "pass_to_pass": 54,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.9",
+        "bound": "2022-02-01",
+        "image": "asr-env:66518ac90129",
+        "seconds": 36
+      },
+      "c353ce2": {
+        "verdict": "verified",
+        "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+        "hidden": [
+          "tests/_async/test_connection_pool.py::test_connection_pool_timeout_zero"
+        ],
+        "counts": {
+          "tests_in_changed_modules": 45,
+          "fail_to_pass": 2,
+          "pass_to_pass": 43,
+          "fail_on_fixed": 0,
+          "skipped_on_fixed": 0
+        },
+        "python": "3.10",
+        "bound": "2023-06-01",
+        "image": "asr-env:0401ea2cd0f7",
+        "seconds": 36
+      }
+    }
+  },
+  "observations": [
+    "f6a15f6 reproduces the hidden test of the manual oracle of anyio-tempdir-cleanup-cancel exactly",
+    "the F1 survey environment-failures were caused by pytest 9 with old revisions; date-bounded dependencies remove them for the re-verified commits",
+    "97827b0: 260 socket tests fail on the fixed revision in the isolated container as well (network=none); they are not fail-to-pass and do not enter the oracle"
+  ]
+}

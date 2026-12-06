@@ -24,6 +24,8 @@ class LocalExecutor(Executor):
         return str(out_dir.resolve())
 
     def prepare(self, log=None) -> dict[str, Any]:
+        if self.env.install != "pythonpath":
+            raise ValueError(f"install mode {self.env.install!r} needs the docker executor")
         return {"executor": "local", "python": self._python()}
 
     def _python(self) -> str:
