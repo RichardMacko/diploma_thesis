@@ -214,6 +214,34 @@ def cmd_repo_survey(a):
     _print(f"\nsurvey written to {out}\nverdicts: {data['verdicts']}")
 
 
+def cmd_repo_scan(a):
+    from asr.intake import service
+    s = _intake_call(service.scan, a.project, a.rev)
+    order = {"high": 0, "medium": 1, "low": 2}
+    shown = [f for f in s["findings"] if order.get(f["confidence"], 9) <= order[a.min_confidence]]
+    _print(f"{s['project']} @ {s['revision'][:12]} ({s.get('revision_date', '')[:10]}): {s['files_scanned']} source files, "
+           f"{len(s['findings'])} finding(s) {s['counts']}")
+    for f in shown[:a.top]:
+        _print(f"  {f['id']}  {f['confidence']:6} {f['rule']:26} {f['file']}:{f['line']} {f['function']}")
+        _print(f"      {f['statement'][:110]}")
+    if len(shown) > a.top:
+        _print(f"  ... {len(shown) - a.top} more (--top)")
+    _print(f"\nstored in intake/scans/. Draft a task with: asr task from-finding {a.project} <finding-id>")
+
+
+def cmd_repo_scan_recall(a):
+    from asr.intake import service
+    r = _intake_call(service.scan_recall, a.project, fixes=a.fix or None)
+    for row in r["rows"]:
+        mark = "HIT " if row["hit"] else ("miss" if row["changed_functions"] else "n/a ")
+        fns = "; ".join(f"{f}: {', '.join(x)}" for f, x in row["changed_functions"].items())
+        _print(f"  {mark} {row['fix'][:10]}  {fns[:90]}")
+        for h in row["hits"]:
+            _print(f"         {h['rule']} ({h['confidence']}) {h['function']}:{h['line']}")
+    _print(f"\nrecall: {r['hits']}/{r['measurable']} known fixes had a finding in a function the fix changed "
+           f"({r['fixes'] - r['measurable']} fix(es) change no function)")
+
+
 # --- intake: tasks ---------------------------------------------------------------------------------------
 def _intake_provider(a):
     """LLM provider for model descriptions / the model-based leakage check (``--provider``)."""
@@ -236,6 +264,18 @@ def cmd_task_create(a):
         _print(f"\ndraft created. Review and approve with: asr task review {data['id']}")
     else:
         terminal.interactive_review(data["id"], say=_print, provider=provider)
+
+
+def cmd_task_from_finding(a):
+    from asr.intake import service, terminal
+    data = _intake_call(service.create_task_from_finding, a.project, a.finding, revision=a.rev, task_id=a.task_id,
+                        split=a.split, force=a.force, check_env=not a.no_env_check, log=_print)
+    _print("")
+    if a.no_review or not sys.stdin.isatty():
+        _print(terminal.render_review(data))
+        _print(f"\nexploratory draft created. Review and approve with: asr task review {data['id']}")
+    else:
+        terminal.interactive_review(data["id"], say=_print)
 
 
 def cmd_task_describe(a):
@@ -345,6 +385,13 @@ def main(argv: list[str] | None = None) -> int:
     s = rp.add_parser("survey", help="verify all mined candidates; writes intake/surveys/<project>-<date>.json")
     s.add_argument("project"); s.add_argument("--since"); s.add_argument("--until"); s.add_argument("--top", type=int)
     s.add_argument("--reruns", type=int, default=3); s.set_defaults(fn=cmd_repo_survey)
+    s = rp.add_parser("scan", help="exploratory mode: static scan of a revision for suspected interruption-safety problems")
+    s.add_argument("project"); s.add_argument("--rev", help="revision to scan (default: HEAD of the mirror)")
+    s.add_argument("--min-confidence", choices=["high", "medium", "low"], default="low")
+    s.add_argument("--top", type=int, default=40); s.set_defaults(fn=cmd_repo_scan)
+    s = rp.add_parser("scan-recall", help="measure the scanner: does it flag the code of known fixes before they were made?")
+    s.add_argument("project"); s.add_argument("--fix", action="append", help="fix commit (default: oracle + survey fixes)")
+    s.set_defaults(fn=cmd_repo_scan_recall)
     # intake: tasks
     tp = sub.add_parser("task", help="create, review and approve tasks (intake)").add_subparsers(dest="tcmd", required=True)
     s = tp.add_parser("create", help="historical mode: verify a fix commit and create a draft task + oracle")
@@ -361,6 +408,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="LLM for a model-written description and the model-based leakage check")
     s.add_argument("--model")
     s.set_defaults(fn=cmd_task_create)
+    s = tp.add_parser("from-finding", help="exploratory mode: draft a task (no oracle) from a stored scan finding")
+    s.add_argument("project"); s.add_argument("finding"); s.add_argument("--rev", help="scan revision (default: any stored scan)")
+    s.add_argument("--task-id"); s.add_argument("--split", choices=["development", "heldout"])
+    s.add_argument("--force", action="store_true"); s.add_argument("--no-review", action="store_true")
+    s.add_argument("--no-env-check", action="store_true", help="skip running the reference tests at the revision")
+    s.set_defaults(fn=cmd_task_from_finding)
     s = tp.add_parser("review", help="interactive review of a draft (edit, approve, reject)")
     s.add_argument("task"); s.add_argument("--print", action="store_true", help="only print the review")
     s.add_argument("--provider", choices=["claude-code", "anthropic"]); s.add_argument("--model")

@@ -21,6 +21,7 @@ TASK = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}$")
 COMMIT = re.compile(r"^[0-9a-fA-F]{4,40}$")
 REV = re.compile(r"^[A-Za-z0-9_.~^/-]{1,100}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+FINDING = re.compile(r"^f[0-9a-f]{10}$")
 URL = re.compile(r"^(https://[\w.-]+/[\w.\-/]+?(\.git)?|git@[\w.-]+:[\w.\-/]+?(\.git)?)$")
 PROVIDERS = ("claude-code", "anthropic")
 SOURCES = ("issue", "changelog", "model")
@@ -111,6 +112,14 @@ def candidates(project: str, since: str | None = None, relevance: bool = True) -
     return service.mine_candidates(project, since=since, relevance=relevance).to_dict()
 
 
+def scans(project: str) -> dict[str, Any]:
+    """Stored scans of a project and the findings of the most recent one (exploratory mode, F6)."""
+    project = _check(project, PROJECT, "project")
+    listed = service.scans(project)
+    latest = service.load_scan(project, listed[0]["revision"]) if listed else None
+    return {"scans": listed, "latest": latest}
+
+
 def tasks() -> list[dict[str, Any]]:
     return service.intake_tasks()
 
@@ -161,6 +170,29 @@ def create_task(body: dict[str, Any]) -> str:
                                    describe_with=describe_with, provider=provider)
         return {"task": data["id"]}
     return start_job("create-task", run, target=f"{project}@{commit}")
+
+
+def scan(project: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Static only (no execution) and fast enough to answer synchronously."""
+    project = _check(project, PROJECT, "project")
+    rev = _check(body["rev"], REV, "revision") if body.get("rev") else None
+    return service.scan(project, rev)
+
+
+def create_from_finding(body: dict[str, Any]) -> str:
+    project = _check(body.get("project"), PROJECT, "project")
+    finding = _check(body.get("finding"), FINDING, "finding id")
+    rev = _check(body["rev"], COMMIT, "revision") if body.get("rev") else None
+    split = body.get("split") or None
+    if split not in (None, "development", "heldout"):
+        raise ValueError("split must be development or heldout")
+    task_id = _check(body["task_id"], TASK, "task id") if body.get("task_id") else None
+
+    def run(log):
+        data = service.create_task_from_finding(project, finding, revision=rev, task_id=task_id, split=split,
+                                                force=bool(body.get("force")), log=log)
+        return {"task": data["id"]}
+    return start_job("from-finding", run, target=f"{project}:{finding}")
 
 
 def verify(body: dict[str, Any]) -> str:
@@ -245,6 +277,8 @@ def handle_get(parts: list[str], q: dict[str, list[str]]):
     if len(parts) == 3 and parts[0] == "repos" and parts[2] == "candidates":
         return candidates(parts[1], q.get("since", [None])[0] or None,
                           relevance=q.get("relevance", ["1"])[0] != "0"), 200
+    if len(parts) == 3 and parts[0] == "repos" and parts[2] == "scans":
+        return scans(parts[1]), 200
     if parts == ["tasks"]:
         return tasks(), 200
     if len(parts) == 2 and parts[0] == "tasks":
@@ -264,6 +298,10 @@ def handle_post(parts: list[str], body: dict[str, Any]):
         return {"job": verify(body)}, 202
     if parts == ["tasks"]:
         return {"job": create_task(body)}, 202
+    if len(parts) == 3 and parts[0] == "repos" and parts[2] == "scan":
+        return scan(parts[1], body), 200
+    if parts == ["findings"]:
+        return {"job": create_from_finding(body)}, 202
     if len(parts) == 3 and parts[0] == "tasks":
         tid, action = parts[1], parts[2]
         if action == "update":

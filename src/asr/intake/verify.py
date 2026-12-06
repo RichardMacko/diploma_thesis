@@ -231,3 +231,54 @@ def verify_fix(mirror: Mirror, environment: Environment, fix: str, work_root: Pa
         return finish("rejected", "api-change: tests fail on the buggy revision only because they use API "
                       "introduced by the commit (feature, not a bug fix)")
     return finish("rejected", "flaky: no fail-to-pass test is stable across reruns")
+
+
+# --- exploratory mode (phase F6): no fix, so only the environment can be verified -------------------------
+def check_environment(mirror: Mirror, environment: Environment, revision: str, tests: list[str], work_root: Path,
+                      log=None, profile: dict[str, Any] | None = None,
+                      blockers: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    """Run the reference test modules of an exploratory task at ``revision`` once.
+
+    Verdicts: environment-ok (the modules run; pre-existing failures are reported) |
+    environment-failure (collection error, error, timeout) | no-tests (nothing to run; the
+    environment is unverified) | blocked (environment blocker not accepted)."""
+    say = log or (lambda m: None)
+    sha = mirror.resolve(revision)
+    rec: dict[str, Any] = {"revision": sha, "started": now_iso(), "tests": tests,
+                           "environment": {k: v for k, v in environment.__dict__.items()}}
+    if profile:
+        rec["environment_profile"] = profile
+
+    def finish(verdict: str, reason: str, **extra) -> dict[str, Any]:
+        rec.update(verdict=verdict, reason=reason, finished=now_iso(), **extra)
+        say(f"verdict: {verdict} - {reason}")
+        return rec
+
+    if blockers:
+        return finish("blocked", "environment blocker(s) not accepted for this repository: "
+                      + "; ".join(f"{b['kind']}: {b['detail']}" for b in blockers), blockers=blockers)
+    if not tests:
+        return finish("no-tests", "no reference test module for the suspected file; the environment is unverified "
+                      "and the run's regression check will be skipped")
+    root = Path(work_root)
+    remove_tree(root)
+    (root / "sandboxes").mkdir(parents=True)
+    rec["log_dir"] = portable_path(root / "executions")
+    sb = create_sandbox(mirror, sha, root / "sandboxes" / "scanned")
+    executor = make_executor(environment)
+    info = executor.prepare(log=say)
+    rec["executor"] = {k: (Path(v).name if k == "python" else v) for k, v in info.items() if k != "dockerfile"}
+    try:
+        r = PytestRunner(executor, root / "executions", log=say).run(sb.path, tests, "baseline")
+    finally:
+        remove_tree(root / "sandboxes")
+    rec["baseline"] = r.brief()
+    rec["counts"] = r.counts
+    rec["failing_before"] = sorted(o.nodeid for o in r.outcomes if o.outcome in ("failed", "error"))[:50]
+    if r.status in ("collection-error", "error", "no-tests", "timeout"):
+        return finish("environment-failure", f"the reference test modules do not run at the scanned revision "
+                      f"({r.status})", output_tail=r.output_tail[-3000:])
+    if rec["failing_before"]:
+        return finish("environment-ok", f"reference tests run; {len(rec['failing_before'])} already fail at the "
+                      "scanned revision (pre-existing failures)")
+    return finish("environment-ok", f"reference tests run and pass ({r.brief()})")

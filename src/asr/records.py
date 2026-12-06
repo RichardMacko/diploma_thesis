@@ -76,6 +76,10 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
           f"| Mutation score of final test on repaired code | {o.get('mutation_score')} ({o.get('mutation_counts')}) |",
           f"| Test improvement iterations accepted | {o.get('improvements_accepted')} |",
           f"| Regression validation | {o.get('regression_status')} |", ""]
+    ex = o.get("exploratory")
+    if ex:
+        L += ["## Exploratory outcome (no oracle)", "", f"- **Finding {ex['verdict']}** - {ex['note']}",
+              f"- Repair: {'kept as `' + ex['repair_patch'] + '`' if ex.get('repair_patch') else 'none validated'}", ""]
     an = a.get("analysis", {}).get("model", {})
     if an:
         L += ["## Analysis", "", f"- Trigger: **{an.get('trigger')}**, timing: **{an.get('timing')}**, resource: **{an.get('resource')}**",

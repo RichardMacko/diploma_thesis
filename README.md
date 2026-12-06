@@ -39,10 +39,12 @@ asr repo env <project> --rev <sha>                 # environment detected for a 
 asr repo candidates <project>                      # ranked candidate fix commits
 asr task create <project> --commit <sha>           # verify the oracle, describe the bug (issue/changelog/model), draft
 asr task review <task-id>                          # interactive review and approval
+asr repo scan <project>                            # exploratory: static scan for suspected problems
+asr task from-finding <project> <finding-id>       # exploratory draft (no oracle; outcome confirmed/unconfirmed)
 ```
 
 The same workflow is available in the web UI (`asr web` -> Intake): repository registration,
-candidate mining, draft creation, review and approval.
+candidate mining, exploratory scans, draft creation, review and approval.
 
 Other commands: `asr run --replay <run-id>` (re-execute with recorded model responses),
 `asr run --disable-stage improve|strategy`, `--disable-skill <name>`, `--skill name=version`,
@@ -58,7 +60,7 @@ Other commands: `asr run --replay <run-id>` (re-execute with recorded model resp
 | `skills/` | 7 versioned domain skills (+ CHANGELOG and machine-readable catalogues) |
 | `tasks/` | agent-visible task definitions |
 | `oracle/` | hidden ground truth (fix revision, reference tests) - read only by `asr.evaluation` |
-| `intake/` | task-intake evidence: repository registry, surveys, curation records (curator-side) |
+| `intake/` | task-intake evidence: repository registry, surveys, exploratory scans, curation records (curator-side) |
 | `knowledge/` | lessons and skill proposals (between-experiment adaptation) |
 | `results/` | versioned copies of key experiment evidence (curator-side; see `results/README.md`) |
 | `tests/` | framework tests (operators, parsing, skills, workspace isolation, oracle isolation, end-to-end) |

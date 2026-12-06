@@ -1,0 +1,280 @@
+{
+  "project": "httpcore",
+  "created": "2026-12-06T20:04:50+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "f7648faf017bbb6dbd560f2b8396449a900071eb",
+    "uncommitted_changes": true
+  },
+  "revision_date": "2025-10-13T14:41:26+02:00",
+  "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+  "files_scanned": 31,
+  "rules_version": 2,
+  "rules": {
+    "unshielded-cleanup-await": "await inside finally / a cancellation handler, outside a shielded cancel scope",
+    "cleanup-after-await": "cleanup call after an await in the same block, not protected by finally",
+    "state-restore-after-await": "attribute changed before an await and restored after it, not in finally",
+    "swallowed-cancellation": "cancellation is caught and not re-raised",
+    "interruptible-cleanup-method": "the first await of an async cleanup method is not shielded from cancellation"
+  },
+  "counts": {
+    "interruptible-cleanup-method": 18,
+    "unshielded-cleanup-await": 4,
+    "cleanup-after-await": 1
+  },
+  "findings": [
+    {
+      "id": "f1c6d7d79a5",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection.py",
+      "function": "AsyncHTTPConnection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 173,
+      "statement": "await self._connection.aclose()"
+    },
+    {
+      "id": "f8e82a0c08c",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection.py",
+      "function": "AsyncHTTPConnection.__aexit__",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method __aexit__() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 222,
+      "statement": "await self.aclose()"
+    },
+    {
+      "id": "ff9b089110e",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "AsyncConnectionPool.handle_async_request",
+      "rule": "unshielded-cleanup-await",
+      "description": "`await _close_connections(...)` in a cancellation handler is not shielded from cancellation",
+      "confidence": "medium",
+      "line": 255,
+      "statement": "await self._close_connections(closing)"
+    },
+    {
+      "id": "f9366b7dceb",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "AsyncConnectionPool.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `_close_connections(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 353,
+      "statement": "await self._close_connections(closing_connections)"
+    },
+    {
+      "id": "fc9510aac47",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "AsyncConnectionPool.__aexit__",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method __aexit__() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 364,
+      "statement": "await self.aclose()"
+    },
+    {
+      "id": "f4ec435be05",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "PoolByteStream.__aiter__",
+      "rule": "unshielded-cleanup-await",
+      "description": "`await aclose(...)` in a cancellation handler is not shielded from cancellation",
+      "confidence": "medium",
+      "line": 406,
+      "statement": "await self.aclose()"
+    },
+    {
+      "id": "f5b385c1515",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http11.py",
+      "function": "AsyncHTTP11Connection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 258,
+      "statement": "await self._network_stream.aclose()"
+    },
+    {
+      "id": "ffbd4d97857",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http11.py",
+      "function": "AsyncHTTP11Connection.__aexit__",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method __aexit__() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 321,
+      "statement": "await self.aclose()"
+    },
+    {
+      "id": "fe949ccbc2e",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http11.py",
+      "function": "AsyncHTTP11UpgradeStream.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 368,
+      "statement": "await self._stream.aclose()"
+    },
+    {
+      "id": "f06ddd26f4a",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http2.py",
+      "function": "AsyncHTTP2Connection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 429,
+      "statement": "await self._network_stream.aclose()"
+    },
+    {
+      "id": "fbceeeb407b",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http2.py",
+      "function": "AsyncHTTP2Connection.__aexit__",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method __aexit__() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 559,
+      "statement": "await self.aclose()"
+    },
+    {
+      "id": "f6ecb613266",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http_proxy.py",
+      "function": "AsyncForwardHTTPConnection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 212,
+      "statement": "await self._connection.aclose()"
+    },
+    {
+      "id": "f8ac8f42bf0",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http_proxy.py",
+      "function": "AsyncTunnelHTTPConnection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 349,
+      "statement": "await self._connection.aclose()"
+    },
+    {
+      "id": "f8aa400cbbf",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/interfaces.py",
+      "function": "AsyncRequestInterface.request",
+      "rule": "unshielded-cleanup-await",
+      "description": "`await aclose(...)` in a finally block is not shielded from cancellation",
+      "confidence": "medium",
+      "line": 49,
+      "statement": "await response.aclose()"
+    },
+    {
+      "id": "f5c41803cd0",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/interfaces.py",
+      "function": "AsyncRequestInterface.stream",
+      "rule": "unshielded-cleanup-await",
+      "description": "`await aclose(...)` in a finally block is not shielded from cancellation",
+      "confidence": "medium",
+      "line": 81,
+      "statement": "await response.aclose()"
+    },
+    {
+      "id": "ff5328ada50",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/socks_proxy.py",
+      "function": "AsyncSocks5Connection.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 306,
+      "statement": "await self._connection.aclose()"
+    },
+    {
+      "id": "fc84e1afea6",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_backends/anyio.py",
+      "function": "AnyIOStream.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 53,
+      "statement": "await self._stream.aclose()"
+    },
+    {
+      "id": "f918a0c359e",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_backends/trio.py",
+      "function": "TrioStream.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 52,
+      "statement": "await self._stream.aclose()"
+    },
+    {
+      "id": "f67ea59297c",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_models.py",
+      "function": "Response.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+      "confidence": "medium",
+      "line": 493,
+      "statement": "await self.stream.aclose()"
+    },
+    {
+      "id": "fb1ef08b6db",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/connection_pool.py",
+      "function": "PoolByteStream.aclose",
+      "rule": "cleanup-after-await",
+      "description": "`_close_connections()` runs only if the await at line 412 is not cancelled",
+      "confidence": "low",
+      "line": 420,
+      "statement": "await self._pool._close_connections(closing)"
+    },
+    {
+      "id": "f89c81399ab",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http11.py",
+      "function": "HTTP11ConnectionByteStream.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `_response_closed(...)` without shielding it from cancellation",
+      "confidence": "low",
+      "line": 348,
+      "statement": "await self._connection._response_closed()"
+    },
+    {
+      "id": "f9c4f4d25a3",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_async/http2.py",
+      "function": "HTTP2ConnectionByteStream.aclose",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method aclose() awaits `_response_closed(...)` without shielding it from cancellation",
+      "confidence": "low",
+      "line": 592,
+      "statement": "await self._connection._response_closed(stream_id=self._stream_id)"
+    },
+    {
+      "id": "fff89e2fd1f",
+      "revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "file": "httpcore/_trace.py",
+      "function": "Trace.__aexit__",
+      "rule": "interruptible-cleanup-method",
+      "description": "cleanup method __aexit__() awaits `atrace(...)` without shielding it from cancellation",
+      "confidence": "low",
+      "line": 104,
+      "statement": "await self.atrace(f'{self.name}.complete', info)"
+    }
+  ]
+}

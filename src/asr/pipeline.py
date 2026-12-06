@@ -149,15 +149,33 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
         record["error"] = f"{type(exc).__name__}: {exc}\n{traceback.format_exc()[-3000:]}"
         log.emit("error", f"run failed: {type(exc).__name__}: {exc}")
 
+    # ---------------------------------------------------------------------- exploratory outcome
+    if task.mode == "exploratory" and record["status"] != "error":
+        o = record["outcome"]
+        patch = out / "patches" / "repair.diff"
+        o["exploratory"] = {
+            "verdict": "confirmed" if o.get("test_reproduces_bug") else "unconfirmed",
+            "repaired": bool(o.get("repair_validated")),
+            "repair_patch": "patches/repair.diff" if o.get("repair_validated") and patch.exists() else None,
+            "note": ("the agent's test fails stably at the scanned revision; the suspected problem is reproduced "
+                     "(a human should still judge whether the test exercises a real defect)"
+                     if o.get("test_reproduces_bug") else
+                     "no stable failing test was produced; the finding is neither confirmed nor refuted"),
+        }
+        log.info(f"exploratory outcome: {o['exploratory']['verdict']}"
+                 + (" (repair kept as a patch)" if o["exploratory"]["repair_patch"] else ""))
+
     # ---------------------------------------------------------------------- hidden evaluation
     if ctx is not None and config.evaluate and record["status"] != "error":
         try:
             with stage("evaluate", "Hidden evaluation against the historical fix") as st:
                 from asr.evaluation.evaluator import evaluate
                 from asr.evaluation.oracle import load_oracle
-                oracle = load_oracle(task.id)
+                oracle = None if task.mode == "exploratory" else load_oracle(task.id)
                 if oracle is None:
                     st["status"] = "skipped"
+                    st["detail"] = ("exploratory task: there is no oracle" if task.mode == "exploratory"
+                                    else "no oracle for this task")
                 else:
                     test_file = ctx.sandbox.file(task.tests.generated_test_path)
                     final_test = test_file.read_text(encoding="utf-8") if test_file.exists() else None

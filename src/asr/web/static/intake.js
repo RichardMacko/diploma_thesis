@@ -1,5 +1,6 @@
 "use strict";
-/* Intake wizard (phase F5): repositories -> candidates -> verified draft -> review -> approve.
+/* Intake wizard (phases F5, F6): repositories -> candidates (historical) or scan findings
+   (exploratory) -> draft -> review -> approve.
    Every action calls /api/intake/..., a thin layer over asr.intake.service (same as the CLI).
    Curator-only data (fix revision, hidden tests, files changed by the fix) is shown in dashed
    "oracle" boxes - it never reaches the agent. */
@@ -7,7 +8,7 @@
 const post = (path, body) => api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
 const PROVIDER_OPTS = `<option value="">no model</option><option value="claude-code">Claude Code</option><option value="anthropic">Claude API</option>`;
 const verdictChip = v => chip(v, {verified: "ok", "verified-with-warnings": "warn", rejected: "bad", blocked: "bad",
-  "environment-failure": "bad", inconclusive: "warn"}[v] || "");
+  "environment-failure": "bad", inconclusive: "warn", "environment-ok": "ok", "no-tests": "warn"}[v] || "");
 const taskStatusChip = s => chip(s, {ready: "ok", draft: "run", rejected: "bad"}[s] || "");
 const curator = (title, html) => `<div class="card oracle"><h3>${esc(title)} <span class="chip warn">curator only</span></h3>${html}</div>`;
 
@@ -24,7 +25,7 @@ function viewIntake(h) {
 async function viewIntakeHome() {
   const [repos, tasks, jobs] = await Promise.all([api("/api/intake/repos"), api("/api/intake/tasks"), api("/api/intake/jobs")]);
   const byStatus = s => tasks.filter(t => t.status === s);
-  const taskRows = list => list.map(t => `<tr class="click" data-task="${esc(t.id)}"><td><b>${esc(t.id)}</b></td><td>${taskStatusChip(t.status)}</td>
+  const taskRows = list => list.map(t => `<tr class="click" data-task="${esc(t.id)}"><td><b>${esc(t.id)}</b>${t.mode === "exploratory" ? ` ${chip("exploratory")}` : ""}</td><td>${taskStatusChip(t.status)}</td>
       <td>${verdictChip(t.verdict)}</td><td class="small">${esc(t.subject)}</td></tr>`).join("");
   app.innerHTML = `<h1>Task intake</h1>
   <p class="muted">Turn fixes from a repository's history into reviewed research tasks: register a repository, pick a candidate fix,
@@ -102,7 +103,37 @@ async function viewRepo(project) {
     <div class="card" style="margin-top:16px"><h2>Candidate fixes</h2>
       <div style="display:flex;gap:8px;align-items:center"><span class="small muted">since</span><input id="m-since" type="text" placeholder="YYYY-MM-DD" style="max-width:160px">
       <button id="m-go">Mine history</button><span class="small muted">ranked by interruption-safety vocabulary, fix wording, changelog entry and mutation relevance</span></div>
-      <div id="cands" style="margin-top:10px" class="muted small">press "Mine history"</div></div>`;
+      <div id="cands" style="margin-top:10px" class="muted small">press "Mine history"</div></div>
+    <div class="card" style="margin-top:16px"><h2>Exploratory scan <span class="chip">no oracle</span></h2>
+      <div style="display:flex;gap:8px;align-items:center"><span class="small muted">revision</span><input id="s-rev" type="text" value="HEAD" style="max-width:160px">
+      <button id="s-go">Scan</button><select id="s-conf"><option value="low">all findings</option><option value="medium">medium confidence and above</option></select>
+      <span class="small muted">static rules for suspected interruption-safety problems; a finding becomes a task only after review, and the experiment confirms it or not</span></div>
+      <div id="findings" style="margin-top:10px" class="muted small">loading stored scans...</div></div>`;
+  const ORDER = {high: 0, medium: 1, low: 2};
+  const showScan = s => {
+    if (!s) { $("#findings").textContent = "no stored scan yet: press \"Scan\""; return; }
+    const min = ORDER[$("#s-conf").value];
+    const list = s.findings.filter(x => (ORDER[x.confidence] ?? 9) <= min);
+    $("#findings").innerHTML = `<div class="small muted">revision <code>${esc(s.revision.slice(0, 12))}</code> ${esc((s.revision_date || "").slice(0, 10))} &middot;
+      ${esc(s.files_scanned)} source files &middot; ${esc(s.findings.length)} finding(s) &middot; rules v${esc(s.rules_version || 1)}</div>
+      <table><tr><th>Finding</th><th>Confidence</th><th>Rule</th><th>Location</th><th></th></tr>
+      ${list.map(x => `<tr><td><code>${esc(x.id)}</code></td><td>${chip(x.confidence, {high: "bad", medium: "warn"}[x.confidence] || "")}</td><td class="small">${esc(x.rule)}</td>
+        <td class="small"><code>${esc(x.file)}:${esc(x.line)}</code> ${esc(x.function)}()<div class="muted"><code>${esc(x.statement)}</code></div>
+          <div class="muted">${esc(x.description)}</div></td>
+        <td><button data-finding="${esc(x.id)}" data-rev="${esc(s.revision)}">draft task</button></td></tr>`).join("")}</table>`;
+    $("#findings").querySelectorAll("button[data-finding]").forEach(b => b.onclick = async () => {
+      try { const r = await post("/api/intake/findings", {project, finding: b.dataset.finding, rev: b.dataset.rev});
+        location.hash = `#/intake/job/${r.job}`; } catch (e) { $("#findings").insertAdjacentHTML("afterbegin", `<p class="notice">${esc(e.message)}</p>`); }
+    });
+  };
+  let lastScan = null;
+  api(`/api/intake/repos/${project}/scans`).then(d => showScan(lastScan = d.latest)).catch(e => $("#findings").textContent = e.message);
+  $("#s-conf").onchange = () => showScan(lastScan);
+  $("#s-go").onclick = async () => {
+    $("#findings").textContent = "scanning (static, nothing is executed)...";
+    try { showScan(lastScan = await post(`/api/intake/repos/${project}/scan`, {rev: $("#s-rev").value.trim() || "HEAD"})); }
+    catch (e) { $("#findings").textContent = e.message; }
+  };
   const loadEnv = async () => {
     $("#env").innerHTML = "detecting...";
     try { const d = await api(`/api/intake/repos/${project}/env?rev=${encodeURIComponent($("#e-rev").value.trim() || "HEAD")}`);
@@ -166,17 +197,22 @@ async function viewReview(id) {
   const mark = {block: "bad", warn: "warn", info: ""};
   const warns = d.leakage.findings.filter(x => x.severity === "warn");
   const env = d.environment.settings || {}, prof = d.environment.profile;
+  const fd = d.finding, historical = !fd;
   app.innerHTML = `<p><a class="link" href="#/intake">&larr; intake</a></p>
   <h1>${esc(d.id)} ${taskStatusChip(d.status)}</h1>
   <p class="muted">mode ${esc(d.mode)} &middot; split ${esc(d.split.value)} (${esc(d.split.reason)}) &middot; source of the description: ${chip(desc.source)}</p>
   <div class="grid g2">
    <div>
     <div class="card"><h2>1. Repository and commit</h2><div class="kv small"><div>repository</div><div>${esc(r.url)}</div>
-      <div>buggy revision (agent works here)</div><div><code>${esc(r.buggy_revision)}</code></div></div></div>
-    ${curator("Historical fix", `<div class="kv small"><div>fix revision</div><div><code>${esc(r.fix_revision)}</code> ${esc(r.fix_date || "")}</div>
+      <div>${historical ? "buggy" : "scanned"} revision (agent works here)</div><div><code>${esc(r.buggy_revision)}</code></div></div></div>
+    ${fd ? `<div class="card" style="margin-top:16px"><h2>Finding <code>${esc(fd.id)}</code> ${chip(fd.confidence, {high: "bad", medium: "warn"}[fd.confidence] || "")}</h2>
+      <div class="kv small"><div>rule</div><div>${esc(fd.rule)}</div><div>location</div><div><code>${esc(fd.file)}:${esc(fd.line)}</code> ${esc(fd.function)}()</div>
+      <div>statement</div><div><code>${esc(fd.statement)}</code></div><div>suspicion</div><div>${esc(fd.description)}</div></div>
+      <p class="small muted">Exploratory task: no fix and no oracle exist. A run reports the finding as <b>confirmed</b> when the agent's test fails stably at this revision, otherwise <b>unconfirmed</b>; a validated repair is kept as a patch.</p></div>` : ""}
+    ${historical ? curator("Historical fix", `<div class="kv small"><div>fix revision</div><div><code>${esc(r.fix_revision)}</code> ${esc(r.fix_date || "")}</div>
       <div>commit message</div><div>${esc(r.fix_subject || "")}</div><div>commit</div><div>${d.links.commit ? `<a class="link" target="_blank" rel="noopener" href="${esc(d.links.commit)}">${esc(d.links.commit)}</a>` : "-"}</div>
       <div>pull request</div><div>${d.links.pull_request ? `<a class="link" target="_blank" rel="noopener" href="${esc(d.links.pull_request)}">${esc(d.links.pull_request)}</a>` : "-"}</div>
-      <div>issue</div><div>${d.links.issue ? `<a class="link" target="_blank" rel="noopener" href="${esc(d.links.issue)}">${esc(d.links.issue)}</a>` : "- (none found)"}</div></div>`)}
+      <div>issue</div><div>${d.links.issue ? `<a class="link" target="_blank" rel="noopener" href="${esc(d.links.issue)}">${esc(d.links.issue)}</a>` : "- (none found)"}</div></div>`) : ""}
     <div class="card" style="margin-top:16px"><h2>3. Bug description shown to the agent</h2>
       ${draft ? `<label>Title</label><input id="d-title" type="text" value="${esc(desc.title)}">
         <label>Report</label><textarea id="d-report" rows="12" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px">${esc(desc.report)}</textarea>
@@ -184,12 +220,12 @@ async function viewReview(id) {
         : `<p><b>${esc(desc.title)}</b></p><div class="skillbody">${esc(desc.report)}</div>`}
       ${desc.alternatives.length ? `<h3>Alternatives</h3>${desc.alternatives.map(a => `<div style="border-top:1px solid var(--line);padding:6px 0">${chip(a.source)} <b>${esc(a.title)}</b>
         ${draft ? `<button data-use="${esc(a.source)}" style="float:right">use this</button>` : ""}<details><summary class="small muted">report</summary><div class="skillbody">${esc(a.report)}</div></details></div>`).join("")}` : ""}
-      ${draft ? `<h3>Regenerate</h3><div style="display:flex;gap:8px"><select id="g-src"><option>issue</option><option>changelog</option><option>model</option></select>
+      ${draft && historical ? `<h3>Regenerate</h3><div style="display:flex;gap:8px"><select id="g-src"><option>issue</option><option>changelog</option><option>model</option></select>
         <select id="g-prov">${PROVIDER_OPTS}</select><button id="g-go">Regenerate</button></div>` : ""}
       <div id="d-msg" class="small muted"></div></div>
-    ${curator("Explanation for the reviewer", `${Object.entries(d.explanation.fix_scope).map(([file, fns]) => `<div class="small">fix changes <code>${esc(file)}</code>: ${esc(fns.join(", ") || "(module level)")}</div>`).join("")}
+    ${historical ? curator("Explanation for the reviewer", `${Object.entries(d.explanation.fix_scope).map(([file, fns]) => `<div class="small">fix changes <code>${esc(file)}</code>: ${esc(fns.join(", ") || "(module level)")}</div>`).join("")}
       <div class="small">applicable mutation operators: ${esc(Object.entries(d.explanation.mutants || {}).map(([k, n]) => `${k} x${n}`).join(", ") || "none")}</div>
-      <table>${d.explanation.hidden_tests.map(t => `<tr><td class="small"><code>${esc(t.nodeid)}</code><div class="muted">${esc(t.message || "")}</div></td><td>${chip(t.category)}</td></tr>`).join("")}</table>`)}
+      <table>${d.explanation.hidden_tests.map(t => `<tr><td class="small"><code>${esc(t.nodeid)}</code><div class="muted">${esc(t.message || "")}</div></td><td>${chip(t.category)}</td></tr>`).join("")}</table>`) : ""}
    </div>
    <div>
     <div class="card"><h2>4. Relevant source files <span class="chip">${esc(f.hints_policy)}</span></h2>
@@ -198,16 +234,17 @@ async function viewReview(id) {
       ${f.source_hints.map(h => f.hint_reasons[h] ? `<div class="small muted">${esc(h)}: ${esc(f.hint_reasons[h])}</div>` : "").join("")}
       <div class="small" style="margin-top:6px">regression tests: ${esc(f.regression.join(", ") || "(none)")} &middot; style reference: ${esc(f.style_reference || "-")}</div>
       ${draft ? `<label>Split</label><select id="s-split"><option ${d.split.value === "development" ? "selected" : ""}>development</option><option ${d.split.value === "heldout" ? "selected" : ""}>heldout</option></select>` : ""}</div>
-    ${curator("Files changed by the fix", `<div class="small">${esc(f.fix_source_files.join(", ") || "-")}</div>`)}
+    ${historical ? curator("Files changed by the fix", `<div class="small">${esc(f.fix_source_files.join(", ") || "-")}</div>`) : ""}
     <div class="card" style="margin-top:16px"><h2>5. Environment and verification</h2><div class="kv small">
       <div>environment</div><div>${esc(d.environment.source)} &middot; ${esc(env.base_image)} &middot; install ${esc(env.install || "pythonpath")}${env.exclude_newer ? ` &middot; deps as of ${esc(env.exclude_newer)}` : ""}</div>
       <div>verification</div><div>${verdictChip(v.verdict)} ${esc(v.reason)}</div>
-      ${v.counts ? `<div>counts</div><div>fail-to-pass ${esc(v.counts.fail_to_pass)} &middot; pass-to-pass ${esc(v.counts.pass_to_pass)} &middot; fail on fixed ${esc(v.counts.fail_on_fixed)} &middot; reruns ${esc(v.reruns)}</div>` : ""}
+      ${v.baseline ? `<div>reference tests</div><div>${esc((v.tests || []).join(", "))}: ${esc(v.baseline)}</div>` : ""}
+      ${v.counts && historical ? `<div>counts</div><div>fail-to-pass ${esc(v.counts.fail_to_pass)} &middot; pass-to-pass ${esc(v.counts.pass_to_pass)} &middot; fail on fixed ${esc(v.counts.fail_on_fixed)} &middot; reruns ${esc(v.reruns)}</div>` : ""}
       </div>${prof ? `<details><summary class="small">detected profile</summary>${profileHtml(prof, [])}</details>` : ""}</div>
     <div class="card" style="margin-top:16px"><h2>6. Uncertainty / missing information</h2>${d.uncertainties.map(u => `<div class="small">&#9888; ${esc(u)}</div>`).join("") || `<span class="muted">none</span>`}</div>
     <div class="card" style="margin-top:16px"><h2>7. Might the description reveal the fix?</h2>
       ${d.leakage.findings.map(x => `<div class="small">${chip(x.severity, mark[x.severity])} [${esc(x.field)}] ${esc(x.message)}</div>`).join("") || `<span class="muted">no finding</span>`}
-      ${draft ? `<div style="display:flex;gap:8px;margin-top:10px"><select id="k-prov">${PROVIDER_OPTS.replace('<option value="">no model</option>', "")}</select><button id="k-go">Run model-based check</button></div>` : ""}</div>
+      ${draft && historical ? `<div style="display:flex;gap:8px;margin-top:10px"><select id="k-prov">${PROVIDER_OPTS.replace('<option value="">no model</option>', "")}</select><button id="k-go">Run model-based check</button></div>` : ""}</div>
     ${draft ? `<div class="card" style="margin-top:16px"><h2>Decision</h2>
       ${d.checks.blockers.length ? `<p class="notice">cannot approve: ${esc(d.checks.blockers.join("; "))}</p>` : ""}
       ${warns.length ? `<div class="check"><input type="checkbox" id="a-ack"> I have read the ${warns.length} leakage warning(s) and accept them</div>` : ""}
@@ -225,8 +262,8 @@ async function viewReview(id) {
   $("#h-save").onclick = () => act(async () => { await post(`/api/intake/tasks/${id}/update`, {source_hints: $("#h-hints").value}); reload(); });
   $("#s-split").onchange = () => act(async () => { await post(`/api/intake/tasks/${id}/update`, {split: $("#s-split").value}); reload(); });
   app.querySelectorAll("button[data-use]").forEach(b => b.onclick = () => act(async () => { await post(`/api/intake/tasks/${id}/use`, {source: b.dataset.use}); reload(); }));
-  $("#g-go").onclick = () => act(async () => { const r = await post(`/api/intake/tasks/${id}/describe`, {source: $("#g-src").value, provider: $("#g-prov").value}); location.hash = `#/intake/job/${r.job}`; });
-  $("#k-go").onclick = () => act(async () => { const r = await post(`/api/intake/tasks/${id}/check-leakage`, {provider: $("#k-prov").value}); location.hash = `#/intake/job/${r.job}`; });
+  if ($("#g-go")) $("#g-go").onclick = () => act(async () => { const r = await post(`/api/intake/tasks/${id}/describe`, {source: $("#g-src").value, provider: $("#g-prov").value}); location.hash = `#/intake/job/${r.job}`; });
+  if ($("#k-go")) $("#k-go").onclick = () => act(async () => { const r = await post(`/api/intake/tasks/${id}/check-leakage`, {provider: $("#k-prov").value}); location.hash = `#/intake/job/${r.job}`; });
   $("#a-go").onclick = () => act(async () => {
     await post(`/api/intake/tasks/${id}/approve`, {acknowledge_warnings: $("#a-ack") ? $("#a-ack").checked : false, note: $("#a-note").value});
     reload();

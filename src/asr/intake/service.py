@@ -6,7 +6,9 @@ these functions; all state lives on disk, so both front-ends see the same tasks.
     detect_environment / environment_for             (per-revision environment, phase F2)
     create_task(describe=...) / describe_task / check_leakage_model
                                                      (issue -> changelog -> model descriptions, phase F3)
-    scan -> create_task_from_finding -> ...          (exploratory mode, phase F6, not implemented)
+    scan -> create_task_from_finding -> review -> approve
+                                                     (exploratory mode, phase F6; scan_recall measures the
+                                                      scanner on known historical fixes)
 """
 from __future__ import annotations
 
@@ -15,16 +17,16 @@ from pathlib import Path
 from typing import Any, Callable
 
 from asr.config import Environment, load_task
-from asr.intake import describe, drafts, leakage
+from asr.intake import describe, drafts, leakage, scan as scanner
 from asr.intake.github import GitHub, GitHubError
 from asr.intake.mining import MiningResult, mine
 from asr.intake.models import INTAKE_SCHEMA, TaskSource
 from asr.intake.profile import Profile, detect
 from asr.intake.repos import RepoRecord, add_repo, list_repos, load_repo  # noqa: F401 (re-exported API)
-from asr.intake.verify import verify_fix
+from asr.intake.verify import check_environment, verify_fix
 from asr.paths import layout
 from asr.records import framework_revision
-from asr.util import now_iso, write_json, write_text
+from asr.util import now_iso, read_json, write_json, write_text
 
 Log = Callable[[str], None]
 
@@ -278,8 +280,9 @@ def _collect_descriptions(project: str, task_id: str, how: str, ctx: dict[str, A
 def _refresh(rec: dict[str, Any]) -> None:
     d = rec["decisions"]
     task_text = drafts.render_task(rec)
-    fix = {"sha": rec["source"]["ref"], "pr": rec["source"]["details"].get("pr"),
-           "github": rec["repo"].get("github"), **rec.get("fix", {})}
+    fix = {} if rec["mode"] == "exploratory" else {
+        "sha": rec["source"]["ref"], "pr": rec["source"]["details"].get("pr"),
+        "github": rec["repo"].get("github"), **rec.get("fix", {})}
     rec["leakage"] = leakage.check(d, task_text, fix)
     ml = rec.get("model_leakage")
     if ml:
@@ -299,6 +302,8 @@ def _refresh(rec: dict[str, Any]) -> None:
 
 
 def _uncertainties(rec: dict[str, Any]) -> list[str]:
+    if rec["mode"] == "exploratory":
+        return _uncertainties_exploratory(rec)
     d, v, out = rec["decisions"], rec["verification"], []
     if not d["title"] or not d["report"]:
         out.append("bug description is missing (required before approval)")
@@ -351,7 +356,10 @@ def review_data(task_id: str) -> dict[str, Any]:
         drafts.write_files(rec)
     d, v, src = rec["decisions"], rec["verification"], rec["source"]
     blockers = []
-    if v["verdict"] not in ("verified", "verified-with-warnings"):
+    exploratory = rec["mode"] == "exploratory"
+    if exploratory and v["verdict"] not in EXPLORATORY_OK:
+        blockers.append(f"environment not usable at the scanned revision ({v['verdict']})")
+    elif not exploratory and v["verdict"] not in ("verified", "verified-with-warnings"):
         blockers.append(f"oracle not verified ({v['verdict']})")
     if not d["title"] or not d["report"]:
         blockers.append("bug description missing")
@@ -360,8 +368,9 @@ def review_data(task_id: str) -> dict[str, Any]:
     return {
         "id": task_id, "status": rec["status"], "mode": rec["mode"], "history": rec["history"],
         "repository": {"url": rec["repo"]["url"], "github": rec["repo"].get("github"), "buggy_revision": src["parent"],
-                       "fix_revision": src["ref"], "fix_date": src["details"].get("date"),
+                       "fix_revision": None if exploratory else src["ref"], "fix_date": src["details"].get("date"),
                        "fix_subject": src["details"].get("subject")},
+        "finding": src["details"].get("finding") if exploratory else None,
         "links": {"commit": src["details"].get("commit_url"), "pull_request": src["details"].get("pr_url"),
                   "issue": src["details"].get("issue_url")},
         "description": {"title": d["title"], "report": d["report"], "source": d["bug_source"],
@@ -379,14 +388,15 @@ def review_data(task_id: str) -> dict[str, Any]:
         "environment": {"settings": rec["repo"]["environment"], "source": rec["repo"]["environment_source"],
                         "profile": rec["verification"].get("environment_profile")},
         "verification": {k: v.get(k) for k in ("verdict", "reason", "counts", "full_runs", "hidden_tests",
-                                                "hidden_test_files", "reruns", "log_dir")},
+                                                "hidden_test_files", "reruns", "log_dir", "baseline", "tests",
+                                                "failing_before")},
         "split": {"value": d["split"], "reason": d.get("split_reason")},
         "uncertainties": _uncertainties(rec),
         "leakage": rec["leakage"],
         "checks": {"can_approve": rec["status"] == "draft" and not blockers, "blockers": blockers,
                    "warnings": rec["leakage"]["warnings"]},
         "paths": {"task": str(drafts.task_dir(task_id) / "task.toml"),
-                  "oracle": str(drafts.oracle_dir(task_id) / "oracle.toml"),
+                  "oracle": None if exploratory else str(drafts.oracle_dir(task_id) / "oracle.toml"),
                   "record": str(drafts.record_dir(task_id) / "intake.json")},
     }
 
@@ -419,6 +429,8 @@ def _draft(task_id: str) -> dict[str, Any]:
 
 
 def _fix_context(rec: dict[str, Any]) -> tuple[dict[str, Any], Any]:
+    if rec["mode"] == "exploratory":
+        raise IntakeError(f"{rec['id']} is an exploratory task: there is no fix to describe or check against")
     project = rec["repo"]["project"]
     mirror = load_repo(project).mirror()
     src, v = rec["source"], rec["verification"]
@@ -494,7 +506,7 @@ def approve(task_id: str, acknowledge_warnings: bool = False, note: str = "", re
     if data["checks"]["warnings"] and not acknowledge_warnings:
         raise IntakeError(f"{data['checks']['warnings']} leakage warning(s) must be acknowledged")
     from asr.evaluation.oracle import load_oracle  # curator side may read the oracle
-    if load_oracle(task_id) is None:
+    if data["mode"] == "historical" and load_oracle(task_id) is None:
         raise IntakeError("the task has no oracle file")
     rec = drafts.load_record(task_id)
     rec["status"] = "ready"
@@ -530,10 +542,179 @@ def intake_tasks() -> list[dict[str, Any]]:
 
 
 # --- exploratory mode (phase F6) ------------------------------------------------------------------------
-def scan(project: str, revision: str | None = None):
-    raise NotImplementedError("exploratory mode (repository scan for suspected interruption-safety problems) "
-                              "is planned for phase F6; see docs/intake.md")
+EXPLORATORY_OK = ("environment-ok", "no-tests")
+
+RULE_EXPLANATION = {
+    "unshielded-cleanup-await": "If the task is cancelled (or times out) while this cleanup awaits, the cleanup "
+                                "is interrupted and the resource may be left open, locked or half-released.",
+    "cleanup-after-await": "If the task is cancelled at the earlier await, the cleanup call is never reached "
+                           "and the resource may leak.",
+    "state-restore-after-await": "If the task is cancelled at the await, the attribute keeps its intermediate "
+                                 "value and the object may be left in an inconsistent state.",
+    "swallowed-cancellation": "Catching cancellation without re-raising it can make a cancelled task keep "
+                              "running, or hide the cancellation from the caller.",
+    "interruptible-cleanup-method": "If the caller is cancelled (or times out) while this cleanup runs, the "
+                                    "cleanup is abandoned half-way and the resource may be left open or partly removed.",
+}
 
 
-def create_task_from_finding(project: str, finding_id: str, **kwargs):
-    raise NotImplementedError("exploratory mode is planned for phase F6; see docs/intake.md")
+def _scan_path(project: str, revision: str) -> Path:
+    return layout().intake / "scans" / f"{project}-{revision[:12]}.json"
+
+
+def scan(project: str, revision: str | None = None, files: list[str] | None = None,
+         save: bool = True) -> dict[str, Any]:
+    """Statically scan ``revision`` (default: the mirror's HEAD) for suspected interruption-safety
+    problems. Nothing is executed. The result is stored in ``intake/scans/`` (small, versioned)."""
+    repo = load_repo(project)
+    mirror = repo.mirror()
+    rev = revision or "HEAD"
+    if not mirror.has_commit(rev):
+        raise IntakeError(f"revision {rev} not found in the mirror of {project}")
+    res = scanner.scan_revision(mirror, rev, files)
+    from asr.intake.mining import log_commits
+    meta = next(iter(log_commits(mirror, res["revision"], max_count=1)), {})
+    out = {"project": project, "created": now_iso(), "framework": framework_revision(),
+           "revision_date": meta.get("date", ""), **res}
+    if files is not None:
+        out["files"] = files
+    if save:
+        write_json(_scan_path(project, res["revision"]), out)
+    return out
+
+
+def scans(project: str) -> list[dict[str, Any]]:
+    root = layout().intake / "scans"
+    out = []
+    for p in sorted(root.glob(f"{project}-*.json")) if root.exists() else []:
+        d = read_json(p, {})
+        out.append({"revision": d.get("revision"), "created": d.get("created"), "findings": len(d.get("findings", [])),
+                    "counts": d.get("counts", {}), "file": p.name})
+    return sorted(out, key=lambda s: s["created"] or "", reverse=True)
+
+
+def load_scan(project: str, revision: str | None = None) -> dict[str, Any]:
+    """The stored scan of ``revision`` (any unique prefix), or the most recent scan of the project."""
+    listed = scans(project)
+    if revision:
+        listed = [s for s in listed if s["revision"].startswith(revision)]
+    if not listed:
+        raise IntakeError(f"no stored scan of {project}" + (f" at {revision}" if revision else "")
+                          + f"; run: asr repo scan {project}")
+    return read_json(layout().intake / "scans" / listed[0]["file"])
+
+
+def find_finding(project: str, finding_id: str, revision: str | None = None) -> dict[str, Any]:
+    for s in ([load_scan(project, revision)] if revision else
+              [read_json(layout().intake / "scans" / x["file"]) for x in scans(project)]):
+        for f in s["findings"]:
+            if f["id"] == finding_id:
+                return f
+    raise IntakeError(f"finding {finding_id} not found in the stored scans of {project}")
+
+
+def scan_recall(project: str, fixes: list[str] | None = None, save: bool = True) -> dict[str, Any]:
+    """Measure the scanner on known fixes: every fix that is the oracle of a task, plus every verified
+    candidate of the project's surveys (or the ``fixes`` given)."""
+    repo = load_repo(project)
+    mirror = repo.mirror()
+    if fixes is None:
+        from asr.intake.mining import oracle_fix_index
+        fixes = [sha for sha in oracle_fix_index() if mirror.has_commit(sha)]
+        for p in sorted((layout().intake / "surveys").glob(f"{project}-*.json")):
+            fixes += [r["sha"] for r in read_json(p, {}).get("results", [])
+                      if r.get("verdict") in ("verified", "verified-with-warnings")]
+        fixes = list(dict.fromkeys(mirror.resolve(f) for f in fixes))
+    res = {"project": project, "created": now_iso(), "framework": framework_revision(),
+           "rules_version": scanner.RULES_VERSION, "rules": scanner.RULES, **scanner.recall(mirror, fixes)}
+    if save:
+        write_json(layout().intake / "validation" / f"f6-scan-recall-{project}-{now_iso()[:10]}.json", res)
+    return res
+
+
+def _finding_description(f: dict[str, Any]) -> tuple[str, str]:
+    title = f"Suspected interruption-safety problem in {f['function']}()"
+    report = (f"Exploratory task: static analysis of this revision flagged a possible interruption-safety "
+              f"problem. It has NOT been confirmed.\n\n"
+              f"Location: {f['file']}, {f['function']}() (line {f['line']}): `{f['statement']}`\n"
+              f"Suspicion: {f['description']}. {RULE_EXPLANATION.get(f['rule'], '')}\n\n"
+              "If the problem is real, write a test that fails because of it at this revision, and repair the code. "
+              "If it cannot be reproduced, the finding is recorded as unconfirmed.")
+    return title, report
+
+
+def create_task_from_finding(project: str, finding_id: str, revision: str | None = None, task_id: str | None = None,
+                             split: str | None = None, force: bool = False, check_env: bool = True,
+                             log: Log | None = None, **_ignored: Any) -> dict[str, Any]:
+    """Draft an exploratory task from a stored finding. There is no oracle: the environment is checked
+    by running the reference test module(s) of the suspected file once at the scanned revision."""
+    repo = load_repo(project)
+    mirror = repo.mirror()
+    f = find_finding(project, finding_id, revision)
+    rev = f["revision"]
+    task_id = task_id or f"{project}-{rev[:7]}-{finding_id[1:7]}"
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", task_id):
+        raise IntakeError(f"invalid task id {task_id!r}")
+    _guard_new_task(task_id, force)
+    say = log or (lambda m: None)
+    files = drafts.tree_files(mirror, rev)
+    hints = [f["file"]] if f["file"] in set(files) else []
+    refs = drafts.reference_tests(files, hints, "finding", [])
+    env, prof = environment_for(project, rev)
+    if check_env:
+        v = check_environment(mirror, env, rev, refs["regression"], _work_dir(project) / "explore" / task_id, log=say,
+                              profile=prof.to_dict() if prof else None,
+                              blockers=[b.to_dict() for b in prof.unaccepted(repo.accepted_blockers)] if prof else [])
+    else:
+        v = {"revision": rev, "verdict": "no-tests", "reason": "environment check skipped on request",
+             "environment": dict(env.__dict__), "tests": refs["regression"],
+             **({"environment_profile": prof.to_dict()} if prof else {})}
+    title, report = _finding_description(f)
+    details = {"finding": f, "subject": f"{f['rule']}: {f['function']}", "date": "",
+               "scan": f"intake/scans/{_scan_path(project, rev).name}", "github": repo.github}
+    rec = {
+        "schema": INTAKE_SCHEMA, "id": task_id, "mode": "exploratory", "status": "draft",
+        "created": now_iso(), "framework": framework_revision(),
+        "history": [{"status": "draft", "at": now_iso(), "note": f"created from finding {finding_id}"}],
+        "source": TaskSource("exploratory", "finding", finding_id, rev, details).to_dict(),
+        "repo": {"project": project, "url": repo.url, "github": repo.github, "environment": dict(env.__dict__),
+                 "environment_source": repo.environment_source,
+                 "generated_test_path": repo.tests.get("generated_test_path", "tests/test_asr_generated.py")},
+        "verification": v,
+        "covered_by": [],
+        "decisions": {"title": title, "report": report, "bug_source": "finding", "hints_policy": "finding",
+                      "source_hints": hints, "hint_reasons": {h: f"location of finding {finding_id}" for h in hints},
+                      "split": split or repo.default_split,
+                      "split_reason": "given explicitly" if split else f"default split of project {project}",
+                      "regression": refs["regression"], "style_reference": refs["style_reference"],
+                      "reference_tests_origin": refs["origin"]},
+        "fix": {"source_files": [], "added_identifiers": []},
+        "description": {"candidates": [], "errors": [], "chosen": "finding"},
+    }
+    _refresh(rec)
+    drafts.write_files(rec)
+    say(f"exploratory draft {task_id} created ({v['verdict']})")
+    return review_data(task_id)
+
+
+def _uncertainties_exploratory(rec: dict[str, Any]) -> list[str]:
+    d, v = rec["decisions"], rec["verification"]
+    f = rec["source"]["details"].get("finding", {})
+    out = ["exploratory task: there is no oracle; the experiment outcome is 'confirmed' only if the agent's test "
+           "fails stably at this revision, and a confirmation still needs human judgement",
+           f"finding confidence: {f.get('confidence', 'unknown')} (rule {f.get('rule')})"]
+    if not d["title"] or not d["report"]:
+        out.append("bug description is missing (required before approval)")
+    if v["verdict"] == "no-tests":
+        out.append(v["reason"])
+    elif v["verdict"] not in EXPLORATORY_OK:
+        out.append(f"environment check failed: {v['verdict']} - {v['reason']}")
+    if v.get("failing_before"):
+        out.append(f"{len(v['failing_before'])} reference test(s) already fail at the scanned revision")
+    prof = v.get("environment_profile")
+    if prof:
+        for w in prof.get("warnings", []):
+            out.append(f"environment: {w['kind']} - {w['detail']}")
+        out.append(f"environment detected at the scanned revision: Python {prof['python']}, install={prof['install']}, "
+                   f"dependencies as of {prof['exclude_newer']}")
+    return out

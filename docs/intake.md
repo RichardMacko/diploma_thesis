@@ -12,12 +12,12 @@ agent only ever sees an approved `tasks/<id>/task.toml`.
 | Buggy revision | first parent of the fix | the scanned revision |
 | Oracle | the fix's own tests, transplanted and verified | none; the agent's failing test confirms or refutes the finding |
 | Evaluation | `asr.evaluation` (hidden) | outcome `confirmed` / `unconfirmed`; repair kept as a patch |
-| Status | **implemented (F1)** | **planned (F6)**: `service.scan` / `create_task_from_finding` exist and raise `NotImplementedError` |
+| Status | **implemented (F1)** | **implemented (F6)**: `service.scan`, `create_task_from_finding`, `scan_recall` |
 
 Both modes produce a draft, go through the same review (`service.review_data`), and are approved
 or rejected through the same calls. The experiment pipeline (`asr run`) is identical for both.
-Historical tasks will also be used to *measure* the exploratory scanner: scanning a revision
-before a series of known fixes shows how many of those later-fixed locations it finds.
+Historical tasks are also used to *measure* the exploratory scanner: scanning the buggy revision
+of each known fix shows how many of the later-fixed functions it flags (`asr repo scan-recall`).
 
 ## Workflow (terminal or web UI; both call the same `asr.intake.service` functions)
 
@@ -34,6 +34,11 @@ asr task check-leakage anyio-623a480 --provider claude-code             # model-
 asr task review anyio-623a480                          # interactive: edit, approve, reject
 asr task approve anyio-623a480 --yes                   # non-interactive alternative
 asr run anyio-623a480                                  # drafts are refused unless --allow-draft
+
+# exploratory mode (F6)
+asr repo scan anyio [--rev <revision>] [--min-confidence medium]   # static, nothing executed -> intake/scans/
+asr repo scan-recall anyio                             # scanner recall on known fixes -> intake/validation/
+asr task from-finding anyio <finding-id>               # draft without oracle (+ environment check)
 ```
 
 The test environment is detected per revision (phase F2, below). A fixed environment copied
@@ -208,6 +213,89 @@ Observations: a model-written description needs the same scrutiny as a changelog
 wrong); hidden upstream tests can be weak at killing mutants of their own fix (0/14 for
 `f8b9f01`), which supports measuring test quality by mutation rather than by the oracle alone.
 
+## Exploratory mode (phase F6)
+
+Exploratory tasks come from a suspicion, not from history: there is no fix and therefore no
+oracle.
+
+```
+scan (static) -> finding -> create_task_from_finding (environment check) -> review -> approve
+              -> asr run -> outcome confirmed | unconfirmed (+ repair kept as a patch)
+```
+
+**Scan** (`asr.intake.scan`, `asr repo scan`). The scan reads every source file of a revision with
+`git show` and checks each async function with `ast`. Nothing is executed. The rules are the
+counterpart of the mutation operators: each one flags a place where the protection that an
+operator would remove is missing.
+
+| Rule | Flags | Confidence |
+|---|---|---|
+| `unshielded-cleanup-await` | `await` in `finally` or in a cancellation handler, outside a shielded scope | medium if the awaited call is a cleanup, else low |
+| `cleanup-after-await` | a cleanup call (close/release/...) after an `await` in the same block, not in `finally` | medium if something was acquired before, else low |
+| `state-restore-after-await` | `self.x` changed before an `await` and set again after it, not in `finally` | medium |
+| `swallowed-cancellation` | a handler that catches cancellation (`BaseException`, `Cancelled`, bare `except`) and never re-raises | medium (bare `except`: low) |
+| `interruptible-cleanup-method` (rules v2) | the first await of an async cleanup method (`aclose`, `cleanup`, `__aexit__`, ...) is not shielded | medium if the awaited expression performs a cleanup, else low |
+
+The scanner treats an `await` as shielded when it sits inside `CancelScope(shield=True)`,
+`move_on_after(..., shield=True)`, a context manager whose name contains "shield" (for example
+httpcore's `AsyncShieldCancellation()`), or `asyncio.shield(...)`.
+
+A finding id is a hash of (file, function, rule, statement), so the same code keeps the same id
+across revisions. Scans are stored in `intake/scans/<project>-<revision>.json` together with
+`rules_version`.
+
+**Draft** (`asr task from-finding`, or the web page's "draft task" button). The draft has
+`mode = "exploratory"`, `bug.source = "finding"` and `bug.hints_policy = "finding"`. Its source
+hint is the flagged file. The description states the location, the suspicion, and that the
+suspicion is unconfirmed. The finding id is not shown to the agent.
+
+There is no fix to verify, so verification only checks the environment. The reference test
+module(s) of the flagged file run once at the scanned revision in the detected environment. The
+result is one of:
+
+- `environment-ok`: pre-existing failures are listed;
+- `no-tests`: nothing to run, so the environment is unverified; this does not block approval;
+- `environment-failure` or `blocked`: these block approval.
+
+Approval needs no oracle. Description regeneration and the model-based leakage check are
+refused because there is no fix to leak.
+
+**Outcome** (`asr run`). The pipeline is unchanged up to the review stage. After it:
+
+- `outcome.exploratory.verdict` is **`confirmed`** when the agent's test fails stably at the
+  scanned revision, and **`unconfirmed`** otherwise;
+- a validated repair is kept as `patches/repair.diff` (`outcome.exploratory.repair_patch`);
+- the hidden-evaluation stage is skipped ("exploratory task: there is no oracle");
+- the report has an "Exploratory outcome" section.
+
+A confirmation is still a claim by the agent's own test, and a human must judge whether the test
+exercises a real defect.
+
+**Measuring the scanner** (`asr repo scan-recall`). For every known fix, the command scans the
+buggy revision (restricted to the source files the fix changed) and checks whether any finding
+lies in a function the fix changed. By default, the known fixes are the oracles of tasks plus
+the verified survey candidates. A hit means the scanner would have pointed a curator at the
+later-fixed code before the fix existed. The measure is deliberately coarse:
+
+- a hit does not require that the finding describes the same defect;
+- `findings_in_changed_files` is recorded per fix as a noise indicator.
+
+| Rules | anyio (development, 17 fixes) | httpcore (held-out, 1 fix) | Findings at HEAD (anyio / httpcore) |
+|---|---|---|---|
+| v1 (4 rules) | 4/17 | 0/1 | 37 / 5 |
+| v2 (+ `interruptible-cleanup-method`) | **8/17** | 0/1 | 62 / 23 |
+
+Rule v2 was added after inspecting the anyio misses (development split only). Four of the
+missed fixes shielded the body of a cleanup method. The rule is the counterpart of the
+`remove-shield` operator. Recall rose from 4 to 8 of 17, at the cost of more findings (37 -> 62
+on anyio). The held-out httpcore fix (pool timeout handling) is outside the rules' bug classes
+and stays a miss. Neither project was used to tune v1.
+
+The remaining misses are mostly changes inside anyio's own cancellation machinery
+(`CancelScope`, `TaskGroup`, `WorkerThread`), which static rules about *using* cancellation do
+not cover. Evidence: `intake/validation/f6-scan-recall-<project>-2026-12-06-v1.json` and
+`...-v2.json`.
+
 ## What is versioned
 
 | Versioned (small, evidence) | Not versioned (git-ignored `workspace/`) |
@@ -218,7 +306,8 @@ wrong); hidden upstream tests can be weak at killing mutants of their own fix (0
 | `intake/tasks/<id>/review.md` - review snapshot at approval | `workspace/projects/<p>/intake/github/` - GitHub API cache |
 | `intake/tasks/<id>/llm/` - model calls (description, leakage check) | |
 | `intake/surveys/<project>-<date>.json` - verdict of every candidate | |
-| `intake/validation/*.json` - phase validation evidence | |
+| `intake/validation/*.json` - phase validation evidence | `workspace/projects/<p>/intake/explore/<task>/` - environment-check logs |
+| `intake/scans/<project>-<revision>.json` - exploratory scan findings | |
 | `tasks/<id>/task.toml`, `oracle/<id>/oracle.toml` | |
 
 ## Compatibility
@@ -239,4 +328,4 @@ never overwrites a task or oracle it did not create, nor an approved task.
 | F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | done |
 | F4 | end-to-end runs on intake tasks (anyio, httpcore) | done |
 | F5 | web UI wizard over `asr.intake.service` | done |
-| F6 | exploratory mode (scan, findings, confirmed/unconfirmed outcomes) | planned |
+| F6 | exploratory mode (scan, findings, confirmed/unconfirmed outcomes, scanner recall) | done |

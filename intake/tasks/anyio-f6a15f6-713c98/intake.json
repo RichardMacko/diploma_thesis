@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "id": "anyio-f6a15f6-713c98",
+  "mode": "exploratory",
+  "status": "ready",
+  "created": "2026-12-06T20:10:06+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "f7648faf017bbb6dbd560f2b8396449a900071eb",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-06T20:10:06+00:00",
+      "note": "created from finding f713c98d56f"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-06T20:10:42+00:00",
+      "note": "approved by Claude (autonomous F6 run on the user's instruction): finding checked by reading StapledByteStream.aclose - if send_stream.aclose() is cancelled, receive_stream is never closed; plausible, unconfirmed",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "exploratory",
+    "kind": "finding",
+    "ref": "f713c98d56f",
+    "parent": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+    "details": {
+      "finding": {
+        "id": "f713c98d56f",
+        "revision": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+        "file": "src/anyio/streams/stapled.py",
+        "function": "StapledByteStream.aclose",
+        "rule": "interruptible-cleanup-method",
+        "description": "cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation",
+        "confidence": "medium",
+        "line": 56,
+        "statement": "await self.send_stream.aclose()"
+      },
+      "subject": "interruptible-cleanup-method: StapledByteStream.aclose",
+      "date": "",
+      "scan": "intake/scans/anyio-f6a15f617a2f.json",
+      "github": "agronholm/anyio"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.14-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-11-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "revision": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+    "started": "2026-12-06T20:09:53+00:00",
+    "tests": [
+      "tests/streams/test_stapled.py"
+    ],
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.14-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-11-01"
+    },
+    "environment_profile": {
+      "revision": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+      "commit_date": "2026-10-17T21:51:44+03:00",
+      "name": "anyio",
+      "python": "3.14",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.10, 3.11, 3.12, 3.13, 3.14, 3.15 listed)",
+      "requires_python": ">= 3.10",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'"
+      ],
+      "test_deps": [
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2026-11-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "log_dir": "workspace/projects/anyio/intake/explore/anyio-f6a15f6-713c98/executions",
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:43626fd2bf1a",
+      "image_id": "sha256:e266dd3e065ffc6da76155c94a7f8ec34fc898e279ce3fd1ba16bae3a2fcaa55",
+      "built_now": false,
+      "network": "none"
+    },
+    "baseline": "pass (35 passed) in 11.0s",
+    "counts": {
+      "passed": 35
+    },
+    "failing_before": [],
+    "verdict": "environment-ok",
+    "reason": "reference tests run and pass (pass (35 passed) in 11.0s)",
+    "finished": "2026-12-06T20:10:06+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "Suspected interruption-safety problem in StapledByteStream.aclose()",
+    "report": "Exploratory task: static analysis of this revision flagged a possible interruption-safety problem. It has NOT been confirmed.\n\nLocation: src/anyio/streams/stapled.py, StapledByteStream.aclose() (line 56): `await self.send_stream.aclose()`\nSuspicion: cleanup method aclose() awaits `aclose(...)` without shielding it from cancellation. If the caller is cancelled (or times out) while this cleanup runs, the cleanup is abandoned half-way and the resource may be left open or partly removed.\n\nIf the problem is real, write a test that fails because of it at this revision, and repair the code. If it cannot be reproduced, the finding is recorded as unconfirmed.",
+    "bug_source": "finding",
+    "hints_policy": "finding",
+    "source_hints": [
+      "src/anyio/streams/stapled.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/streams/stapled.py": "location of finding f713c98d56f"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/streams/test_stapled.py"
+    ],
+    "style_reference": "tests/streams/test_stapled.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [],
+    "added_identifiers": []
+  },
+  "description": {
+    "candidates": [],
+    "errors": [],
+    "chosen": "finding"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": []
+  }
+}

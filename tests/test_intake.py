@@ -255,11 +255,6 @@ HANG_TASK = textwrap.dedent('''    id = "hang-env"
     ''')
 
 
-def test_exploratory_mode_is_reserved_in_the_api():
-    with pytest.raises(NotImplementedError, match="F6"):
-        service.scan("toy")
-
-
 def test_toml_writer_round_trips():
     import tomllib
     data = {"id": "x", "n": 3, "ok": True, "bug": {"report": 'line "1"\nline \\2\n"""end"', "hints": ["a", "b"]},

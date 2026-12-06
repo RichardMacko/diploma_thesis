@@ -1,0 +1,38 @@
+{
+  "project": "httpcore",
+  "created": "2026-12-06T20:04:44+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "f7648faf017bbb6dbd560f2b8396449a900071eb",
+    "uncommitted_changes": true
+  },
+  "rules_version": 2,
+  "rules": {
+    "unshielded-cleanup-await": "await inside finally / a cancellation handler, outside a shielded cancel scope",
+    "cleanup-after-await": "cleanup call after an await in the same block, not protected by finally",
+    "state-restore-after-await": "attribute changed before an await and restored after it, not in finally",
+    "swallowed-cancellation": "cancellation is caught and not re-raised",
+    "interruptible-cleanup-method": "the first await of an async cleanup method is not shielded from cancellation"
+  },
+  "fixes": 1,
+  "measurable": 1,
+  "hits": 0,
+  "recall": 0.0,
+  "rows": [
+    {
+      "fix": "c353ce297502b4c87dab0a59e0d3d2be261574d7",
+      "buggy": "bfe97bcb9fe7c6a71af9ea4f81928426bd4e8485",
+      "changed_functions": {
+        "httpcore/_async/connection_pool.py": [
+          "RequestStatus.wait_for_connection"
+        ],
+        "httpcore/_sync/connection_pool.py": [
+          "RequestStatus.wait_for_connection"
+        ]
+      },
+      "findings_in_changed_files": 7,
+      "hit": false,
+      "hits": []
+    }
+  ]
+}

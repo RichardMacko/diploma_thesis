@@ -12,7 +12,7 @@ class TaskSource:
     """Where a task comes from.
 
     historical:  kind="commit",  ref=<fix sha>,   parent=<buggy sha>
-    exploratory: kind="finding", ref=<finding id>, parent=None (planned, phase F6)
+    exploratory: kind="finding", ref=<finding id>, parent=<scanned revision> (phase F6)
     """
     mode: str
     kind: str
@@ -54,14 +54,16 @@ class Candidate:
 
 @dataclass
 class Finding:
-    """Exploratory mode (phase F6, not implemented yet): a suspected problem at a revision."""
+    """Exploratory mode (phase F6): a suspected problem at a revision, found by ``asr.intake.scan``."""
     id: str
     revision: str
     file: str
     function: str
     rule: str
     description: str
-    confidence: str = "unknown"
+    confidence: str = "unknown"          # high | medium | low
+    line: int = 0
+    statement: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

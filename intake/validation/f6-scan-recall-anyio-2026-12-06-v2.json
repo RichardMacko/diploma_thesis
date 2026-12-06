@@ -1,0 +1,347 @@
+{
+  "project": "anyio",
+  "created": "2026-12-06T20:04:35+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "f7648faf017bbb6dbd560f2b8396449a900071eb",
+    "uncommitted_changes": true
+  },
+  "rules_version": 2,
+  "rules": {
+    "unshielded-cleanup-await": "await inside finally / a cancellation handler, outside a shielded cancel scope",
+    "cleanup-after-await": "cleanup call after an await in the same block, not protected by finally",
+    "state-restore-after-await": "attribute changed before an await and restored after it, not in finally",
+    "swallowed-cancellation": "cancellation is caught and not re-raised",
+    "interruptible-cleanup-method": "the first await of an async cleanup method is not shielded from cancellation"
+  },
+  "fixes": 17,
+  "measurable": 17,
+  "hits": 8,
+  "recall": 0.471,
+  "rows": [
+    {
+      "fix": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+      "buggy": "623a4806211aec456674d6943479993eb275569e",
+      "changed_functions": {
+        "src/anyio/_core/_tempfile.py": [
+          "TemporaryDirectory.cleanup"
+        ]
+      },
+      "findings_in_changed_files": 5,
+      "hit": true,
+      "hits": [
+        {
+          "id": "f74a89b361f",
+          "rule": "interruptible-cleanup-method",
+          "confidence": "medium",
+          "file": "src/anyio/_core/_tempfile.py",
+          "function": "TemporaryDirectory.cleanup",
+          "line": 521
+        }
+      ]
+    },
+    {
+      "fix": "f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+      "buggy": "d517ee1d41080073cc244d8adebf822a08b762de",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "Lock.acquire",
+          "Lock.release",
+          "Semaphore.acquire",
+          "Semaphore.release"
+        ]
+      },
+      "findings_in_changed_files": 11,
+      "hit": true,
+      "hits": [
+        {
+          "id": "fa6c121c1a5",
+          "rule": "cleanup-after-await",
+          "confidence": "low",
+          "file": "src/anyio/_backends/_asyncio.py",
+          "function": "Lock.acquire",
+          "line": 1889
+        }
+      ]
+    },
+    {
+      "fix": "033fc52b8fa8e90c5d0ef24b10b3860e974a6265",
+      "buggy": "942e9a6552cc10b5aaa779d84bfc8e2c3d5fcffc",
+      "changed_functions": {
+        "src/anyio/_core/_tempfile.py": [
+          "TemporaryDirectory.__aexit__"
+        ]
+      },
+      "findings_in_changed_files": 6,
+      "hit": true,
+      "hits": [
+        {
+          "id": "f1a74fd2f61",
+          "rule": "interruptible-cleanup-method",
+          "confidence": "medium",
+          "file": "src/anyio/_core/_tempfile.py",
+          "function": "TemporaryDirectory.__aexit__",
+          "line": 508
+        }
+      ]
+    },
+    {
+      "fix": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+      "buggy": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+      "changed_functions": {
+        "src/anyio/_core/_sockets.py": [
+          "connect_tcp"
+        ]
+      },
+      "findings_in_changed_files": 2,
+      "hit": true,
+      "hits": [
+        {
+          "id": "fb821f5b004",
+          "rule": "unshielded-cleanup-await",
+          "confidence": "medium",
+          "file": "src/anyio/_core/_sockets.py",
+          "function": "connect_tcp",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "fix": "ecd9b2aa94e69b9683169e2cd51dc3eb844c1478",
+      "buggy": "a995cdfe5c16dc95093c890cac35330bac49ae33",
+      "changed_functions": {
+        "src/anyio/streams/file.py": [
+          "_BaseFileStream.aclose"
+        ]
+      },
+      "findings_in_changed_files": 1,
+      "hit": true,
+      "hits": [
+        {
+          "id": "fac2a5d049d",
+          "rule": "interruptible-cleanup-method",
+          "confidence": "medium",
+          "file": "src/anyio/streams/file.py",
+          "function": "_BaseFileStream.aclose",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "fix": "51725067e46f39cced7686bc670997ba8b5a7fa9",
+      "buggy": "5c570abd2768f524bef6486d4e9e5c18b66c85d8",
+      "changed_functions": {
+        "src/anyio/_core/_fileio.py": [
+          "AsyncFile.aclose"
+        ]
+      },
+      "findings_in_changed_files": 2,
+      "hit": true,
+      "hits": [
+        {
+          "id": "f958a91bd8f",
+          "rule": "interruptible-cleanup-method",
+          "confidence": "medium",
+          "file": "src/anyio/_core/_fileio.py",
+          "function": "AsyncFile.aclose",
+          "line": 117
+        }
+      ]
+    },
+    {
+      "fix": "46b942203ea1b60904b49dd34f24e52f43f61846",
+      "buggy": "e414ce85d4adaa2e8248f20a108c2e51332cb86d",
+      "changed_functions": {
+        "src/anyio/_core/_tempfile.py": [
+          "SpooledTemporaryFile.rollover"
+        ]
+      },
+      "findings_in_changed_files": 5,
+      "hit": true,
+      "hits": [
+        {
+          "id": "f848db6de7e",
+          "rule": "cleanup-after-await",
+          "confidence": "low",
+          "file": "src/anyio/_core/_tempfile.py",
+          "function": "SpooledTemporaryFile.rollover",
+          "line": 335
+        }
+      ]
+    },
+    {
+      "fix": "a930c1af501cba92cf2640e06a392d86b5f099f2",
+      "buggy": "b69f88467e3ac59599b60f61fc5c728698ea383e",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "WorkerThread.run"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "031412dab6a92fc85b8b976a81b4f9413d21e37f",
+      "buggy": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+      "changed_functions": {
+        "src/anyio/streams/tls.py": [
+          "TLSStream._call_sslobject_method",
+          "TLSStream._flush_write_bio",
+          "TLSStream.aclose"
+        ]
+      },
+      "findings_in_changed_files": 7,
+      "hit": true,
+      "hits": [
+        {
+          "id": "f67465e022b",
+          "rule": "unshielded-cleanup-await",
+          "confidence": "medium",
+          "file": "src/anyio/streams/tls.py",
+          "function": "TLSStream.aclose",
+          "line": 245
+        },
+        {
+          "id": "f5eb6c430b8",
+          "rule": "interruptible-cleanup-method",
+          "confidence": "low",
+          "file": "src/anyio/streams/tls.py",
+          "function": "TLSStream.aclose",
+          "line": 243
+        },
+        {
+          "id": "f57d961196d",
+          "rule": "cleanup-after-await",
+          "confidence": "low",
+          "file": "src/anyio/streams/tls.py",
+          "function": "TLSStream.aclose",
+          "line": 248
+        }
+      ]
+    },
+    {
+      "fix": "5d3830d5540f08969387eefc06bb8c5a4f4157da",
+      "buggy": "f7df6827cb7814b47b7cafa704f6a09792e4f388",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "CancelScope.__enter__",
+          "CancelScope.__exit__",
+          "CancelScope.__init__"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "19e5477238d37499de42ebedf99c557848479cfb",
+      "buggy": "4666df3905af92ac02b515e0827ff9510dcba827",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "CapacityLimiter._notify_next_waiter",
+          "CapacityLimiter.acquire_on_behalf_of",
+          "CapacityLimiter.release_on_behalf_of"
+        ]
+      },
+      "findings_in_changed_files": 9,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "a87a823ccc0ffc98a9d21e6f2d55127a2a49ef6d",
+      "buggy": "e52d5fd179829feeafb4e194abd529e85c8f2494",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "SocketStream.send"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "9727dc504681e2986b5bc285de9571fb467539af",
+      "buggy": "b05fe6d160a640355c201363cab286a7d2581da8",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "CancelScope._reparent",
+          "TaskGroup._spawn",
+          "TaskGroup.start",
+          "_AsyncioTaskStatus.__init__",
+          "_AsyncioTaskStatus.started"
+        ],
+        "src/anyio/_core/_tasks.py": [
+          "TaskHandle.__init__"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "fc141a70aba3d3a7f245f2cf0286472033713e61",
+      "buggy": "a930c1af501cba92cf2640e06a392d86b5f099f2",
+      "changed_functions": {
+        "src/anyio/_core/_tempfile.py": [
+          "TemporaryDirectory.__aenter__"
+        ]
+      },
+      "findings_in_changed_files": 5,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "02d7fbe2ae1e3701a3be3f764dcda89e066c009a",
+      "buggy": "660a06d548ca72759e9d89ed722dd1ad5227afe4",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "WorkerThread.run"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "e3dff72e07ddb1607fd9d219f047ce3b19c7e828",
+      "buggy": "faa647a9b7385a1b716f0b4e51c07e18ff50db91",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "CancelScope.__init__",
+          "CancelScope.deadline"
+        ]
+      },
+      "findings_in_changed_files": 10,
+      "hit": false,
+      "hits": []
+    },
+    {
+      "fix": "b2c933cd5540b4e703d0ee204ec6b64641dd180f",
+      "buggy": "47a559ab1e1b03e51b769becdf6c76b732fdf127",
+      "changed_functions": {
+        "src/anyio/_backends/_asyncio.py": [
+          "CancelScope.__init__",
+          "CancelScope._deliver_cancellation",
+          "CancelScope._timeout",
+          "CancelScope.cancel",
+          "is_anyio_cancellation"
+        ],
+        "src/anyio/_backends/_trio.py": [
+          "CancelScope.cancel"
+        ],
+        "src/anyio/_core/_tasks.py": [
+          "CancelScope.cancel"
+        ],
+        "src/anyio/from_thread.py": [
+          "BlockingPortal._call_func",
+          "BlockingPortal._call_func.callback",
+          "BlockingPortal.stop"
+        ]
+      },
+      "findings_in_changed_files": 31,
+      "hit": false,
+      "hits": []
+    }
+  ]
+}

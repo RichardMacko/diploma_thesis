@@ -27,11 +27,19 @@ def render_review(d: dict[str, Any]) -> str:
     L = [f"TASK {d['id']}    mode: {d['mode']}    status: {d['status'].upper()}    split: {d['split']['value']} "
          f"({d['split']['reason']})", "",
          rule("1. Repository and commit"),
-         f"  {r['url']}",
-         f"  buggy revision (agent works here): {r['buggy_revision']}",
-         f"  fix revision (hidden):             {r['fix_revision']}  {r.get('fix_date') or ''}",
-         f"  fix commit message (hidden):       {r.get('fix_subject') or ''}", "",
-         rule("2. Links"),
+         f"  {r['url']}"]
+    fd = d.get("finding")
+    if fd:
+        L += [f"  scanned revision (agent works here): {r['buggy_revision']}",
+              f"  finding {fd['id']} ({fd['rule']}, confidence {fd['confidence']}):",
+              f"    {fd['file']}:{fd['line']} {fd['function']}() - {fd['statement']}",
+              f"    {fd['description']}",
+              "  exploratory task: no fix and no oracle exist", ""]
+    else:
+        L += [f"  buggy revision (agent works here): {r['buggy_revision']}",
+              f"  fix revision (hidden):             {r['fix_revision']}  {r.get('fix_date') or ''}",
+              f"  fix commit message (hidden):       {r.get('fix_subject') or ''}", ""]
+    L += [rule("2. Links"),
          f"  commit:       {d['links'].get('commit') or '-'}",
          f"  pull request: {d['links'].get('pull_request') or '-'}",
          f"  issue:        {d['links'].get('issue') or '- (no linked issue found)'}"
@@ -43,7 +51,8 @@ def render_review(d: dict[str, Any]) -> str:
         L.append(f"  alternative from {alt['source']} ([c] to use it): {alt['title'][:90]}")
     if d["description"].get("alternatives"):
         L.append("")
-    L.append("  Explanation for the reviewer (hidden from the agent):")
+    if not fd:
+        L.append("  Explanation for the reviewer (hidden from the agent):")
     for file, fns in d["explanation"]["fix_scope"].items():
         L.append(f"    fix changes {file}: {', '.join(fns) or '(module level)'}")
     if d["explanation"]["mutants"]:
@@ -58,7 +67,8 @@ def render_review(d: dict[str, Any]) -> str:
     L += ["", rule(f"4. Relevant source files (hints policy: {f['hints_policy']})")]
     for h in f["source_hints"] or ["(none)"]:
         L.append(f"  hint: {h}" + (f"   <- {f['hint_reasons'][h]}" if h in f["hint_reasons"] else ""))
-    L.append(f"  files changed by the fix (hidden): {', '.join(f['fix_source_files']) or '-'}")
+    if not fd:
+        L.append(f"  files changed by the fix (hidden): {', '.join(f['fix_source_files']) or '-'}")
     L.append(f"  regression tests: {', '.join(f['regression']) or '(none)'}   style reference: {f['style_reference'] or '-'}")
     L.append(f"  (reference tests: {f.get('reference_tests_origin')})")
     env = d["environment"]["settings"]
@@ -66,10 +76,12 @@ def render_review(d: dict[str, Any]) -> str:
           f"  environment source: {d['environment']['source']}",
           f"  executor {env.get('executor')} · image {env.get('base_image')} · install {env.get('install', 'pythonpath')} · "
           f"pytest {' '.join(env.get('pytest_args', []))}",
-          f"  oracle verification: {v['verdict']} - {v['reason']}"]
+          f"  {'environment check' if fd else 'oracle verification'}: {v['verdict']} - {v['reason']}"]
+    if v.get("baseline"):
+        L.append(f"  reference tests at the scanned revision: {v['baseline']}")
     if v.get("full_runs"):
         L.append(f"  full run of changed test modules: fixed {v['full_runs']['fixed']} | buggy {v['full_runs']['buggy']}")
-    if v.get("counts"):
+    if v.get("counts") and "fail_to_pass" in v["counts"]:
         c = v["counts"]
         L.append(f"  fail-to-pass {c['fail_to_pass']} · pass-to-pass {c['pass_to_pass']} · fail on fixed {c['fail_on_fixed']}"
                  f" · reruns {v.get('reruns')}")

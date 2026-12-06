@@ -106,3 +106,30 @@ def test_reject_and_static_files(web):
     assert {t["id"]: t["status"] for t in tasks}["toy-feat"] == "rejected"
     from asr.web.server import STATIC
     assert (STATIC / "intake.js").exists() and "intake.js" in (STATIC / "index.html").read_text(encoding="utf-8")
+
+
+def test_exploratory_scan_and_draft_from_finding(web):
+    """Phase F6 through the web API: scan, list stored scans, draft from a finding, review, approve."""
+    call, wait, toy = web
+    st, s = call("/api/intake/repos/toy/scans")
+    assert st == 200 and s == {"scans": [], "latest": None}
+    st, s = call("/api/intake/repos/toy/scan", {"rev": toy["base"]})
+    assert st == 200 and [f["rule"] for f in s["findings"]] == ["state-restore-after-await"]
+    st, listed = call("/api/intake/repos/toy/scans")
+    assert listed["latest"]["revision"] == toy["base"] and len(listed["scans"]) == 1
+    fid = s["findings"][0]["id"]
+    assert call("/api/intake/findings", {"project": "toy", "finding": "../x"})[0] == 400
+    assert call("/api/intake/repos/toy/scan", {"rev": "HEAD; rm -rf /"})[0] == 400
+    st, r = call("/api/intake/findings", {"project": "toy", "finding": fid, "rev": toy["base"], "task_id": "toy-explore"})
+    assert st == 202
+    job = wait(r["job"])
+    assert job["status"] == "done", job
+    st, d = call("/api/intake/tasks/toy-explore")
+    assert d["mode"] == "exploratory" and d["finding"]["id"] == fid and d["repository"]["fix_revision"] is None
+    assert d["verification"]["verdict"] == "environment-ok"
+    st, err = call("/api/intake/tasks/toy-explore/describe", {"source": "changelog"})
+    wait(err["job"])                                    # fix-based operations fail as a job error, not a crash
+    st, d = call("/api/intake/tasks/toy-explore/approve", {"note": "test"})
+    assert st == 200 and d["status"] == "ready", d
+    st, ready = call("/api/tasks")
+    assert "toy-explore" in [t["id"] for t in ready]

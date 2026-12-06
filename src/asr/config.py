@@ -73,7 +73,7 @@ class Task:
     # --- task lifecycle and provenance (all optional; defaults keep hand-written tasks valid) ---
     status: str = "ready"                # draft | ready | rejected  (only "ready" tasks run by default)
     mode: str = "historical"             # historical (fix in history = oracle) | exploratory (no oracle)
-    bug_source: str = "manual"           # manual | issue | changelog | model  (origin of the bug report)
+    bug_source: str = "manual"           # manual | issue | changelog | model | finding  (origin of the bug report)
     hints_policy: str = "unspecified"    # none | issue | oracle-files  (how source_hints were chosen)
 
     def metadata(self) -> dict[str, Any]:
@@ -123,7 +123,7 @@ def load_task(task: str | Path) -> Task:
 
 TASK_STATUSES = ("draft", "ready", "rejected")
 TASK_MODES = ("historical", "exploratory")
-HINTS_POLICIES = ("none", "issue", "oracle-files", "unspecified")
+HINTS_POLICIES = ("none", "issue", "oracle-files", "finding", "unspecified")
 SPLITS = ("development", "heldout")
 INSTALL_MODES = ("pythonpath", "package")
 INSTALLERS = ("pip", "uv")
