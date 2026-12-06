@@ -146,6 +146,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._static("index.html")
             if parts[0] != "api":
                 return self._static("/".join(parts))
+            if len(parts) >= 2 and parts[1] == "intake":
+                from asr.intake.service import IntakeError
+                from asr.web import intake_api
+                try:
+                    data, status = intake_api.handle_get(parts[2:], q)
+                except (IntakeError, ValueError, FileNotFoundError) as exc:
+                    data, status = {"error": str(exc)}, 400
+                return self._json(data, status)
             if parts[1:] == ["tasks"]:
                 return self._json([{**t.agent_view(), **t.metadata()} for t in list_tasks() if t.status == "ready"])
             if parts[1:] == ["skills"]:
@@ -181,6 +189,14 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
             if u.path == "/api/runs":
                 return self._json({"run_id": start_run(body)}, 201)
+            if u.path.startswith("/api/intake/"):
+                from asr.intake.service import IntakeError
+                from asr.web import intake_api
+                try:
+                    data, status = intake_api.handle_post([x for x in u.path.split("/") if x][2:], body)
+                except IntakeError as exc:
+                    data, status = {"error": str(exc)}, 400
+                return self._json(data, status)
             m = re.fullmatch(r"/api/runs/([A-Za-z0-9_.\-]+)/lessons", u.path)
             if m:
                 from asr.skills.evolution import extract_lessons
@@ -188,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "not found"}, 404)
         except (ValueError, PermissionError, FileNotFoundError) as exc:
             return self._json({"error": str(exc)}, 400)
+        except Exception as exc:  # noqa: BLE001 - always answer the page
+            return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
 
 def serve(host: str = "127.0.0.1", port: int = 8765) -> None:

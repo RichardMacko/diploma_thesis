@@ -19,7 +19,7 @@ or rejected through the same calls. The experiment pipeline (`asr run`) is ident
 Historical tasks will also be used to *measure* the exploratory scanner: scanning a revision
 before a series of known fixes shows how many of those later-fixed locations it finds.
 
-## Workflow (terminal; the web UI will call the same `asr.intake.service` functions)
+## Workflow (terminal or web UI; both call the same `asr.intake.service` functions)
 
 ```bash
 asr repo add https://github.com/agronholm/anyio.git --split development   # mirror + detected environment
@@ -162,6 +162,24 @@ Limitation: the check is lexical. If the buggy file already uses the fix's vocab
 method), a description such as "shield the cleanup" is *not* flagged. The model-based check
 (F3, above) covers meaning; the human reviewer remains responsible.
 
+## Web wizard (phase F5)
+
+`asr web` -> **Intake** (`http://127.0.0.1:8765/#/intake`). The pages call `/api/intake/...`
+(`asr/web/intake_api.py`), a thin layer over `asr.intake.service`, so the terminal and the web UI
+see the same tasks, run the same checks and write the same records.
+
+| Page | Content |
+|---|---|
+| Intake | register a repository (URL, default split, detection, accepted blockers); repositories; drafts / ready / rejected tasks; background jobs |
+| Repository | detected environment of any revision (profile, blockers, warnings); mining with score reasons; "verify oracle and create draft" with description source, model, hints policy, split |
+| Job | live log of a long operation (cloning, Docker verification, model calls) and a link to its result |
+| Review | the seven review sections. Curator-only data (fix commit, PR/issue links, hidden tests, files changed by the fix) is shown in dashed boxes marked *curator only*. Draft editing: title/report, hints, split; switch to an alternative description; regenerate from issue/changelog/model; run the model-based leakage check. Approve (leakage warnings need an explicit checkbox) or reject with a reason. |
+
+Long operations run as background jobs inside the server process (jobs are kept in memory; the
+records they write are on disk as usual). The server binds to 127.0.0.1; every input is
+validated (project/task/commit patterns, https/git URLs only, provider whitelist). The experiment
+monitor still lists and starts only approved (`ready`) tasks.
+
 ## End-to-end validation (phase F4)
 
 Two tasks were created entirely by intake (`asr task create` -> curator review -> `asr task
@@ -220,5 +238,5 @@ never overwrites a task or oracle it did not create, nor an approved task.
 | F2 | profile + installation (`uv` in Docker, date-bounded dependencies, package install, blockers) | done |
 | F3 | GitHub issue/PR/changelog retrieval, model-based description + leakage check | done |
 | F4 | end-to-end runs on intake tasks (anyio, httpcore) | done |
-| F5 | web UI wizard over `asr.intake.service` | planned |
+| F5 | web UI wizard over `asr.intake.service` | done |
 | F6 | exploratory mode (scan, findings, confirmed/unconfirmed outcomes) | planned |

@@ -45,7 +45,7 @@ def test_task_agent_view_has_no_fix_information(tmp_path):
 
 def test_intake_package_is_curator_side_only():
     """asr.intake reads fixes; nothing except the CLI/web front-ends may import it."""
-    allowed = {"cli.py", "web/server.py"}
+    allowed = {"cli.py", "web/server.py", "web/intake_api.py"}
     for f in SRC.rglob("*.py"):
         rel = f.relative_to(SRC).as_posix()
         if rel.startswith("intake/") or rel in allowed:

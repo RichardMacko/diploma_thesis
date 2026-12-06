@@ -236,8 +236,8 @@ function route() {
   clearTimeout(timer);
   const h = location.hash.replace(/^#/, "") || "/";
   const m = h.match(/^\/run\/([A-Za-z0-9_.\-]+)$/);
-  (m ? viewRun(m[1]) : h === "/skills" ? viewSkills() : h === "/knowledge" ? viewKnowledge() : viewDashboard())
+  (m ? viewRun(m[1]) : h.startsWith("/intake") ? viewIntake(h) : h === "/skills" ? viewSkills() : h === "/knowledge" ? viewKnowledge() : viewDashboard())
     .catch(e => app.innerHTML = `<p class="notice">${esc(e.message)}</p>`);
 }
 window.addEventListener("hashchange", route);
-route();
+window.addEventListener("DOMContentLoaded", route);   // intake.js (loaded after this file) defines viewIntake

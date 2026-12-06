@@ -41,6 +41,9 @@ asr task create <project> --commit <sha>           # verify the oracle, describe
 asr task review <task-id>                          # interactive review and approval
 ```
 
+The same workflow is available in the web UI (`asr web` -> Intake): repository registration,
+candidate mining, draft creation, review and approval.
+
 Other commands: `asr run --replay <run-id>` (re-execute with recorded model responses),
 `asr run --disable-stage improve|strategy`, `--disable-skill <name>`, `--skill name=version`,
 `--provider anthropic --model claude-opus-5-5` (needs `pip install -e .[anthropic]` and
