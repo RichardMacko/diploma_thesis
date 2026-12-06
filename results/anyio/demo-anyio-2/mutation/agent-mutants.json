@@ -1,0 +1,97 @@
+[
+  {
+    "id": "M01",
+    "operator": "remove-shield",
+    "file": "src/anyio/_core/_tempfile.py",
+    "line": 514,
+    "function": "TemporaryDirectory.__aexit__",
+    "description": "CancelScope(shield=True) -> shield=False",
+    "original": "True",
+    "replacement": "False",
+    "start": [
+      514,
+      36
+    ],
+    "end": [
+      514,
+      40
+    ],
+    "sha": "ae5840258faf"
+  },
+  {
+    "id": "M02",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_core/_tempfile.py",
+    "line": 515,
+    "function": "TemporaryDirectory.__aexit__",
+    "description": "removed cleanup call `to_thread.run_sync(self._tempdir.__exit__, exc_type, exc_value, traceback)`",
+    "original": "await to_thread.run_sync(\n                    self._tempdir.__exit__, exc_type, exc_value, traceback\n                )",
+    "replacement": "pass",
+    "start": [
+      515,
+      16
+    ],
+    "end": [
+      517,
+      17
+    ],
+    "sha": "2bfe3397ec39"
+  },
+  {
+    "id": "M03",
+    "operator": "remove-shield",
+    "file": "src/anyio/_core/_tempfile.py",
+    "line": 521,
+    "function": "TemporaryDirectory.cleanup",
+    "description": "CancelScope(shield=True) -> shield=False",
+    "original": "True",
+    "replacement": "False",
+    "start": [
+      521,
+      36
+    ],
+    "end": [
+      521,
+      40
+    ],
+    "sha": "926e6bca0f86"
+  },
+  {
+    "id": "M04",
+    "operator": "drop-cleanup-call",
+    "file": "src/anyio/_core/_tempfile.py",
+    "line": 522,
+    "function": "TemporaryDirectory.cleanup",
+    "description": "removed cleanup call `to_thread.run_sync(self._tempdir.cleanup)`",
+    "original": "await to_thread.run_sync(self._tempdir.cleanup)",
+    "replacement": "pass",
+    "start": [
+      522,
+      16
+    ],
+    "end": [
+      522,
+      63
+    ],
+    "sha": "bff84cf021fb"
+  },
+  {
+    "id": "M05",
+    "operator": "drop-cancel-checkpoint",
+    "file": "src/anyio/_core/_tempfile.py",
+    "line": 524,
+    "function": "TemporaryDirectory.cleanup",
+    "description": "removed `await checkpoint_if_cancelled()`",
+    "original": "await checkpoint_if_cancelled()",
+    "replacement": "pass",
+    "start": [
+      524,
+      12
+    ],
+    "end": [
+      524,
+      43
+    ],
+    "sha": "cbe8b51e2d4e"
+  }
+]

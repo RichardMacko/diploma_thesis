@@ -1,0 +1,643 @@
+{
+  "project": "anyio",
+  "created": "2026-12-06T17:39:02+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "fc829d17a3d4dc51b429df545c9a7b02f760c766",
+    "uncommitted_changes": true
+  },
+  "environment_source": "task:anyio-tempdir-cleanup-cancel",
+  "reruns": 3,
+  "mining": {
+    "ref": "HEAD",
+    "head": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+    "since": "2025-06-01",
+    "until": null,
+    "commits_scanned": 330,
+    "change_source_and_tests": 127,
+    "interruption_vocabulary": 31,
+    "candidates": 31,
+    "min_interruption_score": 2.0
+  },
+  "verified_candidates": 31,
+  "verdicts": {
+    "verified": 15,
+    "environment-failure": 15,
+    "verified-with-warnings": 1
+  },
+  "results": [
+    {
+      "sha": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+      "date": "2026-10-17T20:51:44+02:00",
+      "subject": "Shield TemporaryDirectory.cleanup() from cancellation (#1316)",
+      "score": 12.0,
+      "mutants": {
+        "remove-shield": 1,
+        "drop-cleanup-call": 1,
+        "drop-cancel-checkpoint": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 96,
+        "fail_to_pass": 4,
+        "pass_to_pass": 92,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": [
+        "anyio-623a480",
+        "anyio-tempdir-cleanup-cancel"
+      ]
+    },
+    {
+      "sha": "623a4806211aec456674d6943479993eb275569e",
+      "date": "2026-10-15T23:01:44+01:00",
+      "subject": "Fixed socket aclose() delayed close, missing checkpoint and Windows hang (#1289)",
+      "score": 11.0,
+      "mutants": {
+        "drop-cancel-checkpoint": 14,
+        "drop-cleanup-call": 6,
+        "delete-finally-body": 2
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (timeout); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": [],
+      "reverified": {
+        "at": "2026-12-06T18:25:03+00:00",
+        "previous": {
+          "verdict": "rejected",
+          "reason": "no-fail-to-pass: no test passes on the fix and fails on the buggy revision",
+          "counts": {
+            "tests_in_changed_modules": 1535,
+            "fail_to_pass": 0,
+            "pass_to_pass": 0,
+            "fail_on_fixed": 258,
+            "skipped_on_fixed": 2
+          }
+        },
+        "why": "re-verified with the corrected buggy-timeout classification (inconclusive verdict)"
+      }
+    },
+    {
+      "sha": "033fc52b8fa8e90c5d0ef24b10b3860e974a6265",
+      "date": "2026-09-01T02:10:54+02:00",
+      "subject": "Shield TemporaryDirectory cleanup from cancellation (#1304)",
+      "score": 11.0,
+      "mutants": {
+        "remove-shield": 1,
+        "drop-cleanup-call": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_tempfile.py::TestTemporaryDirectory::test_exit_with_cancellation"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 72,
+        "fail_to_pass": 4,
+        "pass_to_pass": 68,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+      "date": "2026-10-11T02:02:37+05:30",
+      "subject": "Fix connect_tcp() leaking a connected socket on outer cancellation (#1367)",
+      "score": 10.0,
+      "mutants": {
+        "narrow-base-exception": 2,
+        "drop-cleanup-call": 2,
+        "swallow-cancellation": 2,
+        "delete-finally-body": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 1349,
+        "fail_to_pass": 10,
+        "pass_to_pass": 1131,
+        "fail_on_fixed": 208,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "ecd9b2aa94e69b9683169e2cd51dc3eb844c1478",
+      "date": "2026-09-28T04:20:42+08:00",
+      "subject": "Shield file stream cleanup from cancellation (#1318)",
+      "score": 9.5,
+      "mutants": {
+        "remove-shield": 1,
+        "drop-cleanup-call": 1,
+        "drop-cancel-checkpoint": 1
+      },
+      "verdict": "verified",
+      "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel",
+        "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 56,
+        "fail_to_pass": 8,
+        "pass_to_pass": 48,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "51725067e46f39cced7686bc670997ba8b5a7fa9",
+      "date": "2026-09-07T22:35:58+03:00",
+      "subject": "Added cancel shielding to AsyncFile.aclose() (#1314)",
+      "score": 9.0,
+      "mutants": {
+        "remove-shield": 1,
+        "drop-cleanup-call": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_fileio.py::TestAsyncFile::test_shielded_aclose"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 453,
+        "fail_to_pass": 4,
+        "pass_to_pass": 362,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 87
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "46b942203ea1b60904b49dd34f24e52f43f61846",
+      "date": "2026-10-15T06:54:30+08:00",
+      "subject": "Shield spooled temporary file rollover from cancellation (#1404)",
+      "score": 8.5,
+      "mutants": {
+        "drop-cancel-checkpoint": 1,
+        "remove-shield": 1,
+        "drop-cleanup-call": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_tempfile.py::TestSpooledTemporaryFile::test_cancelled_during_rollover"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 92,
+        "fail_to_pass": 4,
+        "pass_to_pass": 88,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "f8b9f011e548c2c1c3e9abb0287bb1048ab3dca8",
+      "date": "2026-06-15T14:53:43-07:00",
+      "subject": "Fixed asyncio lock waiter deadlocks after cancellation (#1145)",
+      "score": 8.5,
+      "mutants": {
+        "drop-cancel-checkpoint": 4,
+        "drop-cleanup-call": 6,
+        "swallow-cancellation": 4
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "6f122abdc6f6b166c6b6ac27d36d55cdf8fa08e8",
+      "date": "2026-03-24T04:03:02-07:00",
+      "subject": "Fixed cancellation exceptions leaking from a `CancelScope` on asyncio when they are in a group with non-cancellation exceptions (#1092)",
+      "score": 8.5,
+      "mutants": {
+        "drop-cleanup-call": 2,
+        "delete-finally-body": 2
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "a930c1af501cba92cf2640e06a392d86b5f099f2",
+      "date": "2026-10-10T04:24:37-07:00",
+      "subject": "Fix asyncio worker-thread leaks on cancellation (#1352)",
+      "score": 8.0,
+      "mutants": {
+        "narrow-base-exception": 1,
+        "delete-finally-body": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_to_thread.py::test_asyncio_worker_reused_after_cancelled_call"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 69,
+        "fail_to_pass": 3,
+        "pass_to_pass": 66,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "97827b0f65626dee0b9d86575f90c4deef58458b",
+      "date": "2026-08-11T00:02:10+02:00",
+      "subject": "Fixed UNIX socket close race with cancelled I/O (#1269)",
+      "score": 8.0,
+      "mutants": {
+        "drop-cleanup-call": 1
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "9369d80b9e8292f2a892a9d5c73923c6a28aa08c",
+      "date": "2026-03-24T14:10:16+02:00",
+      "subject": "Fixed Condition.wait() not handing over notification when cancelled",
+      "score": 7.0,
+      "mutants": {
+        "drop-cancel-checkpoint": 1,
+        "drop-cleanup-call": 2,
+        "narrow-base-exception": 1,
+        "swallow-cancellation": 1,
+        "delete-finally-body": 1,
+        "remove-shield": 1
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "031412dab6a92fc85b8b976a81b4f9413d21e37f",
+      "date": "2026-10-10T14:27:33-07:00",
+      "subject": "Mark TLS streams broken after a cancelled send (#1386)",
+      "score": 6.5,
+      "mutants": {
+        "narrow-base-exception": 2,
+        "swallow-cancellation": 2,
+        "drop-cleanup-call": 2
+      },
+      "verdict": "verified",
+      "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/streams/test_tls.py::TestTLSStream::test_cancelled_send_breaks_stream",
+        "tests/streams/test_tls.py::TestTLSStream::test_unicode_hostname_idna2008"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 84,
+        "fail_to_pass": 5,
+        "pass_to_pass": 79,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "5d3830d5540f08969387eefc06bb8c5a4f4157da",
+      "date": "2026-09-26T05:25:21-07:00",
+      "subject": "Fix `CancelScope` swallowing a concurrent native `Task.cancel()` on asyncio (#1330)",
+      "score": 6.5,
+      "mutants": {
+        "drop-cleanup-call": 3,
+        "delete-finally-body": 2
+      },
+      "verdict": "verified",
+      "reason": "3 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_taskgroups.py::TestUncancel::test_native_cancel_after_scope_cancel_same_cycle",
+        "tests/test_taskgroups.py::TestUncancel::test_native_cancel_after_scope_cancel_same_cycle_group",
+        "tests/test_taskgroups.py::TestUncancel::test_native_cancel_after_scope_cancel_task_cancelled"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 563,
+        "fail_to_pass": 9,
+        "pass_to_pass": 540,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 14
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "7a61227120daa1a050c18f4994c6261a1a0b0776",
+      "date": "2026-05-27T21:34:06+05:30",
+      "subject": "Fixed BlockingPortal tasks not getting cancelled after stop() (#1152)",
+      "score": 6.5,
+      "mutants": {
+        "narrow-base-exception": 1,
+        "swallow-cancellation": 1,
+        "delete-finally-body": 1
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "f821c3712a7eb208b17d04f2df9f0168366ead3b",
+      "date": "2026-05-03T22:13:15+02:00",
+      "subject": "Fixed test resumption after KeyboardInterrupt in asyncio backend (#1121)",
+      "score": 6.5,
+      "mutants": {
+        "narrow-base-exception": 1,
+        "drop-cleanup-call": 1,
+        "delete-finally-body": 1,
+        "swallow-cancellation": 1
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "19e5477238d37499de42ebedf99c557848479cfb",
+      "date": "2025-07-24T09:21:05+02:00",
+      "subject": "Fixed a cancellation edge case for asyncio CapacityLimiter (#952)",
+      "score": 6.5,
+      "mutants": {
+        "drop-cancel-checkpoint": 2,
+        "narrow-base-exception": 2,
+        "swallow-cancellation": 2,
+        "drop-cleanup-call": 2
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 219,
+        "fail_to_pass": 3,
+        "pass_to_pass": 215,
+        "fail_on_fixed": 1,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "a87a823ccc0ffc98a9d21e6f2d55127a2a49ef6d",
+      "date": "2026-09-13T20:08:18+01:00",
+      "subject": "Fix SocketStream.send() writing to a paused transport after a cancelled send (#1299)",
+      "score": 6.0,
+      "mutants": {
+        "drop-cancel-checkpoint": 2
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_sockets.py::TestTCPStream::test_cancelled_send_does_not_send_the_next_one"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 1285,
+        "fail_to_pass": 6,
+        "pass_to_pass": 1071,
+        "fail_on_fixed": 208,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "9727dc504681e2986b5bc285de9571fb467539af",
+      "date": "2026-08-30T11:35:03+02:00",
+      "subject": "Fixed start inconsistencies between trio and asyncio (#1198)",
+      "score": 6.0,
+      "mutants": {
+        "drop-cleanup-call": 3,
+        "narrow-base-exception": 2,
+        "swallow-cancellation": 2,
+        "remove-shield": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_taskgroups.py::test_start_not_cancelled_before_started_by_tg"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 558,
+        "fail_to_pass": 3,
+        "pass_to_pass": 541,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 14
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "4dfe21a65397a46014d787ebff75f140be9345d3",
+      "date": "2026-04-15T05:58:21+08:00",
+      "subject": "fix: prevent TaskGroup re-entry with clear RuntimeError (#1110)",
+      "score": 6.0,
+      "mutants": {
+        "drop-cancel-checkpoint": 1,
+        "narrow-base-exception": 1,
+        "swallow-cancellation": 1,
+        "delete-finally-body": 1
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "f1b7301c8264b0d2e8d24a5788fd29e93dea4040",
+      "date": "2026-07-08T21:15:48+03:00",
+      "subject": "Fixed stderr writes in a worker subprocess causing a deadlock (#1207)",
+      "score": 5.5,
+      "mutants": {
+        "narrow-base-exception": 4
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "28b3694a792d459f276eff5799ec920cacc0fff9",
+      "date": "2026-05-17T18:19:48+02:00",
+      "subject": "Fix UDPSocket.aclose() returning before FD release on asyncio backend (#1147)",
+      "score": 5.5,
+      "mutants": {
+        "drop-cleanup-call": 2
+      },
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "fc141a70aba3d3a7f245f2cf0286472033713e61",
+      "date": "2026-10-10T19:52:53+08:00",
+      "subject": "Avoid cancellation checkpoint after temporary directory creation (#1403)",
+      "score": 5.0,
+      "mutants": {},
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_tempfile.py::TestTemporaryDirectory::test_cancellation_during_creation"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 84,
+        "fail_to_pass": 4,
+        "pass_to_pass": 80,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "02d7fbe2ae1e3701a3be3f764dcda89e066c009a",
+      "date": "2026-08-23T18:56:11+08:00",
+      "subject": "Fixed worker result race with closed event loop (#1279)",
+      "score": 5.0,
+      "mutants": {
+        "narrow-base-exception": 1,
+        "delete-finally-body": 1
+      },
+      "verdict": "verified",
+      "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_to_thread.py::test_asyncio_worker_thread_loop_closed_during_result_report"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 66,
+        "fail_to_pass": 1,
+        "pass_to_pass": 65,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 0
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "dbba29d1ade7936f18fb71ba24aa92978673482a",
+      "date": "2026-07-12T23:12:02+03:00",
+      "subject": "Fixed 100% CPU spin on cancel scope misuse (#1217)",
+      "score": 5.0,
+      "mutants": {},
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "e3dff72e07ddb1607fd9d219f047ce3b19c7e828",
+      "date": "2026-10-05T20:15:21+02:00",
+      "subject": "Reject NaN deadlines on asyncio to match Trio (#1317)",
+      "score": 4.5,
+      "mutants": {},
+      "verdict": "verified",
+      "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+      "hidden_tests": [
+        "tests/test_taskgroups.py::test_nan_deadline_rejected",
+        "tests/test_taskgroups.py::test_nan_deadline_setter_rejected"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 571,
+        "fail_to_pass": 6,
+        "pass_to_pass": 551,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 14
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "b2c933cd5540b4e703d0ee204ec6b64641dd180f",
+      "date": "2025-09-14T14:32:55+03:00",
+      "subject": "Added support for cancellation reasons (#975)",
+      "score": 4.5,
+      "mutants": {
+        "narrow-base-exception": 1,
+        "swallow-cancellation": 1,
+        "delete-finally-body": 1
+      },
+      "verdict": "verified-with-warnings",
+      "reason": "1 hidden test(s) verified; 4 other fail-to-pass test(s) fail on buggy only because of API changes (excluded)",
+      "hidden_tests": [
+        "tests/test_taskgroups.py::test_fail_after"
+      ],
+      "counts": {
+        "tests_in_changed_modules": 393,
+        "fail_to_pass": 10,
+        "pass_to_pass": 375,
+        "fail_on_fixed": 0,
+        "skipped_on_fixed": 8
+      },
+      "covered_by": []
+    },
+    {
+      "sha": "142dbccc97e8e09f6dee4f0d243834ee5c4632a5",
+      "date": "2026-05-27T08:42:47+02:00",
+      "subject": "Fixed Trio backend hangs when dynamically accessing async fixture via getfixturevalue (#1149)",
+      "score": 4.0,
+      "mutants": {},
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "3e540f16c8c30cd59f3b548095dc9173eaacebfd",
+      "date": "2026-04-14T01:34:54+03:00",
+      "subject": "Updated the cancel message in check_cancelled() (#1114)",
+      "score": 4.0,
+      "mutants": {},
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "88eefd5be53a73f8746ae4a01798a128d4b46e5d",
+      "date": "2026-05-24T16:36:59+03:00",
+      "subject": "Added the TaskGroup.cancel() method (#1154)",
+      "score": 3.0,
+      "mutants": {},
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    },
+    {
+      "sha": "1a2049189afc05e3d129f2be61dc201626fa6f2f",
+      "date": "2026-07-20T11:28:21-07:00",
+      "subject": "Added the \"reason\" parameter to explain timeouts in fail_after/fail_at (#1227)",
+      "score": 2.0,
+      "mutants": {},
+      "verdict": "environment-failure",
+      "reason": "the changed test modules do not run on the FIXED revision (collection-error); environment or test configuration problem",
+      "hidden_tests": [],
+      "counts": null,
+      "covered_by": []
+    }
+  ]
+}

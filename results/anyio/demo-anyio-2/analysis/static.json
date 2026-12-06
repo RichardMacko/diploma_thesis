@@ -1,0 +1,68 @@
+{
+  "framework_imports": {
+    "asyncio": 7,
+    "anyio": 5,
+    "trio": 6
+  },
+  "test_infrastructure": [
+    "anyio pytest plugin (tests parametrised over anyio_backend)",
+    "pytest-timeout configured"
+  ],
+  "mentioned_identifiers": [
+    "anyio.TemporaryDirectory",
+    "cleanup",
+    "TemporaryDirectory.cleanup",
+    "When",
+    "TemporaryDirectory",
+    "Leaving",
+    "Expected",
+    "td.cleanup"
+  ],
+  "definition_locations": [
+    {
+      "identifier": "anyio.TemporaryDirectory",
+      "file": "src/anyio/_core/_tempfile.py",
+      "line": 460
+    },
+    {
+      "identifier": "TemporaryDirectory.cleanup",
+      "file": "src/anyio/_core/_tempfile.py",
+      "line": 519
+    },
+    {
+      "identifier": "TemporaryDirectory",
+      "file": "src/anyio/_core/_tempfile.py",
+      "line": 460
+    }
+  ],
+  "candidate_files": [
+    "src/anyio/_core/_tempfile.py"
+  ],
+  "interruption_facts": [
+    "src/anyio/_core/_tempfile.py :: TemporaryDirectory.__aenter__: 1 await point(s): `await to_thread.run_sync(lambda: tempfile.TemporaryDirectory(**params))`, no shielded await",
+    "src/anyio/_core/_tempfile.py :: TemporaryDirectory.__aexit__: 1 await point(s): `await to_thread.run_sync(self._tempdir.__exit__, exc_type, exc_value, traceb` (shielded)",
+    "src/anyio/_core/_tempfile.py :: TemporaryDirectory.cleanup: 1 await point(s): `await to_thread.run_sync(self._tempdir.cleanup)`, no shielded await"
+  ],
+  "features": {
+    "frameworks": [
+      "anyio",
+      "asyncio",
+      "trio"
+    ],
+    "keywords": [
+      "cancel",
+      "cancelled",
+      "cleanup",
+      "directory"
+    ],
+    "resources": [
+      "directory",
+      "task"
+    ],
+    "interruption_types": [
+      "cancellation"
+    ]
+  },
+  "source_file_count": 46,
+  "test_file_count": 32
+}

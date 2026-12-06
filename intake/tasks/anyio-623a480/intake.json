@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "id": "anyio-623a480",
+  "mode": "historical",
+  "status": "rejected",
+  "created": "2026-12-06T17:46:28+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "fc829d17a3d4dc51b429df545c9a7b02f760c766",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-06T17:46:28+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "rejected",
+      "at": "2026-12-06T17:56:11+00:00",
+      "note": "duplicate of anyio-tempdir-cleanup-cancel (same fix f6a15f6); created only to validate the intake pipeline, kept as evidence"
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+    "parent": "623a4806211aec456674d6943479993eb275569e",
+    "details": {
+      "subject": "Shield TemporaryDirectory.cleanup() from cancellation (#1316)",
+      "date": "2026-10-17T20:51:44+02:00",
+      "pr": 1316,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+      "pr_url": "https://github.com/agronholm/anyio/pull/1316"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.12-slim",
+      "pip": [
+        "idna>=2.8",
+        "typing_extensions>=4.5",
+        "trio>=0.32",
+        "pytest>=9.0",
+        "pytest-mock",
+        "pytest-timeout",
+        "hypothesis>=4.18.2",
+        "psutil>=5.9",
+        "trustme>=1.0",
+        "truststore>=0.9.1",
+        "blockbuster>=1.5.23",
+        "uvloop>=0.22.1",
+        "exceptiongroup>=1.0.2"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 300,
+      "per_test_timeout": 30
+    },
+    "environment_source": "task:anyio-tempdir-cleanup-cancel",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+    "buggy_revision": "623a4806211aec456674d6943479993eb275569e",
+    "started": "2026-12-06T17:45:39+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.12-slim",
+      "pip": [
+        "idna>=2.8",
+        "typing_extensions>=4.5",
+        "trio>=0.32",
+        "pytest>=9.0",
+        "pytest-mock",
+        "pytest-timeout",
+        "hypothesis>=4.18.2",
+        "psutil>=5.9",
+        "trustme>=1.0",
+        "truststore>=0.9.1",
+        "blockbuster>=1.5.23",
+        "uvloop>=0.22.1",
+        "exceptiongroup>=1.0.2"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 300,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath"
+    },
+    "changed_files": [
+      {
+        "status": "A",
+        "old": null,
+        "new": "changelog.d/1316.fixed.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/_core/_tempfile.py",
+        "new": "src/anyio/_core/_tempfile.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/test_tempfile.py",
+        "new": "tests/test_tempfile.py"
+      }
+    ],
+    "test_modules": [
+      "tests/test_tempfile.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/_core/_tempfile.py"
+    ],
+    "fix_scope": {
+      "src/anyio/_core/_tempfile.py": [
+        "TemporaryDirectory.cleanup"
+      ]
+    },
+    "mutants": {
+      "remove-shield": 1,
+      "drop-cleanup-call": 1,
+      "drop-cancel-checkpoint": 1
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/f6a15f617a2f/executions",
+    "transplanted": [
+      "tests/test_tempfile.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:cc45a4b8df96",
+      "image_id": "sha256:8c10beb89869373962e9db995e3346de070770a1655127f0368f515604f7a0c9",
+      "built_now": false,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (96 passed) in 15.1s",
+      "buggy": "fail (4 failed, 92 passed) in 14.4s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 96,
+      "fail_to_pass": 4,
+      "pass_to_pass": 92,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert not True"
+      },
+      {
+        "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert not True"
+      },
+      {
+        "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert not True"
+      },
+      {
+        "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert not True"
+      }
+    ],
+    "hidden_tests": [
+      "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/test_tempfile.py"
+    ],
+    "verdict": "verified",
+    "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-06T17:46:26+00:00"
+  },
+  "covered_by": [
+    "anyio-tempdir-cleanup-cancel"
+  ],
+  "decisions": {
+    "title": "TemporaryDirectory.cleanup() leaves the directory behind when the calling task is already cancelled",
+    "report": "When `await td.cleanup()` is called on an `anyio.TemporaryDirectory` from code whose cancel scope\nhas already been cancelled (for example from a `finally:` block or a shutdown path of a task that\nis being cancelled), the temporary directory is left on disk.\n\nLeaving the `async with TemporaryDirectory()` block under the same conditions does remove the\ndirectory, so the explicit `cleanup()` method behaves differently from the context manager.\n\nExpected: calling `cleanup()` removes the temporary directory even if the calling task has been\ncancelled.",
+    "bug_source": "manual",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/_core/_tempfile.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/_core/_tempfile.py": "defines TemporaryDirectory (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/test_tempfile.py"
+    ],
+    "style_reference": "tests/test_tempfile.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/_core/_tempfile.py"
+    ],
+    "added_identifiers": []
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "source_hints",
+        "message": "all hints are files the fix changed (expected if the bug report names them)"
+      }
+    ]
+  }
+}

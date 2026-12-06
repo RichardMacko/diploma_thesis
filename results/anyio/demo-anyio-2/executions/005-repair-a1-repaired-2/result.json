@@ -1,0 +1,201 @@
+{
+  "label": "repair-a1-repaired#2",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.217
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.281
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.16
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.267
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.167
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.01
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.228
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.231
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.165
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.124
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.12
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.113
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.162
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 6.11,
+  "output_tail": "........................                                                 [100%]\n24 passed in 4.01s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\executions\\005-repair-a1-repaired-2",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "passed": 24
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

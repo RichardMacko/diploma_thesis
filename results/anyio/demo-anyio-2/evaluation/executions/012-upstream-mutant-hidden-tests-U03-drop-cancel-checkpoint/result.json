@@ -1,0 +1,61 @@
+{
+  "label": "upstream-mutant-hidden-tests-U03-drop-cancel-checkpoint",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE CancelledError\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError",
+      "seconds": 0.24
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE CancelledError\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError",
+      "seconds": 0.252
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE CancelledError\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError",
+      "seconds": 0.171
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "Failed: DID NOT RAISE Cancelled\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE Cancelled",
+      "seconds": 0.007
+    }
+  ],
+  "seconds": 4.25,
+  "output_tail": "FFFF                                                                     [100%]\n=================================== FAILURES ===================================\n____ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio] _____\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError\n_ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio+uvloop] _\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError\n_ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio+eager] __\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE CancelledError\n______ TestTemporaryDirectory.test_cleanup_method_with_cancellation[trio] ______\ntests/test_tempfile.py:259: in test_cleanup_method_with_cancellation\n    with pytest.raises(get_cancelled_exc_class()):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE Cancelled\n=========================== short test summary info ============================\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]\n4 failed in 2.17s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\evaluation\\executions\\012-upstream-mutant-hidden-tests-U03-drop-cancel-checkpoint",
+  "selection": [
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "counts": {
+    "failed": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "executor": "docker"
+}

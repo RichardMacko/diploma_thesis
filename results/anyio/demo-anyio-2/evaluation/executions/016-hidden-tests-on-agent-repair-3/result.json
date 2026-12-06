@@ -1,0 +1,61 @@
+{
+  "label": "hidden-tests-on-agent-repair#3",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.211
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.226
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.181
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.009
+    }
+  ],
+  "seconds": 3.83,
+  "output_tail": "....                                                                     [100%]\n4 passed in 1.56s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\evaluation\\executions\\016-hidden-tests-on-agent-repair-3",
+  "selection": [
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "counts": {
+    "passed": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "executor": "docker"
+}

@@ -1,0 +1,19 @@
+[invariants.resource-released]
+description = "Every resource acquired by the operation is released on every exit path."
+examples = ["assert not tmp_path.exists()", "assert pool.size == pool.max_size", "assert not lock.locked()"]
+
+[invariants.cancellation-propagated]
+description = "A cancellation (or timeout) requested by the caller is observed by the caller."
+examples = ["with pytest.raises(get_cancelled_exc_class()): ...", "assert scope.cancelled_caught"]
+
+[invariants.state-consistent]
+description = "After the interruption the object is either fully usable or clearly closed."
+examples = ["await conn.execute('select 1')  # reusable", "assert stream.closed"]
+
+[invariants.original-exception-preserved]
+description = "The exception that interrupted the operation reaches the caller unchanged."
+examples = ["with pytest.raises(OSError, match='boom'): ..."]
+
+[invariants.no-hang]
+description = "The operation and later operations finish in bounded time."
+examples = ["with fail_after(5): await op()"]

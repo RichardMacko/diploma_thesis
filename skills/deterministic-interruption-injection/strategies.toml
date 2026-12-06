@@ -1,0 +1,67 @@
+# Test strategies: the engine pre-selects candidates by trigger/framework, the model chooses.
+
+[strategies.pre-cancelled-scope]
+summary = "Cancel the enclosing scope before invoking the operation; first checkpoint raises."
+triggers = ["cancellation"]
+timing = ["before", "during-cleanup"]
+frameworks = ["anyio", "trio", "asyncio"]
+determinism = "high"
+template = """
+with CancelScope() as scope:
+    scope.cancel()
+    with pytest.raises(get_cancelled_exc_class()):
+        await <operation>()
+assert <resource invariant>
+"""
+
+[strategies.cancel-at-await-point]
+summary = "Block the operation at a controlled await (Event), cancel from the test, then release."
+triggers = ["cancellation"]
+timing = ["during", "during-cleanup"]
+frameworks = ["anyio", "trio", "asyncio"]
+determinism = "medium"
+template = """
+async with create_task_group() as tg:
+    tg.start_soon(run_operation_until_blocked)
+    await wait_all_tasks_blocked()
+    tg.cancel_scope.cancel()
+assert <resource invariant>
+"""
+
+[strategies.timeout-expiry]
+summary = "Run the operation under an already-expired deadline (move_on_after(0) / fail_after(0))."
+triggers = ["timeout", "cancellation"]
+timing = ["before", "during"]
+frameworks = ["anyio", "trio", "asyncio"]
+determinism = "high"
+template = """
+with move_on_after(0):
+    await <operation>()
+assert <resource invariant>
+"""
+
+[strategies.exception-injection]
+summary = "Make an inner I/O call raise (monkeypatch); check original error surfaces and cleanup ran."
+triggers = ["exception", "disconnect"]
+timing = ["during", "during-cleanup"]
+frameworks = ["anyio", "trio", "asyncio"]
+determinism = "high"
+template = """
+monkeypatch.setattr(<target>, <attr>, raising_stub)
+with pytest.raises(<OriginalError>):
+    await <operation>()
+assert <resource invariant>
+"""
+
+[strategies.early-close]
+summary = "Consume part of a stream/generator and close it early; check resources are released."
+triggers = ["early-close"]
+timing = ["during"]
+frameworks = ["anyio", "trio", "asyncio"]
+determinism = "high"
+template = """
+agen = <operation>()
+await agen.__anext__()
+await agen.aclose()
+assert <resource invariant>
+"""

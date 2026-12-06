@@ -1,0 +1,677 @@
+{
+  "label": "regression-repaired",
+  "status": "pass",
+  "returncode": 0,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryFile::test_temporary_file[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.314
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryFile::test_temporary_file[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.291
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryFile::test_temporary_file[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.204
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryFile::test_temporary_file[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_named_temporary_file[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.207
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_named_temporary_file[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.257
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_named_temporary_file[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_named_temporary_file[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_exception_handling[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.151
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_exception_handling[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.235
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_exception_handling[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.147
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestNamedTemporaryFile::test_exception_handling[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_cancelled_during_rollover[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.298
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_cancelled_during_rollover[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.412
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_cancelled_during_rollover[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.283
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_cancelled_during_rollover[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.077
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio+uvloop-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.206
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio+uvloop-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.162
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio+eager-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.079
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[asyncio+eager-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.082
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[trio-False]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_default_max_size_no_rollover[trio-True]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writewithout_rolled[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writewithout_rolled[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.232
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writewithout_rolled[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.19
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writewithout_rolled[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writelines[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.18
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writelines[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.238
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writelines[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.177
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_writelines[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_rollover_preserves_position[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.241
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_rollover_preserves_position[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.366
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_rollover_preserves_position[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.229
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_rollover_preserves_position[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_closed_state[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.072
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_closed_state[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.131
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_closed_state[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_closed_state[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_exact_boundary_no_rollover[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.194
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_exact_boundary_no_rollover[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.237
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_exact_boundary_no_rollover[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.174
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_exact_boundary_no_rollover[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.078
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.139
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.072
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto1[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.073
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto1[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.147
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto1[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.074
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestSpooledTemporaryFile::test_readinto1[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cancellation_during_creation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.179
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cancellation_during_creation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.271
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cancellation_during_creation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.22
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cancellation_during_creation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.008
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_context_manager[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.129
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_context_manager[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.18
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_context_manager[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.121
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_context_manager[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.187
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.226
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.133
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.008
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exception_handling[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.175
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exception_handling[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.176
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exception_handling[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.124
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exception_handling[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exit_with_cancellation[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.211
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exit_with_cancellation[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.206
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exit_with_cancellation[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.138
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_exit_with_cancellation[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio-.txt-mkstemp_-True-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.109
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio-.txt-mkstemp_-False-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.106
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio+uvloop-.txt-mkstemp_-True-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.212
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio+uvloop-.txt-mkstemp_-False-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.226
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio+eager-.txt-mkstemp_-True-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.106
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[asyncio+eager-.txt-mkstemp_-False-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.1
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[trio-.txt-mkstemp_-True-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkstemp[trio-.txt-mkstemp_-False-mkstemp]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio-mkdtemp_0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.106
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio-mkdtemp_1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.105
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio+uvloop-mkdtemp_0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.166
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio+uvloop-mkdtemp_1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.163
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio+eager-mkdtemp_0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.1
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[asyncio+eager-mkdtemp_1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.121
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[trio-mkdtemp_0]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_mkdtemp[trio-mkdtemp_1]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_gettemp_functions[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.125
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_gettemp_functions[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_gettemp_functions[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.122
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::test_gettemp_functions[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.004
+    }
+  ],
+  "seconds": 15.3,
+  "output_tail": "........................................................................ [ 78%]\n....................                                                     [100%]\n92 passed in 13.19s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\executions\\024-regression-repaired",
+  "selection": [
+    "tests/test_tempfile.py"
+  ],
+  "counts": {
+    "passed": 92
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_tempfile.py"
+  ],
+  "executor": "docker"
+}

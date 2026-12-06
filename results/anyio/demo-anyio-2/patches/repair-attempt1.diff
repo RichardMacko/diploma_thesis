@@ -1,0 +1,16 @@
+diff --git a/src/anyio/_core/_tempfile.py b/src/anyio/_core/_tempfile.py
+index 90505db..56dda47 100644
+--- a/src/anyio/_core/_tempfile.py
++++ b/src/anyio/_core/_tempfile.py
+@@ -518,7 +518,10 @@ class TemporaryDirectory(Generic[AnyStr]):
+ 
+     async def cleanup(self) -> None:
+         if self._tempdir is not None:
+-            await to_thread.run_sync(self._tempdir.cleanup)
++            with CancelScope(shield=True):
++                await to_thread.run_sync(self._tempdir.cleanup)
++
++            await checkpoint_if_cancelled()
+ 
+ 
+ @overload

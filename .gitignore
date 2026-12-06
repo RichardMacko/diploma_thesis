@@ -7,19 +7,28 @@
 
 # Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
 .venv/
 venv/
+*.egg-info/
+build/
+dist/
 
 # IDE and OS
 .vscode/
 .idea/
 .DS_Store
 
-# Local experiment workspaces and generated checkouts
-repos/**/workspace/
-repos/**/checkouts/
-repos/**/reference/
+# Tool state (Kilo keeps its own .gitignore inside .kilo/)
+.kilo/
+
+# Runtime workspace: upstream mirrors, agent sandboxes, shadow repositories.
+# Shadow repositories are their own Git repositories and are versioned there.
+/workspace/
 
 # Temporary files
 *.log
+
+# Intake records are versioned evidence; execution logs never belong there
+intake/**/executions/

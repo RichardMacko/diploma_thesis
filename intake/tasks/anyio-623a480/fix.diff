@@ -1,0 +1,60 @@
+diff --git a/changelog.d/1316.fixed.rst b/changelog.d/1316.fixed.rst
+new file mode 100644
+index 0000000..995a55d
+--- /dev/null
++++ b/changelog.d/1316.fixed.rst
+@@ -0,0 +1,2 @@
++Fixed ``TemporaryDirectory.cleanup()`` reacting to cancellation prematurely when the host
++task was already cancelled, causing the actual cleanup operation to be skipped
+diff --git a/src/anyio/_core/_tempfile.py b/src/anyio/_core/_tempfile.py
+index 90505db..56dda47 100644
+--- a/src/anyio/_core/_tempfile.py
++++ b/src/anyio/_core/_tempfile.py
+@@ -518,7 +518,10 @@ class TemporaryDirectory(Generic[AnyStr]):
+ 
+     async def cleanup(self) -> None:
+         if self._tempdir is not None:
+-            await to_thread.run_sync(self._tempdir.cleanup)
++            with CancelScope(shield=True):
++                await to_thread.run_sync(self._tempdir.cleanup)
++
++            await checkpoint_if_cancelled()
+ 
+ 
+ @overload
+diff --git a/tests/test_tempfile.py b/tests/test_tempfile.py
+index 6b79ebc..e221592 100644
+--- a/tests/test_tempfile.py
++++ b/tests/test_tempfile.py
+@@ -16,6 +16,7 @@ from anyio import (
+     TemporaryDirectory,
+     TemporaryFile,
+     from_thread,
++    get_cancelled_exc_class,
+     gettempdir,
+     gettempdirb,
+     mkdtemp,
+@@ -243,6 +244,23 @@ class TestTemporaryDirectory:
+ 
+         assert not td_path.exists()
+ 
++    async def test_cleanup_method_with_cancellation(self) -> None:
++        """
++        Test that the ``cleanup()`` method removes the directory even if the host
++        task is already cancelled when it is called, and that the pending
++        cancellation is still delivered to the caller afterwards.
++        """
++        td = TemporaryDirectory()
++        async with td as td_str:
++            td_path = pathlib.Path(td_str)
++            assert td_path.exists() and td_path.is_dir()
++            with CancelScope() as outer_scope:
++                outer_scope.cancel()
++                with pytest.raises(get_cancelled_exc_class()):
++                    await td.cleanup()
++
++            assert not td_path.exists()
++
+ 
+ @pytest.mark.parametrize(
+     "suffix, prefix, text, content",

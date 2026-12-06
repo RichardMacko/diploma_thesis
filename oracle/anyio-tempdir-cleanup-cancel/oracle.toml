@@ -1,0 +1,12 @@
+task = "anyio-tempdir-cleanup-cancel"
+buggy_revision = "623a4806211aec456674d6943479993eb275569e"
+fix_revision = "f6a15f617a2f8b2220ae07581b1a31a8400a743c"
+fix_reference = "agronholm/anyio#1316"
+hidden_test_files = ["tests/test_tempfile.py"]
+hidden_tests = ["tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"]
+notes = """
+Upstream fix wraps the worker-thread cleanup in CancelScope(shield=True) and then calls
+checkpoint_if_cancelled(), so the directory is removed AND the pending cancellation is still
+delivered to the caller. The hidden test asserts both (pytest.raises + not exists).
+Verified: hidden test fails on buggy (4 backends) and passes on the fix, 3/3 runs.
+"""

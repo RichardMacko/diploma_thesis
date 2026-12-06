@@ -1,0 +1,107 @@
+diff --git a/sqlite_utils/utils.py b/sqlite_utils/utils.py
+index 91fd24d..f61d79d 100644
+--- a/sqlite_utils/utils.py
++++ b/sqlite_utils/utils.py
+@@ -208,15 +208,21 @@ class UpdateWrapper:
+     def __init__(self, wrapped: io.IOBase, update: Callable[[int], None]) -> None:
+         self._wrapped = wrapped
+         self._update = update
++        self._position = wrapped.tell()
++
++    def _update_position(self) -> None:
++        position = self._wrapped.tell()
++        self._update(position - self._position)
++        self._position = position
+ 
+     def __iter__(self) -> Iterator[bytes]:
+-        for line in self._wrapped:
+-            self._update(len(line))
++        while line := self._wrapped.readline():
++            self._update_position()
+             yield line
+ 
+     def read(self, size: int = -1) -> bytes:
+         data = self._wrapped.read(size)
+-        self._update(len(data))
++        self._update_position()
+         return data
+ 
+ 
+diff --git a/tests/test_cli_insert.py b/tests/test_cli_insert.py
+index 0117862..9c4dbf2 100644
+--- a/tests/test_cli_insert.py
++++ b/tests/test_cli_insert.py
+@@ -37,6 +37,73 @@ def test_insert_from_stdin(tmpdir):
+     )
+ 
+ 
++def test_insert_from_piped_stdin(tmpdir):
++    db_path = str(tmpdir / "dogs.db")
++    result = subprocess.run(
++        [sys.executable, "-m", "sqlite_utils", "insert", db_path, "dogs", "-"],
++        input=json.dumps({"name": "Cleo", "age": 4}),
++        capture_output=True,
++        text=True,
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert [{"age": 4, "name": "Cleo"}] == list(
++        Database(db_path).query("select * from dogs")
++    )
++
++
++def test_insert_utf16le_progress_counts_encoded_bytes(tmpdir, monkeypatch):
++    csv_path = tmpdir / "input.csv"
++    db_path = str(tmpdir / "input.db")
++    csv_bytes = "id,name\r\n1,one\r\n2,two\r\n".encode("utf-16-le")
++    csv_path.write_binary(csv_bytes)
++
++    class ProgressBar:
++        def __init__(self, length, **kwargs):
++            self.length = length
++            self.position = 0
++
++        def __enter__(self):
++            return self
++
++        def __exit__(self, *args):
++            pass
++
++        def update(self, amount):
++            self.position += amount
++
++    progress_bars = []
++
++    def progressbar(length, **kwargs):
++        bar = ProgressBar(length, **kwargs)
++        progress_bars.append(bar)
++        return bar
++
++    monkeypatch.setattr("click.progressbar", progressbar)
++
++    result = CliRunner().invoke(
++        cli.cli,
++        [
++            "insert",
++            "--csv",
++            "--encoding",
++            "utf-16-le",
++            db_path,
++            "items",
++            str(csv_path),
++        ],
++    )
++
++    assert result.exit_code == 0, result.output
++    assert list(Database(db_path).table("items").rows) == [
++        {"id": 1, "name": "one"},
++        {"id": 2, "name": "two"},
++    ]
++    assert len(progress_bars) == 1
++    assert progress_bars[0].length == len(csv_bytes)
++    assert progress_bars[0].position == progress_bars[0].length
++
++
+ def test_insert_invalid_json_error(tmpdir):
+     db_path = str(tmpdir / "dogs.db")
+     result = CliRunner().invoke(

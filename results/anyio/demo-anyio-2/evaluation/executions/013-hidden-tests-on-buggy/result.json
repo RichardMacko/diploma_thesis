@@ -1,0 +1,61 @@
+{
+  "label": "hidden-tests-on-buggy",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpjzkrtdsk').exists\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpjzkrtdsk').exists",
+      "seconds": 0.265
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmph70rvk6r').exists\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmph70rvk6r').exists",
+      "seconds": 0.202
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmp4af5p4q4').exists\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp4af5p4q4').exists",
+      "seconds": 0.137
+    },
+    {
+      "nodeid": "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: assert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmp94wgpm54').exists\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp94wgpm54').exists",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 4.36,
+  "output_tail": "FFFF                                                                     [100%]\n=================================== FAILURES ===================================\n____ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio] _____\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpjzkrtdsk').exists\n_ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio+uvloop] _\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmph70rvk6r').exists\n_ TestTemporaryDirectory.test_cleanup_method_with_cancellation[asyncio+eager] __\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp4af5p4q4').exists\n______ TestTemporaryDirectory.test_cleanup_method_with_cancellation[trio] ______\ntests/test_tempfile.py:262: in test_cleanup_method_with_cancellation\n    assert not td_path.exists()\nE   AssertionError: assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp94wgpm54').exists\n=========================== short test summary info ============================\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+uvloop]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[asyncio+eager]\nFAILED tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation[trio]\n4 failed in 2.16s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\evaluation\\executions\\013-hidden-tests-on-buggy",
+  "selection": [
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "counts": {
+    "failed": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_tempfile.py::TestTemporaryDirectory::test_cleanup_method_with_cancellation"
+  ],
+  "executor": "docker"
+}

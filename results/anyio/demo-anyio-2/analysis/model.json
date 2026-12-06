@@ -1,0 +1,53 @@
+{
+  "trigger": "cancellation",
+  "timing": "before",
+  "resource": "temporary directory on disk (tempfile.TemporaryDirectory created via anyio.TemporaryDirectory)",
+  "consequences": [
+    "resource-released",
+    "cancellation-propagated"
+  ],
+  "invariants": [
+    "If cleanup() is awaited inside an already-cancelled cancel scope (pre-cancelled), the temporary directory no longer exists on disk once cleanup() has finished or been interrupted.",
+    "cleanup() has the same effect on the filesystem as leaving 'async with TemporaryDirectory()' under identical cancellation conditions.",
+    "After the shielded cleanup in cleanup() completes, the pending cancellation is still delivered to the caller (the next checkpoint in the cancelled scope raises the cancellation exception), i.e. cancellation is not swallowed.",
+    "cleanup() on a non-cancelled scope still removes the directory (no regression on the normal path).",
+    "Calling cleanup() twice, or after __aexit__, does not raise and does not leave the directory behind (idempotency of the underlying tempfile cleanup).",
+    "With ignore_cleanup_errors=False an error from the underlying cleanup is still propagated and not masked by cancellation handling.",
+    "cleanup() does not hang when called from a cancelled scope."
+  ],
+  "suspected_locations": [
+    {
+      "file": "src/anyio/_core/_tempfile.py",
+      "function": "TemporaryDirectory.cleanup",
+      "reason": "Awaits `to_thread.run_sync(self._tempdir.cleanup)` without `CancelScope(shield=True)`. In a cancelled scope (level-triggered in anyio/trio) the run_sync checkpoint raises immediately, so the thread work is likely never started and the directory remains on disk. Its sibling __aexit__ does shield this call."
+    },
+    {
+      "file": "src/anyio/_core/_tempfile.py",
+      "function": "TemporaryDirectory.__aexit__",
+      "reason": "Reference implementation: shields run_sync(self._tempdir.__exit__, ...). Shown code does not deliver the pending cancellation after the shield (no checkpoint_if_cancelled() call). It is relevant as a sibling path and for the 'cancellation still propagated' invariant, though it is not the reported defect."
+    },
+    {
+      "file": "src/anyio/_core/_tempfile.py",
+      "function": "TemporaryDirectory.__aenter__",
+      "reason": "Unshielded run_sync creating the directory. If cancelled while the worker thread is running (or cancelled after the thread created the directory but before the result is assigned to self._tempdir), the directory could be created yet unreachable. Lower-confidence, not part of the report."
+    }
+  ],
+  "observable_state": "Public API only: inside `async with TemporaryDirectory() as path`, record `path`; enter `with CancelScope() as scope: scope.cancel(); try: await td.cleanup() finally: ...` (or use move_on_after / a cancelled task group), then check `os.path.exists(path)` (or `anyio.Path(path).exists()` from a shielded scope or synchronously) after the scope. Compare with the same sequence using `__aexit__` as the control. To construct the instance, call `td = TemporaryDirectory(); path = await td.__aenter__()`. Run across anyio_backend parametrisation (asyncio and trio). For propagation, after a shielded cleanup, check that `await checkpoint()` inside the cancelled scope raises the cancellation exception, or that code after the cleanup in the cancelled scope does not complete normally (scope.cancelled_caught is True).",
+  "facts": [
+    "TemporaryDirectory.cleanup() awaits `to_thread.run_sync(self._tempdir.cleanup)` with no CancelScope(shield=True) around it (matches the static analysis).",
+    "TemporaryDirectory.__aexit__ wraps `to_thread.run_sync(self._tempdir.__exit__, ...)` in `with CancelScope(shield=True):`.",
+    "cleanup() and __aexit__ both guard on `self._tempdir is not None`; cleanup() is a no-op if __aenter__ was never completed.",
+    "to_thread.run_sync is an await point and a cancellation point; offloading cleanup to a worker thread means the removal itself happens in the thread.",
+    "The module imports `checkpoint_if_cancelled` and `CancelScope`, but the code shown does not use `checkpoint_if_cancelled` in cleanup() or __aexit__ (the shown snippet may be truncated by the elided region, but within the shown class it is unused).",
+    "__aenter__ has no shielding around its run_sync call.",
+    "Tests are parametrised via the anyio pytest plugin (anyio_backend), so tests should use the same mechanism and run on asyncio and trio; pytest-timeout is configured to catch hangs."
+  ],
+  "hypotheses": [
+    "In an already-cancelled scope on trio and on asyncio with anyio's cancel-scope emulation, to_thread.run_sync raises cancellation at its first checkpoint before starting the thread function, so the directory is not removed. Needs confirmation on both backends.",
+    "On asyncio, if cancellation arrives while the thread is already running, run_sync (default abandon_on_cancel=False) will still wait for the thread to finish, so the directory would be removed. The bug therefore likely appears only for pre-cancelled / level-triggered cases. Needs confirmation.",
+    "The likely fix is to wrap the call in `with CancelScope(shield=True):` as in __aexit__; a complete fix should also deliver the pending cancellation afterwards (e.g. `await checkpoint_if_cancelled()`), otherwise the caller will continue as though not cancelled. Not assumed from the code, to be verified by a propagation test.",
+    "__aexit__ may have the same cancellation-swallowing problem: after its shielded block nothing re-delivers cancellation explicitly, although the scope remains cancelled and the next checkpoint will raise. Whether this is observable as a defect depends on later awaits in the caller.",
+    "In __aenter__, a cancellation racing with thread completion could leak a created directory because self._tempdir is not yet assigned; this is out of scope for the report and would need a dedicated test."
+  ],
+  "summary": "TemporaryDirectory.cleanup() runs its worker-thread removal unshielded, so when the calling scope is already cancelled the level-triggered cancellation aborts the first await and the directory is never deleted, unlike __aexit__, which shields the same operation. A fix should shield the removal and still deliver the pending cancellation afterwards, which the test should verify as separate invariants (directory removed, cancellation propagated)."
+}

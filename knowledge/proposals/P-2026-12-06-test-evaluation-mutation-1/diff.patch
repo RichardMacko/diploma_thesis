@@ -1,0 +1,38 @@
+--- a/skills/test-evaluation-mutation/SKILL.md
++++ b/skills/test-evaluation-mutation/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: test-evaluation-mutation
+-version: 1.0.0
++version: 1.1.0
+ description: Judge a generated test by real execution - bug detection, stability, and kills of interruption-safety mutants - and turn surviving mutants into concrete test improvements.
+ stages: [improvement]
+ priority: 10
+@@ -24,16 +24,23 @@
+ 
+ ## Operators and the property each one probes
+ - `remove-shield` - cleanup must complete even when cancelled while it runs
+-- `drop-cancel-checkpoint` - a pending cancellation must still reach the caller
++- `drop-cancel-checkpoint` - a pending cancellation must still reach the caller *from the function under test itself*
+ - `delete-finally-body`, `drop-cleanup-call` - the resource must be released
+ - `narrow-base-exception` - handling must also run for cancellation (BaseException)
+ - `swallow-cancellation` - cancellation must propagate
++
++## Assertion pitfalls for cancellation properties
++- A later checkpoint in the test body (or any later cancellable await) raises in an already-cancelled scope whether or not the function under test re-raised. It cannot prove propagation; it masks the mutant.
++- An enclosing cancel scope absorbs the exception, so "the test completed without error" or flags set after the scope say nothing about where cancellation was raised. Do not accept both "reached" and "not reached" outcomes after the call.
++- To assert propagation, call the function directly inside the cancelled scope under an exception-expectation (e.g. `pytest.raises` with the backend's cancellation exception class), so the raise is attributed to that call.
++- In the same test, also assert the resource-release effect (cleanup done) so shield and release mutants stay covered. Assert only on public, observable behaviour.
+ 
+ ## Analysing a survivor
+ 1. Read the mutant diff and the property it violates.
+ 2. Decide whether the mutant is reachable from the scenario the bug report describes. If the
+    mutated code is only reachable in a different scenario, a *new* test function may be needed.
+-3. If you believe the mutant is equivalent, say so explicitly with the reason; it will be
++3. Check whether the existing test could observe the difference at all: ask whether the outcome would be identical with and without the mutation because something else (later checkpoint, enclosing scope) produces it. If the behaviour differs observably (raises vs returns normally), the mutant is not equivalent.
++4. If you believe the mutant is equivalent, say so explicitly with the reason; it will be
+    recorded as a claim, not counted as killed.
+-4. Otherwise choose an improvement strategy from `improvement-strategies.toml` and change the
+-   test so it asserts the missing property. Keep all assertions that already detect the bug.
++5. Otherwise choose an improvement strategy from `improvement-strategies.toml` and change the
++   test so it asserts the missing property (for propagation survivors: `assert-cancellation-propagated`). Keep all assertions that already detect the bug; prefer adding a new test or tightening the assertion over loosening existing ones.

@@ -1,0 +1,217 @@
+{
+  "label": "v0-M04-drop-cleanup-call",
+  "status": "fail",
+  "returncode": 1,
+  "outcomes": [
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpcq2vytru').exists\ntests/test_asr_generated.py:33: in test_cleanup_when_already_cancelled_removes_directory\n    assert not path.exists(), (\nE   AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpcq2vytru').exists",
+      "seconds": 0.145
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpwbaw2xjd').exists\ntests/test_asr_generated.py:33: in test_cleanup_when_already_cancelled_removes_directory\n    assert not path.exists(), (\nE   AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpwbaw2xjd').exists",
+      "seconds": 0.159
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmp3414yc1j').exists\ntests/test_asr_generated.py:33: in test_cleanup_when_already_cancelled_removes_directory\n    assert not path.exists(), (\nE   AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp3414yc1j').exists",
+      "seconds": 0.112
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+eager]",
+      "outcome": "error",
+      "kind": "exception",
+      "message": "failed on teardown with \"ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)\"\n    | \n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 63, in collect_unraisable\n    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1fb5e320; dead>\n    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/weakref.py\", line 590, in __call__\n    |     return info.func(*info.args, **(info.kwargs or {}))\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/usr/local/lib/python3.12/tempfile.py\", line 1019, in _cleanup\n    |     _warnings.warn(warn_message, ResourceWarning)\n    | ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpcq2vytru'>\n    | \n    | The above exception was the direct cause of the following exception:\n    | \n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 63, in collect_unraisable\n    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1fb5d120; dead>\n    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +------------------------------------",
+      "seconds": 0.0
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpc2xrkcbs').exists\ntests/test_asr_generated.py:33: in test_cleanup_when_already_cancelled_removes_directory\n    assert not path.exists(), (\nE   AssertionError: resource-released violated: cleanup() in an already-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpc2xrkcbs').exists",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.123
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio+uvloop]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.178
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[asyncio+eager]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.159
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_aexit_when_already_cancelled_removes_directory_control[trio]",
+      "outcome": "passed",
+      "kind": null,
+      "message": "",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nassert False == True\ntests/test_asr_generated.py:75: in test_cleanup_has_same_filesystem_effect_as_context_manager_exit\n    assert cleanup_removed == cm_removed, (\nE   AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nE   assert False == True",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nassert False == True\ntests/test_asr_generated.py:75: in test_cleanup_has_same_filesystem_effect_as_context_manager_exit\n    assert cleanup_removed == cm_removed, (\nE   AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nE   assert False == True",
+      "seconds": 0.223
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nassert False == True\ntests/test_asr_generated.py:75: in test_cleanup_has_same_filesystem_effect_as_context_manager_exit\n    assert cleanup_removed == cm_removed, (\nE   AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nE   assert False == True",
+      "seconds": 0.156
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+eager]",
+      "outcome": "error",
+      "kind": "exception",
+      "message": "failed on teardown with \"ExceptionGroup: multiple unraisable exception warnings (3 sub-exceptions)\"\n    | \n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 63, in collect_unraisable\n    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1f1591e0; dead>\n    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +---------------- 3 ----------------\n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/weakref.py\", line 590, in __call__\n    |     return info.func(*info.args, **(info.kwargs or {}))\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/usr/local/lib/python3.12/tempfile.py\", line 1019, in _cleanup\n    |     _warnings.warn(warn_message, ResourceWarning)\n    | ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpc2xrkcbs'>\n    | \n    | The above exception was the direct cause of the following exception:\n    | \n    | Traceback (most recent call last):\n    |   File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 63, in collect_unraisable\n    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1fdf5e40; dead>\n    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +------------------------------------",
+      "seconds": 0.0
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nassert False == True\ntests/test_asr_generated.py:75: in test_cleanup_has_same_filesystem_effect_as_context_manager_exit\n    assert cleanup_removed == cm_removed, (\nE   AssertionError: equivalence violated: cleanup() and leaving 'async with TemporaryDirectory()' differ in filesystem effect under cancellation (context manager removed=True, cleanup() removed=False)\nE   assert False == True",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1fb5e220; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1fb5e220; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.113
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1dc5e240; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1dc5e240; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.169
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1d9da020; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1d9da020; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.104
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[trio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1debf2e0; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1debf2e0; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmp_7bjncf7').exists\ntests/test_asr_generated.py:116: in test_cleanup_without_cancellation_removes_directory\n    assert not path.exists(), (\nE   AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp_7bjncf7').exists",
+      "seconds": 0.098
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmp3uekpv04').exists\ntests/test_asr_generated.py:116: in test_cleanup_without_cancellation_removes_directory\n    assert not path.exists(), (\nE   AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmp3uekpv04').exists",
+      "seconds": 0.158
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpkpn1kiv8').exists\ntests/test_asr_generated.py:116: in test_cleanup_without_cancellation_removes_directory\n    assert not path.exists(), (\nE   AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpkpn1kiv8').exists",
+      "seconds": 0.088
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[trio]",
+      "outcome": "failed",
+      "kind": "assertion",
+      "message": "AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nassert not True\n +  where True = exists()\n +    where exists = PosixPath('/tmp/tmpxzevbqh7').exists\ntests/test_asr_generated.py:116: in test_cleanup_without_cancellation_removes_directory\n    assert not path.exists(), (\nE   AssertionError: regression: cleanup() on a non-cancelled scope left the temporary directory on disk\nE   assert not True\nE    +  where True = exists()\nE    +    where exists = PosixPath('/tmp/tmpxzevbqh7').exists",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1db59160; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1db59160; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.103
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+uvloop]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1f1a8fc0; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1f1a8fc0; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.191
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+eager]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1df2e220; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1df2e220; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.102
+    },
+    {
+      "nodeid": "tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[trio]",
+      "outcome": "failed",
+      "kind": "exception",
+      "message": "pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1e05f460; dead>\nEnable tracemalloc to get traceback where the object was allocated.\nSee https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1e05f460; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.",
+      "seconds": 0.005
+    }
+  ],
+  "seconds": 6.59,
+  "output_tail": "    lambda: runtest_hook(item=item, **kwds),\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n/usr/local/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/logging.py:878: in pytest_runtest_call\n    yield\n/usr/local/lib/python3.12/site-packages/_pytest/capture.py:906: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper\n    return result.get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper\n    res = yield\n          ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/skipping.py:268: in pytest_runtest_call\n    return (yield)\n            ^^^^^\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:179: in pytest_runtest_call\n    collect_unraisable(item.config)\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:75: in collect_unraisable\n    raise errors[0]\n/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:63: in collect_unraisable\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\nE   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x7d2c1e05f460; dead>\nE   Enable tracemalloc to get traceback where the object was allocated.\nE   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n=========================== short test summary info ============================\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[trio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[trio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_still_propagates_cancellation[trio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_without_cancellation_removes_directory[trio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+uvloop]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[asyncio+eager]\nFAILED tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_in_cancelled_scope_does_not_hang[trio]\nERROR tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_when_already_cancelled_removes_directory[asyncio+eager]\nERROR tests/test_asr_generated.py::TestTemporaryDirectoryCleanupCancellation::test_cleanup_has_same_filesystem_effect_as_context_manager_exit[asyncio+eager]\n20 failed, 4 passed, 2 errors in 4.73s",
+  "log_dir": "<workspace>\\projects\\anyio\\shadow\\experiments\\demo-anyio-2\\executions\\010-v0-M04-drop-cleanup-call",
+  "selection": [
+    "tests/test_asr_generated.py"
+  ],
+  "counts": {
+    "failed": 20,
+    "error": 2,
+    "passed": 4
+  },
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--no-header",
+    "-rfE",
+    "--junitxml=/out/junit.xml",
+    "-p",
+    "anyio.pytest_plugin",
+    "--timeout",
+    "30",
+    "tests/test_asr_generated.py"
+  ],
+  "executor": "docker"
+}

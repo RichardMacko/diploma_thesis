@@ -1,0 +1,36 @@
+# Survivor -> improvement strategy map. Used by the improvement loop to propose next steps.
+
+[operators.remove-shield]
+strategies = ["interrupt-during-cleanup", "assert-resource-released"]
+hint = "Cancel while the cleanup itself is awaiting (or pre-cancel before calling the cleanup) and assert the resource is gone."
+
+[operators.drop-cancel-checkpoint]
+strategies = ["assert-cancellation-propagated"]
+hint = "Assert that the caller observes the cancellation: wrap the call in pytest.raises(get_cancelled_exc_class()) inside the cancelled scope."
+
+[operators.delete-finally-body]
+strategies = ["assert-resource-released", "add-exception-path"]
+hint = "Exercise an exit path that goes through the finally block (exception or cancellation) and assert release."
+
+[operators.drop-cleanup-call]
+strategies = ["assert-resource-released"]
+hint = "Observe the released resource directly (filesystem, pool counters, closed flags)."
+
+[operators.narrow-base-exception]
+strategies = ["interrupt-with-cancellation"]
+hint = "Interrupt with cancellation (a BaseException subclass), not an ordinary Exception."
+
+[operators.swallow-cancellation]
+strategies = ["assert-cancellation-propagated"]
+hint = "Assert the cancellation reaches the caller."
+
+[strategies.assert-resource-released]
+description = "Add an explicit assertion on the released resource state."
+[strategies.assert-cancellation-propagated]
+description = "Assert the cancellation exception is raised to the caller (pytest.raises inside the cancelled scope)."
+[strategies.interrupt-during-cleanup]
+description = "Move the interruption so that it hits the cleanup itself."
+[strategies.interrupt-with-cancellation]
+description = "Use cancellation instead of a regular exception to interrupt."
+[strategies.add-exception-path]
+description = "Add a scenario where an exception interrupts the operation."

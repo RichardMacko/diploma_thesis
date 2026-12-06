@@ -1,0 +1,96 @@
+{
+  "candidates": [
+    {
+      "name": "pre-cancelled-scope",
+      "score": 5,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'before'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Cancel the enclosing scope before invoking the operation; first checkpoint raises.",
+      "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "timeout-expiry",
+      "score": 5,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "matches timing 'before'",
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Run the operation under an already-expired deadline (move_on_after(0) / fail_after(0)).",
+      "template": "with move_on_after(0):\n    await <operation>()\nassert <resource invariant>"
+    },
+    {
+      "name": "cancel-at-await-point",
+      "score": 3,
+      "reasons": [
+        "handles trigger 'cancellation'",
+        "framework supported"
+      ],
+      "summary": "Block the operation at a controlled await (Event), cancel from the test, then release.",
+      "template": "async with create_task_group() as tg:\n    tg.start_soon(run_operation_until_blocked)\n    await wait_all_tasks_blocked()\n    tg.cancel_scope.cancel()\nassert <resource invariant>"
+    },
+    {
+      "name": "early-close",
+      "score": 2,
+      "reasons": [
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Consume part of a stream/generator and close it early; check resources are released.",
+      "template": "agen = <operation>()\nawait agen.__anext__()\nawait agen.aclose()\nassert <resource invariant>"
+    },
+    {
+      "name": "exception-injection",
+      "score": 2,
+      "reasons": [
+        "framework supported",
+        "high determinism"
+      ],
+      "summary": "Make an inner I/O call raise (monkeypatch); check original error surfaces and cleanup ran.",
+      "template": "monkeypatch.setattr(<target>, <attr>, raising_stub)\nwith pytest.raises(<OriginalError>):\n    await <operation>()\nassert <resource invariant>"
+    }
+  ],
+  "shortlist": [
+    "pre-cancelled-scope",
+    "timeout-expiry",
+    "cancel-at-await-point",
+    "early-close",
+    "exception-injection"
+  ],
+  "choice": {
+    "strategy": "pre-cancelled-scope",
+    "rationale": "The report says cleanup() is called when the calling scope is already cancelled, and the analysis classifies timing as 'before' (pre-cancelled). In anyio/trio cancellation is level-triggered, so the first unshielded checkpoint in cleanup(), the await on to_thread.run_sync(self._tempdir.cleanup), raises before the worker thread starts. Cancelling a CancelScope before calling cleanup() hits exactly that checkpoint every time. It needs no sleeps, events or monkeypatching, and it runs the same on asyncio and trio through the anyio_backend parametrisation. It also lets the test assert both separate invariants: the directory is removed (resource-released) and the cancellation still reaches the caller (cancellation-propagated). The __aexit__ path under the same conditions serves as a control.",
+    "rejected": [
+      {
+        "name": "timeout-expiry",
+        "reason": "move_on_after(0) is equivalent to pre-cancellation here, but it adds deadline handling that is irrelevant to the report, which is about cancellation of the calling scope. A plain CancelScope with an explicit cancel() is more direct. It also cannot use pytest.raises to check propagation, because move_on_after swallows the cancellation, so propagation would have to be checked indirectly via scope.cancelled_caught. It could serve as an optional secondary variant."
+      },
+      {
+        "name": "cancel-at-await-point",
+        "reason": "The defect is in the pre-cancelled case: the first checkpoint aborts before the thread work starts. Cancelling while blocked at the await targets a different timing. On asyncio, with the default abandon_on_cancel=False, run_sync waits for a running thread, so the directory would likely be removed and the test would not reproduce the bug. It also needs more orchestration (Event, wait_all_tasks_blocked) and is less deterministic."
+      },
+      {
+        "name": "early-close",
+        "reason": "cleanup() is not a stream or generator, so there is nothing to close early. The strategy does not match the trigger."
+      },
+      {
+        "name": "exception-injection",
+        "reason": "The trigger is cancellation, not an I/O error. Stubbing the removal to raise would exercise the original-exception-preserved path (ignore_cleanup_errors=False), which is a separate invariant and not the reported defect. It would not fail on the buggy code because of the interruption."
+      }
+    ],
+    "invariants_to_assert": [
+      "If cleanup() is awaited inside an already-cancelled cancel scope (pre-cancelled), the temporary directory no longer exists on disk once cleanup() has finished or been interrupted.",
+      "cleanup() has the same effect on the filesystem as leaving 'async with TemporaryDirectory()' under identical cancellation conditions.",
+      "After the shielded cleanup in cleanup() completes, the pending cancellation is still delivered to the caller (the next checkpoint in the cancelled scope raises the cancellation exception), i.e. cancellation is not swallowed.",
+      "cleanup() on a non-cancelled scope still removes the directory (no regression on the normal path).",
+      "cleanup() does not hang when called from a cancelled scope."
+    ],
+    "test_plan": "Arrange: create td = TemporaryDirectory(), then path = await td.__aenter__(), and assert os.path.exists(path) as a precondition. Interrupt: enter `with CancelScope() as scope:`, call scope.cancel(), then call `await td.cleanup()` in a try/finally. Assert the directory state after leaving the scope, by a synchronous os.path.exists(path) check or from a shielded scope. This should fail on the buggy code because the unshielded run_sync checkpoint aborts before the thread removes the directory, so the failure message should be about the directory remaining on disk, not an import or setup error. Assert propagation separately, either by checking that scope.cancelled_caught is True when cleanup() itself does not raise, or by awaiting checkpoint() afterwards inside the scope and expecting get_cancelled_exc_class(). Add a control with the same pre-cancelled sequence using `await td.__aexit__(None, None, None)` (or the async with form), plus a non-cancelled cleanup() regression case. Parametrise over anyio_backend (asyncio and trio) and rely on the configured pytest-timeout to catch hangs."
+  },
+  "template": "with CancelScope() as scope:\n    scope.cancel()\n    with pytest.raises(get_cancelled_exc_class()):\n        await <operation>()\nassert <resource invariant>"
+}
