@@ -26,6 +26,11 @@ def test_agent_side_never_imports_evaluation():
                 assert not m.startswith("asr.evaluation"), f"{f} imports {m}"
                 assert not m.startswith("asr.pipeline"), f"{f} imports {m}"
                 assert not m.startswith("asr.intake"), f"{f} imports {m}"   # curator side (sees fixes)
+                # curator side of the learning cycle (reads evaluations and lesson evidence); the agent
+                # only reads the agent-safe experience snapshot through asr.agent.experience
+                for curator in ("asr.skills.evolution", "asr.skills.experience", "asr.skills.assessment",
+                                "asr.records"):
+                    assert not m.startswith(curator), f"{f} imports {m}"
 
 
 def test_agent_side_never_mentions_oracle_paths():

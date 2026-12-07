@@ -11,6 +11,7 @@ from typing import Any
 
 from asr.agent.context import AgentContext
 from asr.agent.testgen import judge_buggy_run
+from asr.agent.validity import Expectation
 from asr.execution.pytest_runner import stability
 from asr.llm.parsing import code_blocks, extract_json
 from asr.mutation import MutationEngine, changed_functions, generate_mutants, summarize
@@ -171,7 +172,9 @@ def improve_test(ctx: AgentContext, analysis: dict[str, Any], test: dict[str, An
                                                  ctx.config.stability_reruns)
         finally:
             ctx.baseline.file(test_path).unlink(missing_ok=True)
-        detect_ok, detect_reason = judge_buggy_run(buggy_runs)
+        # the refined test must still fail for the right reason (same validity gate as test generation)
+        detect_ok, detect_reason = judge_buggy_run(buggy_runs, candidate, test_path,
+                                                   Expectation.from_dict(test.get("expectation")))
         ctx.sandbox.write(test_path, candidate)
         rep_runs = ctx.runner.run_repeated(ctx.sandbox.path, [test_path], f"improve-it{it}-repaired",
                                            ctx.config.stability_reruns)

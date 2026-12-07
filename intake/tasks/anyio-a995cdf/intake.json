@@ -1,0 +1,457 @@
+{
+  "schema": 1,
+  "id": "anyio-a995cdf",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-07T19:23:17+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "fa258ed21c4b07326fb5885ce152620628a9c233",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-07T19:23:18+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-07T19:32:22+00:00",
+      "note": "Oracle verified in three runs. Model-based leakage check found no fix leakage. Approved for development experiments.",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "ecd9b2aa94e69b9683169e2cd51dc3eb844c1478",
+    "parent": "a995cdfe5c16dc95093c890cac35330bac49ae33",
+    "details": {
+      "subject": "Shield file stream cleanup from cancellation (#1318)",
+      "date": "2026-09-28T04:20:42+08:00",
+      "pr": 1318,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/ecd9b2aa94e69b9683169e2cd51dc3eb844c1478",
+      "pr_url": "https://github.com/agronholm/anyio/pull/1318"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-10-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "ecd9b2aa94e69b9683169e2cd51dc3eb844c1478",
+    "buggy_revision": "a995cdfe5c16dc95093c890cac35330bac49ae33",
+    "started": "2026-12-07T19:22:14+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-10-01"
+    },
+    "changed_files": [
+      {
+        "status": "M",
+        "old": "docs/versionhistory.rst",
+        "new": "docs/versionhistory.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/streams/file.py",
+        "new": "src/anyio/streams/file.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/streams/test_file.py",
+        "new": "tests/streams/test_file.py"
+      }
+    ],
+    "test_modules": [
+      "tests/streams/test_file.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/streams/file.py"
+    ],
+    "environment_profile": {
+      "revision": "a995cdfe5c16dc95093c890cac35330bac49ae33",
+      "commit_date": "2026-09-26T15:50:07+03:00",
+      "name": "anyio",
+      "python": "3.13",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.10, 3.11, 3.12, 3.13, 3.14, 3.15 listed)",
+      "requires_python": ">= 3.10",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'"
+      ],
+      "test_deps": [
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2026-10-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "fix_scope": {
+      "src/anyio/streams/file.py": [
+        "_BaseFileStream.aclose"
+      ]
+    },
+    "mutants": {
+      "remove-shield": 1,
+      "drop-cleanup-call": 1,
+      "drop-cancel-checkpoint": 1
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/ecd9b2aa94e6/executions",
+    "transplanted": [
+      "tests/streams/test_file.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:f1a14228dff7",
+      "image_id": "sha256:9984cdb5011716e87807f0b32ba98cfb4c4aa4a5332882bf608cfbe8498c375f",
+      "built_now": true,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (56 passed) in 12.1s",
+      "buggy": "fail (8 failed, 48 passed) in 13.2s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 56,
+      "fail_to_pass": 8,
+      "pass_to_pass": 48,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel[trio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      },
+      {
+        "nodeid": "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel[trio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "AssertionError: assert False"
+      }
+    ],
+    "hidden_tests": [
+      "tests/streams/test_file.py::TestFileReadStream::test_close_on_cancel",
+      "tests/streams/test_file.py::TestFileWriteStream::test_close_on_cancel"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/streams/test_file.py"
+    ],
+    "verdict": "verified",
+    "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-07T19:23:15+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "`FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes",
+    "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+    "bug_source": "changelog",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/streams/file.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/streams/file.py": "defines FileReadStream, FileWriteStream (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/streams/test_file.py"
+    ],
+    "style_reference": "tests/streams/test_file.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/streams/file.py"
+    ],
+    "added_identifiers": [
+      "CancelScope",
+      "checkpoint_if_cancelled",
+      "lowlevel",
+      "shield"
+    ]
+  },
+  "description": {
+    "requested": "auto",
+    "candidates": [
+      {
+        "source": "changelog",
+        "title": "`FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [
+          "contributor credits removed",
+          "reference to the fix PR #1318 removed"
+        ],
+        "ref": {
+          "files": [
+            "docs/versionhistory.rst"
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "changelog"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "source_hints",
+        "message": "all hints are files the fix changed (expected if the bug report names them)"
+      },
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "b6efe6a48dd8f388",
+    "model": "claude-sonnet-5-5"
+  }
+}

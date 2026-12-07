@@ -43,11 +43,13 @@ def test_lessons_proposal_apply(isolated_layout, monkeypatch):
     body = reg.skills["invariant-test-generation"].body + "\n8. Always assert that cancellation reaches the caller.\n"
     d = propose([lesson], body=body, summary="Require a propagation assertion")
     assert "+8. Always assert" in (d / "diff.patch").read_text()
-    assert apply_proposal(d.name) == "1.1.0"
+    with pytest.raises(ValueError, match="assess it"):
+        apply_proposal(d.name)              # P3: never applied without an assessment or a written reason
+    assert apply_proposal(d.name, unevaluated_reason="unit test of the mechanics") == "1.1.0"
     sk = isolated_layout / "skills" / "invariant-test-generation"
     assert (sk / "history" / "1.0.0" / "SKILL.md").exists() and (sk / "history" / "1.0.0" / "invariants.toml").exists()
     cl = (sk / "CHANGELOG.md").read_text()
-    assert "## 1.1.0" in cl and lesson in cl and "r1" in cl
+    assert "## 1.1.0" in cl and lesson in cl and "r1" in cl and "WITHOUT assessment" in cl
     assert SkillRegistry(overrides={"invariant-test-generation": "1.0.0"}).skills["invariant-test-generation"].version == "1.0.0"
     with pytest.raises(ValueError):
         apply_proposal(d.name)  # already applied

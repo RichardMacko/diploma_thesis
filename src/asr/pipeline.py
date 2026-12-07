@@ -16,11 +16,13 @@ from typing import Any, Callable
 
 from asr.agent.analysis import run_analysis
 from asr.agent.context import AgentContext
+from asr.agent.diagnosis import diagnose
+from asr.agent.experience import freeze, load_experience
 from asr.agent.improve import improve_test
 from asr.agent.repair import generate_repair
 from asr.agent.review import review, run_regression
 from asr.agent.strategy import candidate_strategies, choose_strategy
-from asr.agent.testgen import generate_test
+from asr.agent.testgen import generate_test, revise_test
 from asr.config import RunConfig, Task, load_task
 from asr.events import EventLog
 from asr.execution import PytestRunner, make_executor
@@ -28,7 +30,7 @@ from asr.llm.base import LLMProvider, Transcript, make_provider
 from asr.paths import layout
 from asr.records import find_run_dir, framework_revision, render_report, run_index_dir, summarize_evaluation
 from asr.skills.registry import SkillRegistry
-from asr.util import now_iso, run_id_now, write_json, write_text
+from asr.util import now_iso, read_json, run_id_now, write_json, write_text
 from asr.workspace import ShadowRepo, create_sandbox, ensure_mirror
 
 
@@ -87,12 +89,28 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
             record["skills"] = skills.manifest()
             ctx = AgentContext(task=task, sandbox=sandbox, baseline=baseline, runner=runner, llm=transcript,
                                skills=skills, config=config, log=log, out=out)
+            mode = config.experience
+            if config.replay_from and replay_dir is not None:     # a replay sees the original run's experience
+                mode = ((read_json(replay_dir.parent / "run.json") or {}).get("experience") or {}).get("snapshot") or "off"
+            ctx.experience = load_experience(mode, task.id)
+            record["experience"] = {"mode": config.experience, "snapshot": ctx.experience.id if ctx.experience else None}
+            if ctx.experience:
+                freeze(ctx.experience.snapshot, out)          # the exact experience this run read
+                n = len(ctx.experience.snapshot.get("lessons", [])) + len({s.get("entry") for s in
+                                                                         ctx.experience.snapshot.get("strategies", [])})
+                log.info(f"experience {ctx.experience.id}: {n} approved entr{'y' if n == 1 else 'ies'} "
+                         "(guidance, not rules)")
+            else:
+                log.info("experience: none (" + ("off" if mode == "off" else "knowledge/experience.md has no entries yet")
+                         + ")")
             st["detail"] = f"sandbox {sandbox.path} (history-free snapshot of {task.revision[:12]})"
         agent = record["agent"]
 
         with stage("analyze", "Analyse repository and bug report"):
             analysis = run_analysis(ctx)
-            agent["analysis"] = {"static": analysis["static"], "model": analysis["model"], "main_file": analysis["main_file"]}
+            ctx.analysis_model = analysis["model"]       # bug characteristics for experience relevance
+            agent["analysis"] = {"static": analysis["static"], "model": analysis["model"], "main_file": analysis["main_file"],
+                                 "context_files": analysis.get("context_files", [])}
 
         with stage("select", "Select skills and test strategy"):
             if "strategy" in config.disabled_stages and candidate_strategies(ctx, analysis["model"]):  # ablation: rule-based only
@@ -113,11 +131,29 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
 
         with stage("repair", "Generate repair and validate it with the test") as st:
             repair = generate_repair(ctx, analysis, test)
+            revisions = []
+            while (not repair["accepted"] and repair.get("test_suspect")
+                   and len(revisions) < config.max_test_revisions):
+                # the repair stage says the test does not demonstrate the bug: revise it once, repair again
+                revised = revise_test(ctx, analysis, test, repair["test_suspect"])
+                revisions.append({k: v for k, v in revised.items() if k != "buggy_runs"}
+                                 | {"repair_before": {k: v for k, v in repair.items() if k != "attempts"}
+                                    | {"attempts": len(repair["attempts"])}})
+                if not revised["accepted"]:
+                    break
+                test = {**test, "test": revised["test"], "buggy_runs": revised["buggy_runs"],
+                        "attempts": test["attempts"] + [{**a, "revision": True} for a in revised["attempts"]]}
+                agent["test_generation"] = {k: v for k, v in test.items() if k not in ("buggy_runs",)}
+                repair = generate_repair(ctx, analysis, test)
+            if revisions:
+                agent["test_revision"] = revisions
             agent["repair"] = repair
             record["outcome"]["repair_validated"] = repair["accepted"]
             if not repair["accepted"]:
                 st["status"] = "failed"
-                raise _StopAgent("no repair made the generated test pass")
+                why = (f"the repair stage reports a problem with the test: {repair['test_suspect'][:200]}"
+                       if repair.get("test_suspect") else "no repair made the generated test pass")
+                raise _StopAgent(why)
 
         improvement = None
         with stage("improve", "Mutation testing and test improvement loop") as st:
@@ -165,6 +201,19 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
         log.info(f"exploratory outcome: {o['exploratory']['verdict']}"
                  + (" (repair kept as a patch)" if o["exploratory"]["repair_patch"] else ""))
 
+    # ---------------------------------------------------------------------- diagnosis (agent side, every outcome)
+    try:
+        with stage("diagnose", "Diagnose the run from the agent's own records") as st:
+            record["diagnosis"] = diagnose(record, ctx.runner.history if ctx is not None else [],
+                                           task.tests.generated_test_path)
+            d = record["diagnosis"]
+            st["detail"] = (f"primary: {d['primary'] or 'none'}; {len(d['findings'])} finding(s), "
+                            f"hypotheses: {', '.join(d['hypotheses']) or 'none'}")
+            log.info(f"diagnosis: {st['detail']}", "diagnose")
+    except Exception as exc:  # noqa: BLE001 - a diagnosis bug must not lose the run record
+        record["diagnosis_error"] = f"{type(exc).__name__}: {exc}"
+        log.warn(f"diagnosis failed: {exc}")
+
     # ---------------------------------------------------------------------- hidden evaluation
     if ctx is not None and config.evaluate and record["status"] != "error":
         try:
@@ -183,6 +232,8 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
                                           ctx.sandbox if record["outcome"].get("repair_validated") else None,
                                           reruns=config.stability_reruns, log=lambda m: log.info(m, "evaluate"))
                     evaluation["summary"] = summarize_evaluation(evaluation)
+                    from asr.evaluation.corroboration import corroborate
+                    evaluation["corroboration"] = corroborate(record.get("diagnosis"), evaluation)
                     write_json(out / "evaluation.json", evaluation)
                     log.info(f"evaluation: {evaluation['summary']}", "evaluate")
         except Exception as exc:  # noqa: BLE001
@@ -194,6 +245,8 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
         record["llm"] = ctx.llm.totals()
         record["llm"]["calls_detail"] = ctx.llm.calls
         record["skill_selection"] = ctx.selections
+        if ctx.experience is not None:
+            record["experience"] = {**record.get("experience", {}), **ctx.experience.to_dict()}
         record["executions"] = ctx.runner.history
         tf = ctx.sandbox.file(task.tests.generated_test_path)
         if tf.exists():
@@ -203,6 +256,7 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
     record["artifacts"] = sorted(str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*")
                                  if p.is_file() and "executions" not in p.parts)
     write_json(out / "run.json", record)
+    _learn(record, config, out, log)
     write_text(out / "report.md", render_report(record, evaluation))
     log.emit("done", f"run {record['status']} in {record['seconds']}s", None, status=record["status"])
     if config.commit_shadow:
@@ -212,6 +266,28 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
         except Exception as exc:  # noqa: BLE001
             log.warn(f"shadow commit failed: {exc}")
     return out
+
+
+def _learn(record: dict, config: RunConfig, out: Path, log: EventLog) -> None:
+    """Write this run's records (lessons) and say what now waits for the human review (``asr review``).
+
+    Nothing enters the experience here: a person decides in ``asr review``."""
+    try:
+        from asr.skills.review import learn_from_run
+        learning = learn_from_run(record, replay=bool(config.replay_from))
+    except Exception as exc:  # noqa: BLE001 - learning must never break a finished run
+        log.warn(f"recording lessons failed: {exc}")
+        return
+    if not learning:
+        return
+    record["learning"] = learning
+    write_json(out / "run.json", record)
+    pending = learning.get("pending", [])
+    if pending:
+        log.info(f"{len(pending)} lesson(s) from this run wait for your review: asr review "
+                 f"({', '.join(p['status'] for p in pending)})")
+    else:
+        log.info("no new lesson for the experience from this run")
 
 
 class _StopAgent(Exception):

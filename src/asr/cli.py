@@ -38,7 +38,8 @@ def cmd_run(a):
                     commit_shadow=not a.no_commit, max_improvement_iterations=a.max_improve,
                     stability_reruns=a.reruns, disabled_stages=a.disable_stage or [],
                     disabled_skills=a.disable_skill or [],
-                    skill_overrides=dict(s.split("=", 1) for s in (a.skill or [])), allow_draft=a.allow_draft)
+                    skill_overrides=dict(s.split("=", 1) for s in (a.skill or [])), allow_draft=a.allow_draft,
+                    experience=a.experience)
     if a.replay:
         cfg.provider = "replay"
     from asr.pipeline import TaskNotReady
@@ -48,6 +49,12 @@ def cmd_run(a):
     except TaskNotReady as exc:
         sys.exit(f"error: {exc}")
     _print(f"\nexperiment directory: {out}\nreport: {out / 'report.md'}")
+    from asr.util import read_json
+    learning = (read_json(out / "run.json") or {}).get("learning") or {}
+    if learning.get("pending"):
+        _print(f"\n{len(learning['pending'])} lesson(s) from this run wait for your review -> asr review")
+        for p in learning["pending"]:
+            _print(f"  {p['id']}  {p['status']:11} {p['title']}")
 
 
 def cmd_runs(a):
@@ -75,9 +82,37 @@ def cmd_skills(a):
 
 
 def cmd_lessons(a):
-    from asr.skills.evolution import extract_lessons
+    from asr.skills.evolution import extract_lessons, lesson_summary
+    from asr.skills.frontmatter import split_frontmatter
+    if a.summary or not a.run_id:
+        for g in lesson_summary():
+            _print(f"{g['skill']:38} {g['code']:34} runs={len(g['runs'])} confidence={g['confidence']} "
+                   f"lessons={','.join(g['lessons'])}")
+        return
     for p in extract_lessons(a.run_id, force=a.force):
-        _print(str(p))
+        meta, _ = split_frontmatter(p.read_text(encoding="utf-8"))
+        _print(f"{p}  [{meta.get('confidence')}; {meta.get('skill')}; {meta.get('code')}; "
+               f"seen in {meta.get('recurrence')} run(s)]")
+
+
+def cmd_diagnose(a):
+    """Diagnose a recorded run offline (no execution, no model call); with evaluation.json present,
+    also show what the hidden evaluation confirms or refutes."""
+    from asr.agent.diagnosis import diagnose
+    from asr.evaluation.corroboration import corroborate
+    from asr.records import find_run_dir, render_diagnosis
+    from asr.util import read_json, write_json
+    d = find_run_dir(a.run_id)
+    if not d:
+        sys.exit(f"run {a.run_id} not found")
+    run = read_json(d / "run.json")
+    diagnosis = diagnose(run) if a.recompute or not run.get("diagnosis") else run["diagnosis"]
+    ev = read_json(d / "evaluation.json") or None
+    facts = corroborate(diagnosis, ev)
+    _print("\n".join(render_diagnosis(diagnosis, facts)))
+    if a.write:
+        write_json(d / "diagnosis.json", {"diagnosis": diagnosis, "corroboration": facts})
+        _print(f"written: {d / 'diagnosis.json'}")
 
 
 def cmd_propose(a):
@@ -85,13 +120,126 @@ def cmd_propose(a):
     from asr.skills.evolution import propose
     body = Path(a.body_file).read_text(encoding="utf-8") if a.body_file else None
     provider = None if body else make_provider(a.provider, a.model)
-    d = propose(a.lesson, provider=provider, body=body, summary=a.summary)
+    d = propose(a.lesson, provider=provider, body=body, summary=a.summary, allow_hypotheses=a.allow_hypotheses)
     _print(f"proposal: {d}\n" + (d / "diff.patch").read_text(encoding="utf-8"))
 
 
 def cmd_apply(a):
     from asr.skills.evolution import apply_proposal
-    _print(f"applied; new version {apply_proposal(a.proposal)}")
+    _print(f"applied; new version {apply_proposal(a.proposal, unevaluated_reason=a.unevaluated_reason)}")
+
+
+def cmd_assess(a):
+    from asr.skills.assessment import plan_assessment
+    from asr.util import read_json
+    cfg = {"provider": a.provider, "model": a.model, "experience": a.experience, "stability_reruns": a.reruns}
+    d = plan_assessment(a.proposal, tasks=a.task, repeats=a.repeats, config=cfg,
+                        purpose="heldout-confirmation" if a.heldout_confirmation else "decision")
+    plan = read_json(d / "plan.json")
+    _print(f"assessment {plan['id']} planned ({plan['purpose']}, {plan['split']} tasks): "
+           f"{len(plan['schedule'])} runs over {[t['id'] for t in plan['tasks']]}, {plan['repeats']} repeat(s) per arm")
+    _print(f"identical configuration for both arms: {json.dumps(plan['config'])}")
+    _print(f"estimated model cost: {plan['estimated_cost_usd'] if plan['estimated_cost_usd'] is not None else 'unknown'} USD")
+    for w in plan["conditions"]["warnings"]:
+        _print(f"WARNING: {w}")
+    _print(f"plan: {d / 'plan.json'}\nexecute with: asr skills assess-run {plan['id']} --yes   (runs real experiments)")
+
+
+def cmd_assess_run(a):
+    from asr.skills.assessment import execute_assessment, summarize_assessment
+    if not a.yes:
+        sys.exit("this runs real (paid) experiments for every scheduled run; repeat with --yes to confirm")
+    execute_assessment(a.assessment, echo=_print)
+    s = summarize_assessment(a.assessment)
+    _print(f"verdict: {s['verdict']}  (report: asr skills assess-report {a.assessment})")
+
+
+def cmd_assess_report(a):
+    from asr.skills.assessment import find_assessment, summarize_assessment
+    summarize_assessment(a.assessment)
+    _print((find_assessment(a.assessment) / "report.md").read_text(encoding="utf-8"))
+
+
+def cmd_decide(a):
+    from asr.skills.assessment import decide
+    r = decide(a.proposal, a.decision, a.note or "", override=a.override)
+    _print(f"proposal {a.proposal}: {r['decision']} (assessment {r['assessment']}, verdict {r['verdict']}"
+           f"{', OVERRIDE' if r['override'] else ''})")
+
+
+def cmd_experience(a):
+    from asr.agent.experience import experience_dir
+    from asr.skills.review import experience_summary
+    if getattr(a, "version", None):
+        p = experience_dir() / "versions" / f"{a.version}.md"
+        _print(p.read_text(encoding="utf-8") if p.exists() else f"no experience version {a.version}")
+        return
+    s = experience_summary()
+    if not s["entries"]:
+        _print(f"The experience is empty ({s['path']}).\nAdd lessons with `asr review` after a run.")
+        return
+    _print(f"Experience: {s['path']}  (version {s['id']}, {len(s['entries'])} entries)\n"
+           "The agent reads it at the start of every run as guidance, not as rules.\n")
+    for e in s["entries"]:
+        _print(f"{e['id']:5} [{e['confidence']}] {e['title']}")
+        _print(f"      seen in {len(set(e['runs']))} run(s) / {len(set(e['tasks']))} task(s)"
+               + (f"; skill {e['skill']}" if e["skill"] else "") + (f"; stages {', '.join(e['stages'])}" if e["stages"] else ""))
+        if e["text"] and e["kind"] != "strategy":
+            _print("      " + e["text"].replace("\n", "\n      ")[:600])
+
+
+def cmd_review(a):
+    from asr.skills.review import decide, pending, render_candidate, skill_candidates
+    if a.action in ("add", "reject"):
+        if not a.item:
+            sys.exit("error: give the candidate id, e.g. asr review add R1a2b3")
+        r = decide(a.item, a.action, text=a.text, note=a.note or "")
+        _print(f"{a.item}: " + (f"added to the experience as {r['entry']}" + (" (merged)" if r.get("merged") else "")
+                                 if a.action == "add" else "rejected"))
+        return
+    cands = pending()
+    interactive = not a.list and sys.stdin.isatty()
+    if not cands:
+        _print("Nothing to review: no new lessons since your last review.")
+    else:
+        _print(f"{len(cands)} lesson(s) wait for your review "
+               f"({sum(c['status'] == 'new' for c in cands)} new, {sum(c['status'] == 'known' for c in cands)} already known, "
+               f"{sum(c['status'] == 'contradicts' for c in cands)} contradicting).\n")
+    for n, c in enumerate(cands, 1):
+        _print("\n".join(render_candidate(c, n, len(cands))))
+        if not interactive:
+            _print("")
+            continue
+        while True:
+            ans = input("  Add to the experience? [a]dd  [e]dit text and add  [r]eject  [l]ater  [q]uit > ").strip().lower()
+            if ans in ("a", "add"):
+                r = decide(c["id"], "add")
+                _print(f"  -> added as {r['entry']}" + (" (merged into the existing entry)" if r.get("merged") else "") + "\n")
+            elif ans in ("e", "edit"):
+                text = input("  New text (one paragraph; empty keeps the proposed text):\n  > ").strip()
+                r = decide(c["id"], "add", text=text or None)
+                _print(f"  -> added as {r['entry']}\n")
+            elif ans in ("r", "reject"):
+                note = input("  Why (optional): ").strip()
+                decide(c["id"], "reject", note=note)
+                _print("  -> rejected (comes back only if a new run shows it again)\n")
+            elif ans in ("l", "later", ""):
+                _print("  -> left for later\n")
+            elif ans in ("q", "quit"):
+                return
+            else:
+                continue
+            break
+    if not interactive and cands:
+        _print("Decide with:  asr review add <id> [--text \"...\"]   |   asr review reject <id> [--note \"...\"]\n"
+               "or run `asr review` in a terminal to go through them one by one.")
+    sc = skill_candidates()
+    if sc:
+        _print("\nExperience entries with enough evidence to consider a skill change (your decision):")
+        for x in sc:
+            _print(f"  {x['entry']} [{x['confidence']}, {x['runs']} runs, {x['tasks']} task(s)] {x['title']} -> skill {x['skill']}")
+            if x["command"]:
+                _print(f"      {x['command']}")
 
 
 def cmd_compare(a):
@@ -353,6 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--skill", action="append", metavar="NAME=VERSION", help="pin an older skill version")
     s.add_argument("--mirror-source"); s.add_argument("--quiet", action="store_true")
     s.add_argument("--allow-draft", action="store_true", help="run a task that has not been approved yet")
+    s.add_argument("--experience", default="latest", help="latest = the current knowledge/experience.md (default), off, or a recorded version X-...")
     s.set_defaults(fn=cmd_run)
     # intake: repositories
     rp = sub.add_parser("repo", help="register repositories and mine candidate bugs (intake)").add_subparsers(dest="rcmd", required=True)
@@ -440,10 +589,45 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--lesson", action="append", required=True)
     s.add_argument("--body-file", help="manual revision instead of an LLM draft"); s.add_argument("--summary")
     s.add_argument("--provider", default="claude-code"); s.add_argument("--model", default="sonnet")
+    s.add_argument("--allow-hypotheses", action="store_true",
+                   help="also accept lessons whose confidence is 'hypothesis' (deliberate curator decision)")
     s.set_defaults(fn=cmd_propose)
-    s = sk.add_parser("apply", help="apply a reviewed proposal (bumps version)"); s.add_argument("proposal"); s.set_defaults(fn=cmd_apply)
-    s = sub.add_parser("lessons", help="extract lessons from a finished run"); s.add_argument("run_id")
+    s = sk.add_parser("apply", help="apply an accepted proposal (bumps version)"); s.add_argument("proposal")
+    s.add_argument("--unevaluated-reason", help="apply a proposal that was never assessed (reason goes to the CHANGELOG)")
+    s.set_defaults(fn=cmd_apply)
+    s = sk.add_parser("assess", help="plan a baseline-vs-proposal assessment (no execution)")
+    s.add_argument("proposal"); s.add_argument("--task", action="append", help="task id (default: all eligible)")
+    s.add_argument("--repeats", type=int, default=2); s.add_argument("--reruns", type=int, default=3)
+    s.add_argument("--provider", default="claude-code"); s.add_argument("--model", default="sonnet")
+    s.add_argument("--experience", default="off", help="experience for BOTH arms: off (default), latest (pinned to its current version) or X-...")
+    s.add_argument("--heldout-confirmation", action="store_true",
+                   help="run an accepted proposal on held-out tasks (reported only, never used for decisions)")
+    s.set_defaults(fn=cmd_assess)
+    s = sk.add_parser("assess-run", help="execute a planned assessment (real, paid experiments)")
+    s.add_argument("assessment"); s.add_argument("--yes", action="store_true"); s.set_defaults(fn=cmd_assess_run)
+    s = sk.add_parser("assess-report", help="summarise an assessment (metrics, verdict)")
+    s.add_argument("assessment"); s.set_defaults(fn=cmd_assess_report)
+    s = sk.add_parser("decide", help="record the human decision on a proposal")
+    s.add_argument("proposal"); s.add_argument("decision", choices=["accept", "reject"]); s.add_argument("--note")
+    s.add_argument("--override", action="store_true", help="accept without an 'improved' verdict (needs --note)")
+    s.set_defaults(fn=cmd_decide)
+    s = sub.add_parser("experience", help="show the approved experience (knowledge/experience.md) the agent reads")
+    s.add_argument("version", nargs="?", help="show an earlier version a run recorded (X-...)")
+    s.set_defaults(fn=cmd_experience)
+    s = sub.add_parser("review", help="review lessons from finished runs and add the good ones to the experience")
+    s.add_argument("action", nargs="?", choices=["add", "reject"], help="decide one candidate non-interactively")
+    s.add_argument("item", nargs="?", help="candidate id (R...)")
+    s.add_argument("--text", help="with add: your own wording for the experience")
+    s.add_argument("--note", help="with reject: why")
+    s.add_argument("--list", action="store_true", help="only list what waits for review")
+    s.set_defaults(fn=cmd_review)
+    s = sub.add_parser("lessons", help="raw lesson records of a run (recorded automatically; see `asr review`)")
+    s.add_argument("run_id", nargs="?"); s.add_argument("--summary", action="store_true")
     s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_lessons)
+    s = sub.add_parser("diagnose", help="diagnose a recorded run offline (no execution, no model)")
+    s.add_argument("run_id"); s.add_argument("--recompute", action="store_true", help="ignore the stored diagnosis")
+    s.add_argument("--write", action="store_true", help="write diagnosis.json into the run directory")
+    s.set_defaults(fn=cmd_diagnose)
     s = sub.add_parser("compare", help="compare runs grouped by skill versions"); s.add_argument("--task"); s.set_defaults(fn=cmd_compare)
     s = sub.add_parser("mutants", help="list mutants for a Python file"); s.add_argument("file")
     s.add_argument("--functions"); s.set_defaults(fn=cmd_mutants)

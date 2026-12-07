@@ -1,0 +1,499 @@
+{
+  "schema": 1,
+  "id": "anyio-c237c32",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-06T21:30:19+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "fa258ed21c4b07326fb5885ce152620628a9c233",
+    "uncommitted_changes": true
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-06T21:30:20+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-06T21:58:27+00:00",
+      "note": "Historical AnyIO interruption-safety bug. Oracle verified with 3 reruns; model-based leakage check passed. Agent sandbox isolation still requires separate verification.",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+    "parent": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+    "details": {
+      "subject": "Fix connect_tcp() leaking a connected socket on outer cancellation (#1367)",
+      "date": "2026-10-11T02:02:37+05:30",
+      "pr": 1367,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/c7b992cdd3a3e692f7f2e67c42917d8063120843",
+      "pr_url": "https://github.com/agronholm/anyio/pull/1367",
+      "issue": 1364,
+      "issue_url": "https://github.com/agronholm/anyio/issues/1364"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.14-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-11-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+    "buggy_revision": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+    "started": "2026-12-06T21:22:32+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.14-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'",
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-11-01"
+    },
+    "changed_files": [
+      {
+        "status": "A",
+        "old": null,
+        "new": "changelog.d/1364.fixed.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/_core/_sockets.py",
+        "new": "src/anyio/_core/_sockets.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/test_sockets.py",
+        "new": "tests/test_sockets.py"
+      }
+    ],
+    "test_modules": [
+      "tests/test_sockets.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/_core/_sockets.py"
+    ],
+    "environment_profile": {
+      "revision": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+      "commit_date": "2026-10-10T23:13:21+03:00",
+      "name": "anyio",
+      "python": "3.14",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.10, 3.11, 3.12, 3.13, 3.14, 3.15 listed)",
+      "requires_python": ">= 3.10",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.16.0; python_version < '3.15'"
+      ],
+      "test_deps": [
+        "blockbuster >= 1.5.23; python_version < '3.15'",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 9.0",
+        "pytest-mock >= 3.14",
+        "pytest-timeout >= 2.4.0",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.15'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2026-11-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "fix_scope": {
+      "src/anyio/_core/_sockets.py": [
+        "connect_tcp"
+      ]
+    },
+    "mutants": {
+      "narrow-base-exception": 2,
+      "drop-cleanup-call": 2,
+      "swallow-cancellation": 2,
+      "delete-finally-body": 1
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/c7b992cdd3a3/executions",
+    "transplanted": [
+      "tests/test_sockets.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:43626fd2bf1a",
+      "image_id": "sha256:e266dd3e065ffc6da76155c94a7f8ec34fc898e279ce3fd1ba16bae3a2fcaa55",
+      "built_now": false,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "fail (208 failed, 1141 passed) in 215.3s",
+      "buggy": "fail (2 error, 218 failed, 1131 passed) in 221.2s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 1349,
+      "fail_to_pass": 10,
+      "pass_to_pass": 1131,
+      "fail_on_fixed": 208,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio+eager-ipv4]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio+eager-ipv6]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio+uvloop-ipv4]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "error",
+          "error",
+          "error"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "failed on teardown with \"pytest.PytestUnraisableExceptionWarning: Exception ignored in: 'uvloop.loop.__uv_walk_close_all_handles_cb'"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio+uvloop-ipv6]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "error",
+          "error",
+          "error"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "failed on teardown with \"pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object TestRunner._call_in_runner_task at 0x7082fc93b780>: None\""
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio-ipv4]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[asyncio-ipv6]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[trio-ipv4]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation[trio-ipv6]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: DID NOT RAISE ClosedResourceError"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_send_after_close[asyncio-ipv6]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "passed",
+          "passed"
+        ],
+        "stable": false,
+        "category": "flaky",
+        "buggy_kind": "exception",
+        "buggy_message": "pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=25, family=10, type=1, proto=0, laddr=('::1', 48328, 0, 0)>: None"
+      },
+      {
+        "nodeid": "tests/test_sockets.py::TestTCPStream::test_unretrieved_future_exception_server_crash[ipv4-asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)"
+      }
+    ],
+    "hidden_tests": [
+      "tests/test_sockets.py::TestTCPStream::test_connect_tcp_closes_winner_on_outer_cancellation",
+      "tests/test_sockets.py::TestTCPStream::test_unretrieved_future_exception_server_crash"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/test_sockets.py"
+    ],
+    "verdict": "verified",
+    "reason": "2 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-06T21:30:15+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "connect_tcp() leaks a connected socket when an enclosing scope is cancelled after the connect succeeds",
+    "report": "connect_tcp() leaks a connected socket when an enclosing scope is cancelled\n\nAnyIO version\n\n4.15.1 (also 4.14.2)\n\nPython version\n\n3.12.12\n\nWhat happened?\n\nanyio.connect_tcp() can leave a successfully established TCP connection open when an enclosing cancellation scope expires during the connection operation.\n\nThe caller receives a TimeoutError or cancellation exception, but the remote peer may continue to observe an open connection that is never used and never closed.\n\nThis can cause resource leaks and may prevent an asyncio server from completing its shutdown.\n\nThe issue has been observed in applications using httpx/httpcore, particularly under CPU starvation, where connection completion and the caller's timeout can become ready during the same event-loop iteration.\n\nHow can we reproduce the bug?\n\nThe following example widens the timing window deterministically. The backend connection succeeds and then blocks the event loop beyond the caller's deadline:\n\nimport asyncio\nimport time\n\nimport anyio\nfrom anyio._core import _sockets\n\n\nasync def main() -> None:\n    open_server_side = 0\n\n    async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n        nonlocal open_server_side\n        open_server_side += 1\n        await reader.read()\n        open_server_side -= 1\n        writer.close()\n\n    server = await asyncio.start_server(serve, \"127.0.0.1\", 0)\n    port = server.sockets[0].getsockname()[1]\n\n    backend = _sockets.get_async_backend()\n    real = backend.connect_tcp\n\n    async def connect_then_stall(*args, **kwargs):\n        stream = await real(*args, **kwargs)\n        time.sleep(0.3)\n        return stream\n\n    backend.connect_tcp = connect_then_stall\n    try:\n        with anyio.fail_after(0.1):\n            await anyio.connect_tcp(\"127.0.0.1\", port)\n    except TimeoutError:\n        print(\"connect_tcp raised TimeoutError\")\n    finally:\n        backend.connect_tcp = real\n\n    await anyio.sleep(1)\n    print(\"server-side connections still open:\", open_server_side)\n\n    server.close()\n    try:\n        await asyncio.wait_for(server.wait_closed(), 2)\n    except TimeoutError:\n        print(\"server.wait_closed() hangs on the orphaned connection\")\n\n\nasyncio.run(main())\n\nExpected behavior on the affected versions:\n\nconnect_tcp raised TimeoutError\nserver-side connections still open: 1\nserver.wait_closed() hangs on the orphaned connection",
+    "bug_source": "issue",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/_core/_eventloop.py",
+      "src/anyio/_core/_sockets.py",
+      "src/anyio/_core/_tasks.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/_core/_eventloop.py": "defines get_async_backend (mentioned in the bug report)",
+      "src/anyio/_core/_sockets.py": "defines connect_tcp (mentioned in the bug report)",
+      "src/anyio/_core/_tasks.py": "defines fail_after (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/test_eventloop.py",
+      "tests/test_sockets.py"
+    ],
+    "style_reference": "tests/test_eventloop.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/_core/_sockets.py"
+    ],
+    "added_identifiers": []
+  },
+  "description": {
+    "requested": "auto",
+    "candidates": [
+      {
+        "source": "issue",
+        "title": "connect_tcp() leaks a connected socket when an enclosing scope is cancelled after the connect succeeds",
+        "report": "### Things to check first\n\n- [x] I have searched the existing issues and didn't find my bug already reported there\n- [x] I have checked that my bug is still present on the latest release\n\n### AnyIO version\n\n4.15.1 (also 4.14.2)\n\n### Python version\n\n3.12.12\n\n### What happened?\n\n`anyio.connect_tcp()` can leak a connected socket when an enclosing cancel scope expires after a connection attempt has succeeded but before the task group in `connect_tcp` exits.\n\n`try_connect()` stores the stream in `connected_stream` and cancels the task group. If an *outer* scope (for example `fail_after()` around the call) is cancelled in that window, leaving `async with create_task_group()` raises the cancellation. The code that would return `connected_stream` never runs, and nothing closes it: only the TLS branch has an `aclose_forcefully(connected_stream)` cleanup. The caller sees `TimeoutError`/cancellation, while a fully connected socket stays open and registered with the event loop. The peer sees an idle connection that never sends a request and never closes.\n\nThis is reachable through httpx/httpcore, whose anyio backend wraps the call as `with anyio.fail_after(connect_timeout): await anyio.connect_tcp(...)`. We hit it in CI under CPU starvation: the event loop was blocked across the connect deadline, so the connect completion and the deadline became ready in the same iteration. An asyncio test server's `wait_closed()` then hung because the orphaned client socket was never closed.\n\nA possible fix is to close a stored stream when the task group exits with an exception, the same way the TLS branch already does, roughly:\n\n```python\ntry:\n async with create_task_group() as tg:\n ...\nexcept BaseException:\n if connected_stream is not None:\n await aclose_forcefully(connected_stream)\n raise\n```\n\n### How can we reproduce the bug?\n\nThe window is narrow, so this widens it deterministically: the backend's `connect_tcp` completes and then blocks the loop past the caller's deadline, standing in for a starved loop.\n\n```python\nimport asyncio\nimport time\n\nimport anyio\nfrom anyio._core import _sockets\n\nasync def main() -> None:\n open_server_side = 0\n\n async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n nonlocal open_server_side\n open_server_side += 1\n await reader.read() # returns only once the client closes its socket\n open_server_side -= 1\n writer.close()\n\n server = await asyncio.start_server(serve, \"127.0.0.1\", 0)\n port = server.sockets[0].getsockname()[1]\n\n backend = _sockets.get_async_backend()\n real = backend.connect_tcp\n\n async def connect_then_stall(*args, **kwargs):\n stream = await real(*args, **kwargs)\n time.sleep(0.3) # the connect succeeded; the caller's deadline passes meanwhile\n return stream\n\n backend.connect_tcp = connect_then_stall\n try:\n with anyio.fail_after(0.1):\n await anyio.connect_tcp(\"127.0.0.1\", port)\n except TimeoutError:\n print(\"connect_tcp raised TimeoutError\")\n finally:\n backend.connect_tcp = real\n\n await anyio.sleep(1)\n print(\"server-side connections still open:\", open_server_side) # 1: nobody holds the client socket\n server.close()\n try:\n await asyncio.wait_for(server.wait_closed(), 2)\n except TimeoutError:\n print(\"server.wait_closed() hangs on the orphaned connection\")\n\nasyncio.run(main())\n```\n\nOutput on 4.15.1 and 4.14.2:\n\n```\nconnect_tcp raised TimeoutError\nserver-side connections still open: 1\nserver.wait_closed() hangs on the orphaned connection\n```",
+        "redactions": [],
+        "ref": {
+          "issue": 1364,
+          "url": "https://github.com/agronholm/anyio/issues/1364",
+          "pr": 1367,
+          "skipped_issues": [],
+          "labels": []
+        }
+      },
+      {
+        "source": "changelog",
+        "title": "`connect_tcp()` leaking a connected socket when an enclosing cancel scope was cancelled before the connection attempt task group exited",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `connect_tcp()` leaking a connected socket when an enclosing cancel scope was cancelled before the connection attempt task group exited\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [],
+        "ref": {
+          "files": [
+            "changelog.d/1364.fixed.rst"
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "issue"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "8f8f0b3fdd3527dd",
+    "model": "claude-sonnet-5-5"
+  }
+}

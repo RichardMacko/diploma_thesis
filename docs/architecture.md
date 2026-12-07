@@ -28,7 +28,10 @@ UI starts runs as `python -m asr run` subprocesses and reads the files they writ
 | `workspace.shadow` | Per-project shadow Git repository for experiment artifacts |
 | `execution` | `DockerExecutor` (content-addressed image per environment spec, `--network none`), `LocalExecutor`, `PytestRunner` (JUnit XML -> classified outcomes, stability reruns) |
 | `skills.registry` | Load `SKILL.md` frontmatter, select skills per stage with recorded reasons, pin versions, disable for ablations |
-| `skills.evolution` | Lessons -> proposals -> apply (version bump, CHANGELOG, history snapshot); cross-version comparison |
+| `skills.evolution` | Lessons (with confidence) -> proposals -> apply (version bump, CHANGELOG, history snapshot); cross-version comparison |
+| `skills.experience` | Curator side: facts recorded about a run (bug features, strategy result, skill feedback) |
+| `skills.review` | Curator side: `asr review` - records -> grouped candidates -> human decision -> `knowledge/experience.md` |
+| `skills.assessment` | Curator side: baseline-vs-proposal assessment (plan, paired runs, metrics, verdict) and the human decision |
 | `llm` | Provider abstraction: Claude Code headless (default), Claude API (official SDK, optional), replay, scripted (tests); `Transcript` stores every call |
 | `agent.*` | The agent stages (below). Never imports `evaluation` (enforced by `tests/test_isolation.py`) |
 | `mutation` | Operator registry (one class per operator), scope (functions changed), engine (apply -> run -> restore -> classify) |
@@ -51,13 +54,14 @@ web UI share `asr.intake.service`. Details: `docs/intake.md`.
 | prepare | mirror, sandbox (+ untouched baseline copy), Docker image, provider, skill manifest | - |
 | analyze | static scan (framework imports, test infrastructure, identifiers in the report -> definitions, per-function await/shield/finally facts), then model analysis (trigger, timing, resource, consequences, invariants, suspected locations) | A: skills selected from repository/bug features |
 | select | rule-based ranking of the strategy catalogue (`deterministic-interruption-injection/strategies.toml`), model chooses with rationale and rejected alternatives | A |
-| generate_test | model writes a test file; executed N times on the buggy sandbox; rejected if it passes, is flaky, cannot be collected, or fails because of its own error; feedback loop | B (execution feedback) |
-| repair | model returns search/replace edits (library code only); the test must pass N times; retry with feedback | B |
+| generate_test | model writes a test file; executed once on the buggy sandbox, re-run for stability only if it passes the validity gate (`agent.validity`): rejected if it passes, is flaky, cannot be collected, fails because of its own error, raises an exception nobody predicted or from its own cleanup code, or fails on an assertion that is a precondition / setup / cleanup check instead of an expected invariant; feedback loop | B (execution feedback) |
+| repair | model sees the ranked context files in full and returns search/replace edits (any library file), may request missing files (`need_files`) or report a broken test (`test_problem` -> one bounded test revision); attempts without a real code change are not executed; the test must pass N times; retry with feedback | B |
 | improve | mutants of the repaired code (functions changed by the repair + suspected functions) -> survivors -> model classifies each survivor (test gap / equivalent / out of scope) and proposes a refined test -> re-validated (buggy fails, repaired passes, no killed mutant lost, at least one new kill) -> accepted or rejected with reasons | B |
 | regression | related existing tests on baseline vs repaired; regressions confirmed by rerun; pre-existing failures reported separately | - |
 | review | model reviews patch + evidence; lists unverified aspects | - |
-| evaluate | **hidden**: agent test on upstream buggy/fixed; mutants of the upstream fix (agent test vs reference tests); reference tests on agent repair; oracle sanity; patch comparison | - |
-| records | `run.json`, `report.md`, shadow commit | C: lessons are extracted later |
+| diagnose | every outcome: deterministic findings from the agent's own records (`agent.diagnosis`), each `observed` or `hypothesis` (model claims flagged), with a primary blocking cause; no model call, no oracle | - |
+| evaluate | **hidden**: agent test on upstream buggy/fixed; mutants of the upstream fix (agent test vs reference tests; no score when the agent test fails on the fix); reference tests on agent repair; oracle sanity; patch comparison; corroboration of the diagnosis (`evaluation.corroboration`: confirms/refutes) | - |
+| records | `run.json`, `report.md` (incl. diagnosis section), shadow commit | C: lessons are extracted later |
 
 Signals are kept separate throughout: bug detection, stability (flakiness), mutation kill,
 invalid mutant (collection error), claimed equivalence (recorded as a claim, never as a kill),
@@ -80,12 +84,31 @@ mode (fix given, no repair) fits the same pipeline by skipping the repair stage.
 - **B - during problem solving:** execution feedback loops for test generation and repair, and the
   mutation-guided improvement loop with explicit acceptance criteria and a history of every
   iteration (`agent.improvement.history`).
-- **C - between experiments:** `asr lessons <run>` turns evidence (hidden-test failures, surviving
-  upstream mutants, rejected refinements, accepted refinements) into lesson files; `asr skills
-  propose` drafts a revision; `asr skills apply` bumps the version, snapshots the old version under
-  `history/`, and appends a CHANGELOG entry linking proposal, lessons and runs. Runs record skill
-  versions + hashes; `asr compare` groups runs by skill-version set; `--skill name=version` re-runs
-  with an old version. Lessons are refused for `split = "heldout"` tasks.
+- **C - between experiments:** `asr lessons <run>` turns evidence into lesson files: the run's
+  diagnosis findings (also from unsuccessful runs), facts of the hidden evaluation (agent test fails
+  on the fix, faulty file outside the context, hidden-test failures, surviving upstream mutants), and
+  rejected/accepted refinements. Each lesson has a `confidence` - `confirmed` (hidden evaluation),
+  `observed` (fact in the run records), `hypothesis` (inferred cause or model claim) or `refuted`
+  (kept as a record) - plus the routed skill (the one used for the responsible stage) and a
+  `recurrence` count across runs (`asr lessons --summary`). `asr diagnose <run>` diagnoses any
+  recorded run offline. `asr skills propose` drafts a revision and refuses hypotheses unless
+  `--allow-hypotheses` is given; `asr skills apply` (a human decision) bumps the version, snapshots
+  the old version under `history/`, and appends a CHANGELOG entry linking proposal, lessons and
+  runs. Runs record skill versions + hashes; `asr compare` groups runs by skill-version set;
+  `--skill name=version` re-runs with an old version. Lessons are refused for `split = "heldout"` tasks.
+- **Experience in later runs (P2):** after every development run its lessons are recorded
+  automatically (`knowledge/lessons/`, including strategy results and the agent's own reports of
+  skill instructions that did not fit). `asr review` (or the web Review page) groups them, marks each
+  as new / already known / contradicting, and a person decides what enters `knowledge/experience.md`,
+  one human-readable file. Runs read it (`--experience latest|off|X-...`): relevant entries appear as
+  labelled guidance in stage prompts, and approved strategy results shift the strategy ranking by at
+  most +/-2 while the best rule-based candidate stays on the shortlist. A run never sees experience
+  from its own task; it records the version it read, keeps a copy, and lists every use (`run.json`
+  `experience.used`, report sections "Experience used" and "What this run can teach").
+- **Skill evaluation (P3):** a proposal is assessed against the current version on development
+  tasks under identical conditions (`asr skills assess / assess-run / assess-report`), a human
+  records the decision (`asr skills decide`), and only accepted proposals are applied. Held-out
+  tasks confirm afterwards and never decide. Protocol and criteria: `docs/skill-evaluation.md`.
 
 ## Research Workspace + Shadow Repository
 

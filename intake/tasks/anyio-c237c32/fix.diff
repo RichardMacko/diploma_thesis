@@ -1,0 +1,67 @@
+diff --git a/changelog.d/1364.fixed.rst b/changelog.d/1364.fixed.rst
+new file mode 100644
+index 0000000..a85eb3e
+--- /dev/null
++++ b/changelog.d/1364.fixed.rst
+@@ -0,0 +1,2 @@
++Fixed ``connect_tcp()`` leaking a connected socket when an enclosing cancel scope
++was cancelled before the connection attempt task group exited
+diff --git a/src/anyio/_core/_sockets.py b/src/anyio/_core/_sockets.py
+index 358d4c8..feab419 100644
+--- a/src/anyio/_core/_sockets.py
++++ b/src/anyio/_core/_sockets.py
+@@ -263,6 +263,11 @@ async def connect_tcp(
+                 else ExceptionGroup("multiple connection attempts failed", oserrors)
+             )
+             raise OSError("All connection attempts failed") from cause
++    except BaseException:
++        if connected_stream is not None:
++            await aclose_forcefully(connected_stream)
++
++        raise
+     finally:
+         oserrors.clear()
+ 
+diff --git a/tests/test_sockets.py b/tests/test_sockets.py
+index dd6537e..e3a2821 100644
+--- a/tests/test_sockets.py
++++ b/tests/test_sockets.py
+@@ -44,6 +44,7 @@ from pytest_mock.plugin import MockerFixture
+ from anyio import (
+     BrokenResourceError,
+     BusyResourceError,
++    CancelScope,
+     ClosedResourceError,
+     EndOfStream,
+     Event,
+@@ -474,6 +475,30 @@ class TestTCPStream:
+         server_sock.close()
+         assert client_addr[0] == expected_client_addr
+ 
++    async def test_connect_tcp_closes_winner_on_outer_cancellation(
++        self, server_addr: tuple[str, int], monkeypatch: MonkeyPatch
++    ) -> None:
++        """
++        A connected stream must be closed if the enclosing cancel scope is cancelled
++        before the connection attempt task group exits.
++        """
++        backend = get_async_backend()
++        original_connect_tcp = backend.connect_tcp
++        streams: list[SocketStream] = []
++
++        async def connect_and_cancel(*args: Any) -> SocketStream:
++            streams.append(await original_connect_tcp(*args))
++            scope.cancel()
++            return streams[-1]
++
++        monkeypatch.setattr(backend, "connect_tcp", connect_and_cancel)
++        with CancelScope() as scope:
++            await connect_tcp(*server_addr)
++
++        assert scope.cancelled_caught
++        with pytest.raises(ClosedResourceError):
++            await streams[0].send(b"x")
++
+     async def test_connect_tcp_with_local_port(
+         self,
+         server_sock: socket.socket,

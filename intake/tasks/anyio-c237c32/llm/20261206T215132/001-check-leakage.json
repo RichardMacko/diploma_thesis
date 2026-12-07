@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_core/_sockets.py b/src/anyio/_core/_sockets.py\nindex 358d4c8..feab419 100644\n--- a/src/anyio/_core/_sockets.py\n+++ b/src/anyio/_core/_sockets.py\n@@ -263,6 +263,11 @@ async def connect_tcp(\n                 else ExceptionGroup(\"multiple connection attempts failed\", oserrors)\n             )\n             raise OSError(\"All connection attempts failed\") from cause\n+    except BaseException:\n+        if connected_stream is not None:\n+            await aclose_forcefully(connected_stream)\n+\n+        raise\n     finally:\n         oserrors.clear()\n \n\n\nBug report shown to the agent:\nTitle: connect_tcp() leaks a connected socket when an enclosing scope is cancelled after the connect succeeds\n\nconnect_tcp() leaks a connected socket when an enclosing scope is cancelled\n\nAnyIO version\n\n4.15.1 (also 4.14.2)\n\nPython version\n\n3.12.12\n\nWhat happened?\n\nanyio.connect_tcp() can leave a successfully established TCP connection open when an enclosing cancellation scope expires during the connection operation.\n\nThe caller receives a TimeoutError or cancellation exception, but the remote peer may continue to observe an open connection that is never used and never closed.\n\nThis can cause resource leaks and may prevent an asyncio server from completing its shutdown.\n\nThe issue has been observed in applications using httpx/httpcore, particularly under CPU starvation, where connection completion and the caller's timeout can become ready during the same event-loop iteration.\n\nHow can we reproduce the bug?\n\nThe following example widens the timing window deterministically. The backend connection succeeds and then blocks the event loop beyond the caller's deadline:\n\nimport asyncio\nimport time\n\nimport anyio\nfrom anyio._core import _sockets\n\n\nasync def main() -> None:\n    open_server_side = 0\n\n    async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n        nonlocal open_server_side\n        open_server_side += 1\n        await reader.read()\n        open_server_side -= 1\n        writer.close()\n\n    server = await asyncio.start_server(serve, \"127.0.0.1\", 0)\n    port = server.sockets[0].getsockname()[1]\n\n    backend = _sockets.get_async_backend()\n    real = backend.connect_tcp\n\n    async def connect_then_stall(*args, **kwargs):\n        stream = await real(*args, **kwargs)\n        time.sleep(0.3)\n        return stream\n\n    backend.connect_tcp = connect_then_stall\n    try:\n        with anyio.fail_after(0.1):\n            await anyio.connect_tcp(\"127.0.0.1\", port)\n    except TimeoutError:\n        print(\"connect_tcp raised TimeoutError\")\n    finally:\n        backend.connect_tcp = real\n\n    await anyio.sleep(1)\n    print(\"server-side connections still open:\", open_server_side)\n\n    server.close()\n    try:\n        await asyncio.wait_for(server.wait_closed(), 2)\n    except TimeoutError:\n        print(\"server.wait_closed() hangs on the orphaned connection\")\n\n\nasyncio.run(main())\n\nExpected behavior on the affected versions:\n\nconnect_tcp raised TimeoutError\nserver-side connections still open: 1\nserver.wait_closed() hangs on the orphaned connection",
+  "prompt_sha256": "0eaa069b086352bc9a08691defff6068b9ee2136e7d19a8c4d6768ec109e540d",
+  "response": {
+    "text": "{\"verdict\": \"none\", \"findings\": []}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.009166,
+    "input_tokens": 2250,
+    "output_tokens": 17,
+    "seconds": 3.67,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 17,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2248,
+          "webSearchRequests": 0,
+          "costUSD": 0.009166,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2248,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "c4ad57ac-e489-4d2a-b6cf-ec7b86fb685b",
+      "num_turns": 1
+    }
+  }
+}

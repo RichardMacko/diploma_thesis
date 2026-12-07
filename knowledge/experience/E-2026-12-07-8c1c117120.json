@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "id": "E-2026-12-07-8c1c117120",
+  "created": "2026-12-07T18:29:42+00:00",
+  "note": "",
+  "skipped_lessons": {
+    "heldout": 0,
+    "not-open": 0,
+    "no-guidance": 3
+  },
+  "skipped_runs": {
+    "heldout": 2,
+    "no-strategy": 1,
+    "uninformative": 0
+  },
+  "lessons": [
+    {
+      "id": "invariant-test-generation/mutant-survived:delete-finally-body",
+      "skill": "invariant-test-generation",
+      "code": "mutant-survived:delete-finally-body",
+      "stage": "test-generation",
+      "kind": "failure",
+      "confidence": "confirmed",
+      "guidance": "Tests should assert the property probed by `delete-finally-body`.",
+      "lessons": [
+        "20261207T173622Z-anyio-c237c32-L1"
+      ],
+      "runs": [
+        "20261207T173622Z-anyio-c237c32"
+      ],
+      "tasks": [
+        "anyio-c237c32"
+      ],
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "timeout",
+        "timing": "during",
+        "resources": [
+          "connection",
+          "socket",
+          "stream"
+        ]
+      }
+    }
+  ],
+  "strategies": [
+    {
+      "run": "20261207T173622Z-anyio-c237c32",
+      "task": "anyio-c237c32",
+      "project": "anyio",
+      "strategy": "cancel-at-await-point",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "timeout",
+        "timing": "during",
+        "resources": [
+          "connection",
+          "socket",
+          "stream"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "20261206T220504Z-anyio-c237c32",
+      "task": "anyio-c237c32",
+      "project": "anyio",
+      "strategy": "cancel-at-await-point",
+      "result": "invalid-test",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "timeout",
+        "timing": "during",
+        "resources": [
+          "connection",
+          "socket",
+          "stream"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "f6-anyio-f6a15f6-713c98-1",
+      "task": "anyio-f6a15f6-713c98",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope",
+      "result": "reproduced-unverified",
+      "confidence": "observed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "during-cleanup",
+        "resources": [
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "f4-anyio-d517ee1-1",
+      "task": "anyio-d517ee1",
+      "project": "anyio",
+      "strategy": "cancel-at-await-point",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "during",
+        "resources": [
+          "lock",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "f1-compat-replay-demo-anyio-2",
+      "task": "anyio-tempdir-cleanup-cancel",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "before",
+        "resources": [
+          "directory",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "20261206T131912Z-anyio-tempdir-cleanup-cancel",
+      "task": "anyio-tempdir-cleanup-cancel",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "before",
+        "resources": [
+          "directory",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "ablation-anyio-noskills-1",
+      "task": "anyio-tempdir-cleanup-cancel",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope-cleanup-with-post-checkpoint",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "during-cleanup",
+        "resources": [
+          "directory",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "demo-anyio-2",
+      "task": "anyio-tempdir-cleanup-cancel",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "before",
+        "resources": [
+          "directory",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    },
+    {
+      "run": "demo-anyio-1",
+      "task": "anyio-tempdir-cleanup-cancel",
+      "project": "anyio",
+      "strategy": "pre-cancelled-scope",
+      "result": "valid-reproduction",
+      "confidence": "confirmed",
+      "features": {
+        "frameworks": [
+          "anyio",
+          "asyncio",
+          "trio"
+        ],
+        "trigger": "cancellation",
+        "timing": "before",
+        "resources": [
+          "directory",
+          "task"
+        ]
+      },
+      "skills": {
+        "async-resource-lifecycle-analysis": "1.0.0",
+        "deterministic-interruption-injection": "1.0.0",
+        "interruption-safety-analysis": "1.0.0",
+        "interruption-safety-repair-patterns": "1.0.0",
+        "invariant-test-generation": "1.0.0",
+        "regression-validation-review": "1.0.0",
+        "test-evaluation-mutation": "1.0.0"
+      }
+    }
+  ]
+}

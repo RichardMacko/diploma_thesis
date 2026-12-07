@@ -146,6 +146,7 @@ class RunConfig:
     model: str | None = "sonnet"
     max_testgen_attempts: int = 3
     max_repair_attempts: int = 3
+    max_test_revisions: int = 1          # repair says the test is wrong -> revise it (then repair again)
     max_improvement_iterations: int = 3
     stability_reruns: int = 3
     commit_shadow: bool = True
@@ -155,6 +156,9 @@ class RunConfig:
     disabled_stages: list[str] = field(default_factory=list)        # ablations, e.g. ["improve"]
     disabled_skills: list[str] = field(default_factory=list)        # ablations
     allow_draft: bool = False            # run a task that has not been approved (status != ready)
+    experience: str = "latest"           # experience snapshot: "latest" | "off" | "<snapshot id>" (recorded)
+    assessment: str | None = None        # skill assessment this run belongs to (asr.skills.assessment)
+    arm: str | None = None               # "baseline" | "candidate" within that assessment
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)

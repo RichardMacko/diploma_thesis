@@ -90,11 +90,13 @@ def fenced(lang, text):
     return f"```{lang}\n{text}\n```"
 
 
-def setup_toy(root):
+def setup_toy(root, extra=None):
     up = root / "upstream"
     up.mkdir()
     git(up, "init", "-q")
     (up / "pool.py").write_text(BUGGY)
+    for name, text in (extra or {}).items():
+        (up / name).write_text(text)
     (up / "tests").mkdir()
     (up / "tests" / "test_existing.py").write_text(EXISTING_TEST)
     git(up, "add", "-A"); git(up, "commit", "-qm", "buggy")
@@ -179,6 +181,7 @@ def test_full_pipeline_on_toy_repository(isolated_layout):
     assert s["agent_test_verdict"] == "detects-bug"
     assert s["hidden_tests_pass_on_agent_repair"] is True and s["oracle_valid"] is True
     assert ev["upstream_mutation"]["agent_test"]["summary"]["killed"] >= 1
+    assert run["diagnosis"]["primary"] is None and isinstance(ev["corroboration"], list)
     # records, transcript, shadow commit, upstream untouched
     assert (out / "report.md").exists() and len(list((out / "llm").glob("*.json"))) == 7
     assert git(out, "log", "--format=%s", "-1").startswith("Experiment e2e-run")
@@ -213,3 +216,167 @@ def test_malformed_repair_answer_is_a_failed_attempt_not_a_crash(isolated_layout
     assert "needs file" in attempts[0]["problem"] and attempts[1]["problem"] is None
     from asr.agent.repair import _reply
     assert _reply("no json here")["_error"] and _reply('{"edits": "x"}')["_error"]
+
+
+# -- P0 regressions (run 20261206T220504Z-anyio-c237c32) ------------------------------------------------------
+
+BROKEN_TEARDOWN_TEST = textwrap.dedent('''\
+    import asyncio
+    from pool import Pool
+
+
+    def test_cancelled_job_releases_slot():
+        async def main():
+            pool = Pool(1)
+            handles = {}
+            started = asyncio.Event()
+            async def job():
+                started.set()
+                await asyncio.sleep(10)
+            task = asyncio.ensure_future(pool.run(job))
+            try:
+                await started.wait()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            finally:
+                handles.pop("server").close()
+        asyncio.run(main())
+''')
+NO_EDITS = fenced("json", json.dumps({"rationale": "nothing to change", "edits": []}))
+
+
+def executions(out, prefix):
+    return sorted(p.name for p in (out / "executions").iterdir() if p.name.split("-", 1)[1].startswith(prefix))
+
+
+def test_teardown_error_is_rejected_and_empty_repairs_are_never_executed(isolated_layout):
+    """c237c32: a test failing only in its own teardown was accepted, then three repair attempts
+    without any edit ran the test nine times."""
+    setup_toy(isolated_layout)
+    s = script()
+    s["test-generation"] = [fenced("python", BROKEN_TEARDOWN_TEST)]
+    s["repair"] = [NO_EDITS]
+    s["repair-retry"] = [NO_EDITS]
+    cfg = RunConfig(provider="scripted", stability_reruns=2, evaluate=False, disabled_stages=["improve"])
+    out = run_experiment("toy-pool", cfg, run_id="p0-empty", echo=None, provider=ScriptedProvider(s))
+    run = read_json(out / "run.json")
+    attempts = run["agent"]["test_generation"]["attempts"]
+    assert [a["accepted"] for a in attempts] == [False, True]
+    assert "finally block" in attempts[0]["reason"] and "KeyError" not in json.dumps(run["agent"]["analysis"]["model"])
+    # early stop: the rejected test ran once, the accepted one twice (stability)
+    assert [len(a["runs"]) for a in attempts] == [1, 2]
+    repair = run["agent"]["repair"]
+    assert not repair["accepted"] and len(repair["attempts"]) == 3
+    assert all(not a["executed"] and a["problem"].startswith("no edits") for a in repair["attempts"])
+    assert executions(out, "repair") == []
+    assert run["status"] == "agent-incomplete" and "no repair" in run["stop_reason"]
+    # P1: the unsuccessful run is diagnosed (agent side) and the report explains it
+    d = run["diagnosis"]
+    found = {f["code"]: f for f in d["findings"]}
+    assert d["primary"] == "repair-not-validated" and found["repair-no-edits"]["status"] == "observed"
+    assert "test-invalid-failure" in found and found["test-invalid-failure"]["severity"] == "warning"
+    assert any(s["name"] == "diagnose" and s["status"] != "error" for s in run["stages"])
+    assert "## Diagnosis" in (out / "report.md").read_text(encoding="utf-8")
+
+
+def test_repair_reporting_a_test_problem_triggers_one_test_revision(isolated_layout):
+    setup_toy(isolated_layout)
+    s = script()
+    s["test-generation"] = [fenced("python", WEAK_TEST)]
+    s["repair"] = [fenced("json", json.dumps({"rationale": "", "edits": [],
+                                              "test_problem": "the test closes its own server in teardown"})),
+                   fenced("json", json.dumps(REPAIR))]
+    s["test-fix"] = [fenced("python", WEAK_TEST)]
+    cfg = RunConfig(provider="scripted", stability_reruns=2, evaluate=False, disabled_stages=["improve"])
+    provider = ScriptedProvider(s)
+    out = run_experiment("toy-pool", cfg, run_id="p0-revise", echo=None, provider=provider)
+    run = read_json(out / "run.json")
+    assert run["status"] == "agent-completed", run.get("error") or run.get("stop_reason")
+    rev = run["agent"]["test_revision"]
+    assert len(rev) == 1 and rev[0]["accepted"]
+    assert rev[0]["repair_before"]["test_suspect"] == "the test closes its own server in teardown"
+    assert rev[0]["repair_before"]["attempts"] == 1            # stopped at once, no retries
+    assert run["agent"]["repair"]["accepted"]
+    assert executions(out, "testrev-a1-buggy") and len(executions(out, "repair")) == 2
+    fix_prompts = [p for purpose, p in provider.requests if purpose == "test-fix"]
+    assert len(fix_prompts) == 1 and "closes its own server" in fix_prompts[0]
+    assert [purpose for purpose, _ in provider.requests].count("repair-retry") == 0
+
+
+def test_test_revision_is_bounded(isolated_layout):
+    setup_toy(isolated_layout)
+    s = script()
+    s["test-generation"] = [fenced("python", WEAK_TEST)]
+    s["repair"] = [fenced("json", json.dumps({"edits": [], "test_problem": "broken teardown"}))]
+    s["test-fix"] = [fenced("python", WEAK_TEST)]
+    cfg = RunConfig(provider="scripted", stability_reruns=1, evaluate=False, disabled_stages=["improve"])
+    provider = ScriptedProvider(s)
+    out = run_experiment("toy-pool", cfg, run_id="p0-bounded", echo=None, provider=provider)
+    run = read_json(out / "run.json")
+    assert len(run["agent"]["test_revision"]) == 1 and not run["outcome"]["repair_validated"]
+    assert "problem with the test" in run["stop_reason"]
+    assert [purpose for purpose, _ in provider.requests].count("repair") == 2
+    assert executions(out, "repair") == []
+
+
+def test_repair_may_request_files_that_were_not_shown(isolated_layout):
+    setup_toy(isolated_layout, extra={"clock.py": "def monotonic_now():\n    return 0\n"})
+    s = script()
+    s["test-generation"] = [fenced("python", WEAK_TEST)]
+    s["repair"] = [fenced("json", json.dumps({"edits": [], "need_files": [
+        "clock.py", "../outside.py", "tests/test_existing.py", "missing.py"]}))]
+    seen = []
+
+    def answer(prompt):
+        seen.append(prompt)
+        return fenced("json", json.dumps(REPAIR))
+    s["repair-files"] = [answer]
+    cfg = RunConfig(provider="scripted", stability_reruns=1, evaluate=False, disabled_stages=["improve"])
+    out = run_experiment("toy-pool", cfg, run_id="p0-files", echo=None, provider=ScriptedProvider(s))
+    run = read_json(out / "run.json")
+    repair = run["agent"]["repair"]
+    assert repair["accepted"] and len(repair["attempts"]) == 1      # the request round is not an attempt
+    req = repair["file_requests"][0]
+    assert req["provided"] == ["clock.py"]
+    assert {"../outside.py", "tests/test_existing.py", "missing.py"} <= set(req["refused"])
+    assert "def monotonic_now" in seen[0] and "not provided" in seen[0]
+    assert "clock.py" in repair["context_files"]
+
+
+def test_edits_that_change_nothing_are_not_executed(isolated_layout):
+    setup_toy(isolated_layout)
+    s = script()
+    s["test-generation"] = [fenced("python", WEAK_TEST)]
+    same = "        await job()\n"
+    s["repair"] = [fenced("json", json.dumps({"edits": [{"file": "pool.py", "search": same, "replace": same}]}))]
+    s["repair-retry"] = [fenced("json", json.dumps(REPAIR))]
+    cfg = RunConfig(provider="scripted", stability_reruns=1, evaluate=False, disabled_stages=["improve"])
+    out = run_experiment("toy-pool", cfg, run_id="p0-noop", echo=None, provider=ScriptedProvider(s))
+    attempts = read_json(out / "run.json")["agent"]["repair"]["attempts"]
+    assert "change nothing" in attempts[0]["problem"] and not attempts[0]["executed"]
+    assert attempts[1]["problem"] is None and attempts[1]["executed"]
+    assert executions(out, "repair") == ["002-repair-a2-repaired-1"]
+
+
+SETUP_ASSERTION_TEST = WEAK_TEST.replace(
+    "        await started.wait()\n",
+    "        await started.wait()\n        assert pool.available == 1, \"job started with a free slot\"\n")
+assert SETUP_ASSERTION_TEST != WEAK_TEST
+
+
+def test_an_assertion_unrelated_to_the_invariant_is_not_a_reproduction(isolated_layout):
+    """A test whose own setup expectation is wrong fails on every version (here: it expects a free
+    slot while the job holds it). The assertion names no expected invariant -> rejected, fixed."""
+    setup_toy(isolated_layout)
+    s = script()
+    s["test-generation"] = [fenced("python", SETUP_ASSERTION_TEST)]
+    s["analysis"] = [fenced("json", json.dumps({**json.loads(s["analysis"][0].split("\n", 1)[1].rsplit("```", 1)[0]),
+                                                "observable_state": "the slot counter"}))]
+    cfg = RunConfig(provider="scripted", stability_reruns=1, evaluate=False, disabled_stages=["improve"])
+    out = run_experiment("toy-pool", cfg, run_id="p0-assert", echo=None, provider=ScriptedProvider(s))
+    run = read_json(out / "run.json")
+    attempts = run["agent"]["test_generation"]["attempts"]
+    assert [a["accepted"] for a in attempts] == [False, True], attempts[0]["reason"]
+    assert "names none of the expected invariants" in attempts[0]["reason"]
+    assert run["agent"]["test_generation"]["expectation"]["invariants"][0] == "resource-released"
+    assert run["outcome"]["repair_validated"]

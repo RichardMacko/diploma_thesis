@@ -10,7 +10,11 @@ This repository is the **framework** of a diploma thesis, not a target project.
   `tests/test_isolation.py` enforces this. The same holds for `asr.intake` (curator side, reads fixes)
   and `intake/`; only `asr.cli` and `asr.web` may import `asr.intake`.
 - Skills in `skills/` are experiment inputs: changing one changes results. Bump the version and add
-  a CHANGELOG entry (or use `asr skills propose/apply`).
+  a CHANGELOG entry (or use `asr skills propose` -> `assess` -> `decide` -> `apply`, see
+  `docs/skill-evaluation.md`). Never apply a proposal without a human decision.
+- The experience (`knowledge/experience.md`) is an experiment input too: runs record its version
+  and keep a copy; assessments pin one (default: off) for both arms. Only a human adds to it
+  (`asr review`); never add entries automatically and never put lesson evidence into it.
 - Adding a mutation operator: one class in `src/asr/mutation/operators.py` decorated with
   `@register`, plus a test in `tests/test_operators.py` and an entry in
   `skills/test-evaluation-mutation/improvement-strategies.toml`.

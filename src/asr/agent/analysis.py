@@ -28,6 +28,7 @@ def identifiers_in(text: str) -> list[str]:
     ids = re.findall(r"`([A-Za-z_][\w.]*)(?:\(\))?`", text)
     ids += re.findall(r"\b([A-Z][a-zA-Z0-9]+(?:\.[a-z_][a-z0-9_]*)?)(?:\(\))?", text)
     ids += re.findall(r"\b([a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*)\(\)", text)
+    ids += re.findall(r"(?<![\w.])([a-z_][a-z0-9_]{2,})\(\)", text)        # bare calls: connect_tcp()
     return list(dict.fromkeys(i for i in ids if len(i) > 3))
 
 
@@ -126,7 +127,8 @@ def static_analysis(ctx: AgentContext) -> dict[str, Any]:
     for ident in mentioned:
         for f, line in idx.get(ident, []) + idx.get(ident.split(".")[-1] if "." in ident else "", []):
             locations.append({"identifier": ident, "file": f, "line": line})
-    candidate_files = list(dict.fromkeys(task.source_hints + [l["file"] for l in locations]))
+    candidate_files, localisation = rank_files(task.bug_title, mentioned, idx, task.source_hints,
+                                               [l["file"] for l in locations])
     classes = [i for i in mentioned if i in idx and "." not in i]
     facts = []
     for f in candidate_files[:3]:
@@ -145,13 +147,52 @@ def static_analysis(ctx: AgentContext) -> dict[str, Any]:
     }
     return {"framework_imports": fw_counts, "test_infrastructure": test_infra,
             "mentioned_identifiers": mentioned, "definition_locations": locations,
-            "candidate_files": candidate_files, "interruption_facts": facts,
+            "candidate_files": candidate_files, "localisation": localisation, "interruption_facts": facts,
             "features": {k: sorted(v) for k, v in features.items()},
             "source_file_count": len(files), "test_file_count": len(tests)}, features
 
 
-def class_excerpt(source: str, names: list[str], max_lines: int = 400) -> str:
-    """Source of the classes/functions named in the report (falls back to the whole file)."""
+def rank_files(title: str, mentioned: list[str], idx: dict[str, list[tuple[str, int]]], hints: list[str],
+               located: list[str]) -> tuple[list[str], dict[str, list[str]]]:
+    """Order the candidate source files by evidence, not by the order of the hints.
+
+    A file that defines an identifier named in the bug *title* is the strongest evidence (the title
+    names the faulty API); definitions of identifiers from the report body come next (a reproduction
+    script also mentions helpers that are not at fault); being a source hint is a smaller bonus.
+    Ties keep the hint order, then the order of discovery."""
+    title_ids = identifiers_in(title)
+    order = list(dict.fromkeys(hints + located))
+    score = {f: 0.0 for f in order}
+    why: dict[str, list[str]] = {f: [] for f in order}
+
+    def defines(ident: str) -> set[str]:
+        keys = {ident, ident.split(".")[-1]} if "." in ident else {ident}
+        return {f for k in keys for f, _ in idx.get(k, [])}
+
+    for ident in title_ids:
+        for f in sorted(defines(ident)):
+            if f not in order:
+                order.append(f)
+                score[f], why[f] = 0.0, []
+            score[f] += 4
+            why[f].append(f"defines {ident} (named in the title)")
+    for ident in mentioned:
+        if ident in title_ids:
+            continue
+        for f in defines(ident) & set(order):
+            score[f] += 1
+            why[f].append(f"defines {ident} (mentioned in the report)")
+    for f in hints:
+        if f in score:
+            score[f] += 2
+            why[f].append("source hint")
+    ranked = sorted(order, key=lambda f: (-score[f], order.index(f)))
+    return ranked, {f: why[f] for f in ranked}
+
+
+def class_excerpt(source: str, names: list[str], max_lines: int = 400, fallback: bool = True) -> str:
+    """Source of the classes/functions named in the report (falls back to the head of the file,
+    or to "" with ``fallback=False``)."""
     lines = source.splitlines()
     tree = ast.parse(source)
     chunks = []
@@ -161,9 +202,37 @@ def class_excerpt(source: str, names: list[str], max_lines: int = 400) -> str:
             start = min([node.lineno] + [d.lineno for d in node.decorator_list])
             chunks.append(f"# lines {start}-{node.end_lineno}\n" + "\n".join(lines[start - 1:node.end_lineno]))
     if not chunks:
-        return "\n".join(lines[:max_lines])
+        return "\n".join(lines[:max_lines]) if fallback else ""
     imports = [l for l in lines[:80] if l.startswith(("import ", "from "))]
     return "\n".join(imports) + "\n\n...\n\n" + "\n\n...\n\n".join(chunks)
+
+
+CONTEXT_FILES = 3              # source files shown to the model (ranked by ``rank_files``)
+CONTEXT_BUDGET = 40_000        # characters of source per prompt
+
+
+def source_context(ctx: AgentContext, files: list[str], names: list[str], full: bool = False,
+                   budget: int = CONTEXT_BUDGET) -> str:
+    """Markdown blocks with the relevant source of several files: the definitions named in the
+    report (``full``: whole files), the first file falling back to its head. Bounded by ``budget``."""
+    blocks, left = [], budget
+    for i, f in enumerate(files):
+        if not f or not ctx.sandbox.exists(f) or left <= 0:
+            continue
+        src = ctx.sandbox.read(f)
+        try:
+            text = src if full else class_excerpt(src, names, fallback=(i == 0))
+        except SyntaxError:
+            text = src if i == 0 else ""
+        if not text.strip():
+            continue
+        truncated = len(text) > left
+        if truncated:
+            text = text[:left] + "\n# ... (truncated)"
+        left -= len(text)
+        label = " (full content)" if full and not truncated else (" (truncated)" if truncated else "")
+        blocks.append(f"### `{f}`{label}\n```python\n{text}\n```")
+    return "\n\n".join(blocks) or "(not located)"
 
 
 ANALYSIS_PROMPT = """{skills}
@@ -181,10 +250,8 @@ Analyse the following bug report about the repository `{project}` (snapshot of r
 - Interruption-relevant facts:
 {facts}
 
-## Relevant source ({file})
-```python
+## Relevant source
 {source}
-```
 
 # Output
 Return ONE JSON object in a ```json block with these keys:
@@ -209,16 +276,17 @@ def run_analysis(ctx: AgentContext) -> dict[str, Any]:
                  f"candidate files={static['candidate_files']}", "analyze")
     sel = ctx.select_skills("analysis")
     main_file = static["candidate_files"][0] if static["candidate_files"] else None
-    source = class_excerpt(ctx.sandbox.read(main_file), static["mentioned_identifiers"]) if main_file else "(not located)"
+    context_files = static["candidate_files"][:CONTEXT_FILES]
+    source = source_context(ctx, context_files, static["mentioned_identifiers"]) if main_file else "(not located)"
     prompt = ANALYSIS_PROMPT.format(
         skills=sel.prompt(), project=ctx.task.project, revision=ctx.task.revision[:12],
         title=ctx.task.bug_title, report=ctx.task.bug_report,
         fw=static["framework_imports"], infra=", ".join(static["test_infrastructure"]) or "unknown",
         facts="\n".join(f"  - {f}" for f in static["interruption_facts"]) or "  - (none)",
-        file=main_file, source=source)
+        source=source)
     analysis = extract_json(ctx.ask("analysis", prompt))
     # the model's view of the interruption type refines the features used for later selections
     if analysis.get("trigger"):
         ctx.features["interruption_types"] = set(ctx.features["interruption_types"]) | {analysis["trigger"]}
     ctx.save("analysis/model.json", analysis)
-    return {"static": static, "model": analysis, "main_file": main_file}
+    return {"static": static, "model": analysis, "main_file": main_file, "context_files": context_files}

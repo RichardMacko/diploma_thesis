@@ -27,6 +27,10 @@ class TestOutcome:
     kind: str | None = None      # failure kind (see constants above)
     message: str = ""
     seconds: float = 0.0
+    # extracted from the FULL failure text (``message`` keeps only its tail): every exception type
+    # named in the traceback (leaves of exception groups included) and every frame as "path:line"
+    exception_types: list[str] = field(default_factory=list)
+    frames: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -84,6 +88,29 @@ def classify_message(message: str, text: str = "") -> str:
     return EXCEPTION
 
 
+_PY_FRAME = re.compile(r'File "([^"]+)", line (\d+)')
+_PYTEST_FRAME = re.compile(r"^\s*([\w./\\-]+\.py):(\d+):", re.M)
+_EXC_LINE = re.compile(r"^(?:[\s|+>-]|E\s)*([A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt|Cancelled|Warning|Group))"
+                       r"(?:\(\))?(?::|\s*\[|\s*$)", re.M)
+EXCEPTION_GROUPS = ("ExceptionGroup", "BaseExceptionGroup")
+
+
+def _work_relative(path: str) -> str:
+    p = path.replace("\\", "/")
+    return p.split("/work/", 1)[1] if "/work/" in p else p
+
+
+def failure_details(text: str) -> tuple[list[str], list[str]]:
+    """(exception types, frames) named in a failure text, in order of appearance, without duplicates."""
+    types = list(dict.fromkeys(m.group(1).split(".")[-1] for m in _EXC_LINE.finditer(text or "")))
+    # both traceback styles, in order of appearance (validity checks look at the LAST frame of a file)
+    found = sorted([*_PY_FRAME.finditer(text or ""), *_PYTEST_FRAME.finditer(text or "")], key=lambda m: m.start())
+    frames = [f"{_work_relative(m.group(1))}:{m.group(2)}" for m in found]
+    if len(frames) > 60:
+        frames = frames[:30] + frames[-30:]
+    return types, frames
+
+
 def parse_junit(path: Path) -> tuple[list[TestOutcome], bool]:
     """Returns (outcomes, collection_error)."""
     if not path.exists():
@@ -99,7 +126,7 @@ def parse_junit(path: Path) -> tuple[list[TestOutcome], bool]:
         file_attr = case.get("file")
         nodeid = _nodeid(cls, name, file_attr)
         secs = float(case.get("time", "0") or 0)
-        outcome, kind, msg = "passed", None, ""
+        outcome, kind, msg, types, frames = "passed", None, "", [], []
         for child in case:
             tag = child.tag
             if tag in ("failure", "error"):
@@ -109,11 +136,12 @@ def parse_junit(path: Path) -> tuple[list[TestOutcome], bool]:
                     collection_error = True
                 outcome = "failed" if tag == "failure" else "error"
                 kind = classify_message(msg, text)
+                types, frames = failure_details(msg + "\n" + text)
                 msg = (msg + "\n" + tail(text, 25)).strip()
                 break
             if tag == "skipped":
                 outcome, msg = "skipped", (child.get("message") or "").strip()
-        outcomes.append(TestOutcome(nodeid, outcome, kind, msg[:4000], secs))
+        outcomes.append(TestOutcome(nodeid, outcome, kind, msg[:4000], secs, types, frames))
     return outcomes, collection_error
 
 

@@ -80,6 +80,13 @@ def api_knowledge():
     return {"lessons": items("lessons"), "proposals": items("proposals")}
 
 
+def api_review():
+    from asr.skills.review import experience_summary, pending, skill_candidates
+    exp = experience_summary()
+    return {"pending": pending(), "experience": {k: exp[k] for k in ("path", "id", "entries")},
+            "skill_candidates": skill_candidates()}
+
+
 def start_run(body: dict) -> str:
     task = body.get("task")
     if task not in {t.id for t in list_tasks() if t.status == "ready"}:
@@ -100,6 +107,10 @@ def start_run(body: dict) -> str:
     cmd += ["--max-improve", str(int(body.get("max_improve", 3)))]
     if body.get("no_eval"):
         cmd.append("--no-eval")
+    experience = str(body.get("experience") or "latest").strip()
+    if not re.fullmatch(r"latest|off|[EX]-[A-Za-z0-9\-]+", experience):
+        raise ValueError("experience must be latest, off or a snapshot id")
+    cmd += ["--experience", experience]
     for st in body.get("disable_stage") or []:
         if st in ("improve", "strategy"):
             cmd += ["--disable-stage", st]
@@ -158,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json([{**t.agent_view(), **t.metadata()} for t in list_tasks() if t.status == "ready"])
             if parts[1:] == ["skills"]:
                 return self._json(api_skills())
+            if parts[1:] == ["review"]:
+                return self._json(api_review())
             if parts[1:] == ["knowledge"]:
                 return self._json(api_knowledge())
             if parts[1:] == ["runs"]:
@@ -197,6 +210,12 @@ class Handler(BaseHTTPRequestHandler):
                 except IntakeError as exc:
                     data, status = {"error": str(exc)}, 400
                 return self._json(data, status)
+            m = re.fullmatch(r"/api/review/(R[0-9a-f]{5})", u.path)
+            if m:
+                from asr.skills.review import decide
+                text = body.get("text")
+                return self._json(decide(m.group(1), str(body.get("decision")),
+                                         text=str(text) if text else None, note=str(body.get("note") or "")))
             m = re.fullmatch(r"/api/runs/([A-Za-z0-9_.\-]+)/lessons", u.path)
             if m:
                 from asr.skills.evolution import extract_lessons

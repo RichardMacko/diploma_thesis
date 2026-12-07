@@ -87,8 +87,13 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
     st = a.get("strategy", {})
     if st:
         ch = st.get("choice", {})
-        L += ["## Strategy selection", "", "Rule-based candidates: " +
-              ", ".join(f"`{c['name']}` ({c['score']})" for c in st.get("candidates", [])), "",
+        def _score(c):
+            adj = (c.get("experience") or {}).get("adjustment")
+            rule = c.get("rule_score", c["score"])
+            return f"`{c['name']}` ({rule}" + (f", experience {adj:+g} = {c['score']}" if adj else "") + ")"
+        L += ["## Strategy selection", "", "Candidates (rule score" +
+              (", experience adjustment" if any(c.get("experience") for c in st.get("candidates", [])) else "") + "): " +
+              ", ".join(_score(c) for c in st.get("candidates", [])), "",
               f"Chosen: **{ch.get('strategy')}** - {ch.get('rationale')}", ""]
         for r in ch.get("rejected", []) or []:
             L.append(f"- rejected `{r.get('name')}`: {r.get('reason')}")
@@ -98,6 +103,25 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
         L += ["## Skill selection per stage", ""]
         for stage, s in sel.items():
             L.append(f"- **{stage}**: " + ", ".join(f"{x['name']}@{x['version']}" for x in s.get("selected", [])))
+        L.append("")
+    ex = run.get("experience") or {}
+    if ex.get("snapshot"):
+        L += ["## Experience used (guidance from earlier experiments, not rules)", "",
+              f"Experience version `{ex['snapshot']}` (mode {ex.get('mode')}; the copy is `experience.md` in this run's directory)", ""]
+        for stage, items in (ex.get("used") or {}).items():
+            for i in items:
+                if i.get("used_for") == "strategy ranking":
+                    L.append(f"- **{stage}**: `{i['strategy']}` score {i['adjustment']:+g} ({i['summary']}; runs "
+                             f"{', '.join(i['runs'][:5])})")
+                else:
+                    L.append(f"- **{stage}**: {i.get('id', '')} `{i['code']}` [{i['confidence']}], relevance {i['relevance']} "
+                             f"({'; '.join(i.get('why') or [])})")
+        exs = (a.get("strategy") or {}).get("experience")
+        if exs:
+            L.append(f"- strategy by rules alone: `{exs['top_by_rules']}`; with experience: `{exs['top_with_experience']}`;"
+                     f" chosen: `{(a.get('strategy') or {}).get('choice', {}).get('strategy')}`")
+        if not ex.get("used"):
+            L.append("- no lesson or strategy outcome was relevant to this run")
         L.append("")
     tg = a.get("test_generation", {})
     if tg:
@@ -162,6 +186,8 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
             for r in um["agent_test"]["results"]:
                 L.append(f"| {r['id']} | {r['operator']} | {r['function']} | {r['status']} | {hidden.get(r['id'], 'n/a')} |")
             L.append("")
+    L += render_diagnosis(run.get("diagnosis"), (evaluation or {}).get("corroboration"))
+    L += render_learning(run.get("learning"))
     L += ["## Limitations of this run", "",
           "- Mutation results cover only the implemented operators within the stated scope; survivors may be equivalent.",
           "- Agent-side validation uses the agent's own repair as the 'fixed' version; ground truth is only in the hidden evaluation.",
@@ -169,13 +195,69 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
     return "\n".join(L)
 
 
+def render_learning(learning: dict[str, Any] | None) -> list[str]:
+    if not learning:
+        return []
+    L = ["## What this run can teach (waits for your review)", ""]
+    if not learning.get("recorded"):
+        return L + [f"- No lessons are recorded from this run: {learning.get('reason')}.", ""]
+    pending = learning.get("pending") or []
+    if not pending:
+        return L + ["- Nothing new for the experience (the run's records are in `knowledge/lessons/`).", ""]
+    labels = {"new": "new", "known": "already in the experience (adds evidence)", "contradicts": "contradicts the experience"}
+    for p in pending:
+        L.append(f"- `{p['id']}` {p['title']} - {labels.get(p['status'], p['status'])}, {p['confidence']}")
+    return L + ["", "Decide with `asr review` (or the Review page of the web UI). Nothing enters the experience "
+                "without your decision.", ""]
+
+
+def render_diagnosis(diagnosis: dict[str, Any] | None, corroboration: list[dict[str, Any]] | None) -> list[str]:
+    if not diagnosis:
+        return []
+    L = ["## Diagnosis (agent side, deterministic)", "",
+         f"- **Primary cause:** {diagnosis.get('primary') or 'none (no blocking finding)'}",
+         f"- **Open hypotheses:** {', '.join(diagnosis.get('hypotheses') or []) or 'none'}"]
+    eff = diagnosis.get("efficiency") or {}
+    if eff.get("executions"):
+        groups = ", ".join(f"{k} {v['runs']}x/{v['seconds']}s" for k, v in (eff.get("by_group") or {}).items())
+        L.append(f"- **Executions:** {eff['executions']} in {eff.get('seconds')} s ({groups})")
+    L.append("")
+    if diagnosis.get("findings"):
+        L += ["| Severity | Finding | Status | Summary |", "|---|---|---|---|"]
+        for f in diagnosis["findings"]:
+            status = f["status"] + (" (model claim)" if f.get("model_claim") else "")
+            L.append(f"| {f['severity']} | `{f['code']}` | {status} | {f['summary']} |")
+        L.append("")
+        for f in diagnosis["findings"]:
+            if f["severity"] == "info":
+                continue
+            L.append(f"**`{f['code']}`** - evidence:")
+            L += [f"- {e}" for e in f.get("evidence", [])[:4]]
+            if f.get("suggestion"):
+                L.append(f"- *suggestion:* {f['suggestion']}")
+            L.append("")
+    if corroboration:
+        L += ["### Corroboration by the hidden evaluation (curator only)", ""]
+        for c in corroboration:
+            rel = "; ".join(x for x in (f"confirms {', '.join(c['confirms'])}" if c.get("confirms") else "",
+                                        f"refutes {', '.join(c['refutes'])}" if c.get("refutes") else "") if x)
+            L.append(f"- **`{c['code']}`** ({c['status']}): {c['summary']}" + (f" - {rel}" if rel else ""))
+        L.append("")
+    return L
+
+
 def summarize_evaluation(ev: dict[str, Any]) -> dict[str, Any]:
     um = ev.get("upstream_mutation", {})
     agent_m = (um.get("agent_test") or {}).get("summary")
     hidden_m = (um.get("hidden_tests") or {}).get("summary")
     fmt = lambda s: f"{s['killed']}/{s['killed'] + s['survived']} killed" if s else "n/a"  # noqa: E731
-    return {"agent_test_verdict": (ev.get("agent_test") or {}).get("verdict"),
-            "agent_test_mutation": fmt(agent_m), "agent_test_mutation_score": agent_m and agent_m["score"],
+    verdict = (ev.get("agent_test") or {}).get("verdict")
+    agent_fmt = fmt(agent_m)
+    if verdict == "fails-on-fixed" and agent_m:
+        # a test that fails on the reference fix "kills" every mutant of it: the score means nothing
+        agent_fmt, agent_m = f"n/a (agent test fails on the reference fix; raw {agent_fmt})", None
+    return {"agent_test_verdict": verdict,
+            "agent_test_mutation": agent_fmt, "agent_test_mutation_score": agent_m and agent_m["score"],
             "hidden_test_mutation": fmt(hidden_m), "hidden_test_mutation_score": hidden_m and hidden_m["score"],
             "hidden_tests_pass_on_agent_repair": (ev.get("hidden_tests_on_agent_repair") or {}).get("passed"),
             "oracle_valid": (ev.get("hidden_tests_on_buggy") or {}).get("oracle_valid"),

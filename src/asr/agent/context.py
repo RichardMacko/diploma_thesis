@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from asr.agent.experience import Experience
 from asr.config import RunConfig, Task
 from asr.events import EventLog
 from asr.execution.pytest_runner import PytestRunner
@@ -34,12 +35,22 @@ class AgentContext:
     features: dict[str, Any] = field(default_factory=dict)
     record: dict[str, Any] = field(default_factory=dict)
     selections: dict[str, dict] = field(default_factory=dict)
+    experience: Experience | None = None      # guidance from earlier experiments (None: off / no snapshot)
+    analysis_model: dict[str, Any] | None = None
 
     def ask(self, purpose: str, prompt: str) -> str:
         return self.llm.complete(SYSTEM_PROMPT, prompt, purpose).text
 
     def select_skills(self, stage: str) -> SkillSelection:
         sel = self.skills.select(stage, self.features)
+        if self.experience is not None:
+            sel.guidance = self.experience.guidance(stage, self.features, self.analysis_model)
+            sel.guidance_block = self.experience.prompt_block(sel.guidance)
+            if sel.guidance:
+                self.experience.record(stage, [{k: g[k] for k in ("id", "code", "confidence", "relevance", "why")}
+                                               | {"used_for": "prompt guidance"} for g in sel.guidance])
+                self.log.info("experience for '" + stage + "': " + ", ".join(
+                    f"{g['code']} ({g['confidence']}, relevance {g['relevance']})" for g in sel.guidance), stage)
         self.selections[stage] = sel.to_dict()
         names = ", ".join(f"{s.name}@{s.version}" for s in sel.skills) or "none"
         self.log.info(f"skills for '{stage}': {names}", stage, selection=sel.to_dict())

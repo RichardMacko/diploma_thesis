@@ -6,7 +6,7 @@ const api = async (path, opts) => { const r = await fetch(path, opts); const j =
 let timer = null;
 const STAGES = [["prepare","Prepare sandbox & environment"],["analyze","Analyse repository & bug"],["select","Select skills & strategy"],
   ["generate_test","Generate test, run on buggy"],["repair","Generate & validate repair"],["improve","Mutation-guided improvement"],
-  ["regression","Regression validation"],["review","Review"],["evaluate","Hidden evaluation (oracle)"]];
+  ["regression","Regression validation"],["review","Review"],["diagnose","Diagnose (agent side)"],["evaluate","Hidden evaluation (oracle)"]];
 
 function chip(v, kind) {
   if (v === true) return `<span class="chip ok">yes</span>`;
@@ -41,6 +41,7 @@ async function viewDashboard() {
       <select id="f-provider"><option value="claude-code">Claude Code (headless, no tools)</option><option value="anthropic">Claude API (SDK)</option><option value="replay">Replay recorded run</option></select>
       <label>Model</label><input id="f-model" type="text" value="sonnet">
       <div id="replay-box" style="display:none"><label>Replay source run</label><select id="f-replay">${runs.map(r => `<option>${esc(r.run_id)}</option>`).join("")}</select></div>
+      <label>Experience from earlier runs</label><select id="f-exp"><option value="latest">on: knowledge/experience.md (default)</option><option value="off">off (no experience)</option></select>
       <label>Max improvement iterations</label><input id="f-iter" type="number" min="0" max="6" value="3">
       <label>Options &amp; ablations</label>
       <div class="check"><input type="checkbox" id="f-eval" checked> hidden evaluation after the run</div>
@@ -70,7 +71,7 @@ async function viewDashboard() {
     $("#f-start").disabled = true;
     try {
       const body = {task: $("#f-task").value, provider: $("#f-provider").value, model: $("#f-model").value,
-        replay: $("#f-replay")?.value, max_improve: +$("#f-iter").value, no_eval: !$("#f-eval").checked,
+        replay: $("#f-replay")?.value, max_improve: +$("#f-iter").value, no_eval: !$("#f-eval").checked, experience: $("#f-exp").value,
         disable_stage: [$("#f-noimp").checked && "improve", $("#f-nostrat").checked && "strategy"].filter(Boolean)};
       const r = await api("/api/runs", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
       location.hash = `#/run/${r.run_id}`;
@@ -120,6 +121,7 @@ async function viewRun(id) {
     const log = $("#log"); if (log) log.scrollTop = log.scrollHeight;
     document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
     document.querySelectorAll("[data-art]").forEach(a => a.onclick = async () => { const r = await api(`/api/runs/${id}/artifact?path=${encodeURIComponent(a.dataset.art)}`); modal(r.path, r.content); });
+    const rb = $("#btn-report"); if (rb) rb.onclick = () => modal(`report.md - ${id}`, data?.report || "no report yet");
     const lb = $("#btn-lessons"); if (lb) lb.onclick = async () => { try { const r = await api(`/api/runs/${id}/lessons`, {method: "POST", body: "{}"}); alert(`Extracted ${r.lessons.length} lesson(s):\n` + r.lessons.join("\n")); } catch (e) { alert(e.message); } };
   };
   const tick = async () => {
@@ -152,7 +154,7 @@ async function viewRun(id) {
       <div>Agent test vs upstream-fix mutants</div><div>${esc(s.agent_test_mutation)}</div><div>Reference tests vs same mutants</div><div>${esc(s.hidden_test_mutation)}</div>
       <div>Reference tests on agent repair</div><div>${chip(s.hidden_tests_pass_on_agent_repair)}</div><div>Oracle sanity</div><div>${chip(s.oracle_valid)}</div>
       <div>Same functions changed as upstream</div><div>${chip(s.same_functions)}</div></div>` : `<p class="muted">Not evaluated.</p>`}
-      <p><button id="btn-lessons">Extract lessons for skill evolution</button></p></div></div>`;
+      <p><a class="link" href="#/knowledge">Review what this run can teach &rarr;</a></p></div></div>`;
   }
   function tAnalysis(run) {
     const a = run.agent?.analysis || {}, m = a.model || {}, st = run.agent?.strategy || {}, ch = st.choice || {};
@@ -162,8 +164,8 @@ async function viewRun(id) {
       <div>Summary</div><div>${esc(m.summary)}</div><div>Invariants</div><div>${(m.invariants || []).map(esc).join("<br>")}</div>
       <div>Suspected locations</div><div>${(m.suspected_locations || []).map(l => `${esc(l.function)} <span class="muted small">${esc(l.reason)}</span>`).join("<br>")}</div></div>
       <h3>Static facts (framework)</h3><pre class="code">${esc((a.static?.interruption_facts || []).join("\n"))}</pre></div>
-      <div><h3>Strategy selection</h3><table><thead><tr><th>Strategy</th><th>Rule score</th><th>Reasons</th></tr></thead><tbody>
-      ${(st.candidates || []).map(c => `<tr><td>${c.name === ch.strategy ? "<b>" + esc(c.name) + "</b> " + chip("chosen", "ok") : esc(c.name)}</td><td>${c.score}</td><td class="small">${esc(c.reasons.join(", "))}</td></tr>`).join("")}</tbody></table>
+      <div><h3>Strategy selection</h3><table><thead><tr><th>Strategy</th><th>Rule score</th><th>Experience</th><th>Reasons</th></tr></thead><tbody>
+      ${(st.candidates || []).map(c => `<tr><td>${c.name === ch.strategy ? "<b>" + esc(c.name) + "</b> " + chip("chosen", "ok") : esc(c.name)}</td><td>${c.rule_score ?? c.score}</td><td class="small">${c.experience ? `${c.experience.adjustment >= 0 ? "+" : ""}${c.experience.adjustment} (${esc(c.experience.summary)})` : ""}</td><td class="small">${esc(c.reasons.join(", "))}</td></tr>`).join("")}</tbody></table>
       <p><b>Rationale:</b> ${esc(ch.rationale)}</p>${(ch.rejected || []).map(r => `<div class="small">rejected <b>${esc(r.name)}</b>: ${esc(r.reason)}</div>`).join("")}
       <h3>Skills selected per stage</h3><table><tbody>${Object.entries(sel).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.selected.map(x => `<span class="chip" title="${esc(x.reasons.join("; "))}">${esc(x.name)}@${esc(x.version)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
@@ -204,11 +206,26 @@ async function viewRun(id) {
       ${((um.agent_test || {}).results || []).map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.operator)}</td><td>${esc(r.function)}</td><td>${mutChip(r.status)}</td><td>${mutChip(hidden[r.id] || "n/a")}</td></tr>`).join("")}</tbody></table>
       <h3>Upstream fix</h3>${diffHtml(ev.patch_comparison?.upstream_diff || "")}`;
   }
+  function expHtml(x) {
+    if (!x || !x.snapshot) return `<p class="small muted">mode ${esc(x?.mode || "n/a")}: no snapshot used</p>`;
+    const used = Object.entries(x.used || {});
+    return `<div class="small">snapshot <code>${esc(x.snapshot)}</code> (mode ${esc(x.mode)})</div>` + (used.length ? used.map(([st, items]) =>
+      `<div class="small"><b>${esc(st)}</b>: ${(Array.isArray(items) ? items : [items]).map(u => esc(u.id || (u.strategy ? `${u.strategy} ${u.adjustment >= 0 ? "+" : ""}${u.adjustment}` : JSON.stringify(u)))
+        + (u.confidence ? ` ${chip(u.confidence)}` : "")).join("; ")}</div>`).join("") : `<p class="small muted">nothing relevant was used</p>`);
+  }
+  function diagHtml(d) {
+    if (!d) return `<p class="small muted">no diagnosis</p>`;
+    return `<div class="small">primary cause: <b>${esc(d.primary || "none")}</b></div>` + (d.findings || []).map(f =>
+      `<div class="small">${chip(f.severity, f.severity === "blocking" ? "bad" : f.severity === "warning" ? "warn" : "")} <code>${esc(f.code)}</code> ${chip(f.status)} ${esc(f.summary)}</div>`).join("");
+  }
   function tRecords(run) {
     return `<div class="grid g2"><div><h3>Provenance</h3><div class="kv"><div>Upstream revision</div><div>${esc(run.upstream?.revision)}</div>
       <div>Framework</div><div>${esc(run.framework?.version)} @ ${esc((run.framework?.git_commit || "").slice(0,10))} ${run.framework?.uncommitted_changes ? chip("uncommitted changes", "warn") : ""}</div>
       <div>Environment</div><div>${esc(run.environment?.executor)} ${esc(run.environment?.image || "")}</div><div>Skills</div><div>${(run.skills || []).map(s => `${esc(s.name)}@${esc(s.version)}`).join("<br>")}</div></div>
-      <h3>LLM calls</h3><table><thead><tr><th>#</th><th>Purpose</th><th>Model</th><th>Seconds</th><th>Cost</th></tr></thead><tbody>${(run.llm?.calls_detail || []).map(c => `<tr><td>${c.n}</td><td><a class="link" data-art="llm/${esc(c.file)}">${esc(c.purpose)}</a></td><td class="small">${esc(c.model)}</td><td>${esc(c.seconds)}</td><td>${c.cost_usd != null ? "$" + c.cost_usd.toFixed(4) : ""}</td></tr>`).join("")}</tbody></table></div>
+      <h3>LLM calls</h3><table><thead><tr><th>#</th><th>Purpose</th><th>Model</th><th>Seconds</th><th>Cost</th></tr></thead><tbody>${(run.llm?.calls_detail || []).map(c => `<tr><td>${c.n}</td><td><a class="link" data-art="llm/${esc(c.file)}">${esc(c.purpose)}</a></td><td class="small">${esc(c.model)}</td><td>${esc(c.seconds)}</td><td>${c.cost_usd != null ? "$" + c.cost_usd.toFixed(4) : ""}</td></tr>`).join("")}</tbody></table>
+      <h3>Experience used</h3>${expHtml(run.experience)}
+      <h3>Diagnosis (agent side)</h3>${diagHtml(run.diagnosis)}
+      <p><button id="btn-report">Show full report</button></p></div>
       <div><h3>Artifacts</h3>${(run.artifacts || []).map(a => `<div><a class="link" data-art="${esc(a)}">${esc(a)}</a></div>`).join("")}
       <h3>Test executions (${(run.executions || []).length})</h3><table><tbody>${(run.executions || []).map(x => `<tr><td class="small">${esc(x.label)}</td><td>${chip(x.status, x.status === "pass" ? "ok" : x.status === "fail" ? "bad" : "warn")}</td><td class="small">${esc(x.seconds)}s</td></tr>`).join("")}</tbody></table></div></div>`;
   }
@@ -226,10 +243,37 @@ async function viewSkills() {
 }
 async function viewKnowledge() {
   setNav("knowledge");
-  const k = await api("/api/knowledge");
-  app.innerHTML = `<h1>Lessons &amp; skill proposals</h1><p class="muted">Between-experiment adaptation: lessons are extracted from finished runs (development split only), proposals revise a skill and are applied with a version bump.</p>
-  <div class="grid g2"><div class="card"><h2>Lessons (${k.lessons.length})</h2>${k.lessons.map(l => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(l.id)}</b> ${chip(l.kind, l.kind === "success" ? "ok" : "warn")} ${chip(l.status)}<div class="small muted">skill ${esc(l.skill)}@${esc(l.skill_version)} &middot; run ${esc(l.run)}</div><div class="skillbody">${esc(l.body)}</div></div>`).join("") || `<p class="muted">none</p>`}</div>
-  <div class="card"><h2>Proposals (${k.proposals.length})</h2>${k.proposals.map(p => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(p.id)}</b> ${chip(p.status, p.status === "applied" ? "ok" : "")}<div class="small muted">${esc(p.skill)} ${esc(p.from_version)} &rarr; ${esc(p.to_version)} &middot; lessons ${esc(p.lessons)}</div><div class="skillbody">${esc(p.body)}</div></div>`).join("") || `<p class="muted">none</p>`}</div></div>`;
+  const [r, k] = await Promise.all([api("/api/review"), api("/api/knowledge")]);
+  const status = {new: ["NEW", "ok"], known: ["ALREADY KNOWN", ""], contradicts: ["CONTRADICTS", "bad"]};
+  const conf = {confirmed: "confirmed by the hidden evaluation", observed: "observed in the run records", hypothesis: "unconfirmed"};
+  const card = c => `<div class="card" style="margin-bottom:12px" data-cid="${esc(c.id)}">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.title)}</b><span>${chip(status[c.status][0], status[c.status][1])} <code class="small">${esc(c.id)}</code></span></div>
+    <div class="small muted">${esc(c.kind_label)}${c.skill ? ` &middot; skill ${esc(c.skill)}` : ""} &middot; ${esc(conf[c.confidence] || c.confidence)}${c.relation ? ` &middot; ${esc(c.relation)}` : ""}</div>
+    <div class="small" style="margin-top:6px">Seen in: ${c.runs.map(([run, task]) => `<a class="link" href="#/run/${esc(run)}">${esc(run)}</a> (${esc(task)})`).join(", ")}</div>
+    <details style="margin-top:6px"><summary class="small">Evidence</summary>${c.evidence.map(e => `<div class="small"><b>${esc(e.run)}</b> (${esc(e.confidence)})<ul>${e.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</details>
+    <label class="small">Text for the experience (what the agent will read)</label>
+    <textarea class="rv-text" rows="4" style="width:100%">${esc(c.text)}</textarea>
+    ${c.hint ? `<p class="notice small">${esc(c.hint)}</p>` : ""}
+    ${c.specific.length ? `<p class="notice small">Contains project-specific names (${esc(c.specific.join(", "))}): generalise the text before adding.</p>` : ""}
+    <div style="display:flex;gap:8px;margin-top:6px"><button class="primary rv-add">${c.status === "known" ? "Add as further evidence" : "Add to experience"}</button>
+    <input class="rv-note" type="text" placeholder="why reject (optional)" style="flex:1"><button class="rv-reject">Reject</button></div></div>`;
+  const entry = e => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(e.id)}</b> ${esc(e.title)} ${chip(e.confidence)}
+    <div class="small muted">${esc(e.kind)}${e.skill ? ` &middot; ${esc(e.skill)}` : ""} &middot; seen in ${new Set(e.runs).size} run(s), ${new Set(e.tasks).size} task(s)${e.stages.length ? ` &middot; stages ${esc(e.stages.join(", "))}` : ""}</div>
+    ${e.kind !== "strategy" ? `<div class="skillbody">${esc(e.text)}</div>` : ""}</div>`;
+  app.innerHTML = `<h1>Review</h1><p class="muted">After every run its lessons are recorded automatically. Here you decide which of them go into the
+    <b>experience</b> (<code>${esc(r.experience.path)}</code>) that the agent reads at the start of every run. Nothing enters it without your decision.
+    The same in the terminal: <code>asr review</code>.</p>
+    <div class="grid g2"><div><h2>Waiting for your review (${r.pending.length})</h2>${r.pending.map(card).join("") || `<p class="muted">Nothing new since your last review.</p>`}</div>
+    <div><div class="card"><h2>Experience (${r.experience.entries.length})</h2><div class="small muted">version ${esc(r.experience.id || "-")}</div>
+      ${r.experience.entries.map(entry).join("") || `<p class="muted">empty</p>`}</div>
+      ${r.skill_candidates.length ? `<div class="card" style="margin-top:12px"><h2>Worth a skill change?</h2><p class="small muted">Entries with evidence from several runs. A skill changes only through proposal &rarr; assessment &rarr; your decision (CLI).</p>
+        ${r.skill_candidates.map(x => `<div class="small"><b>${esc(x.entry)}</b> ${esc(x.title)} &rarr; ${esc(x.skill)} (${x.runs} runs)<br><code>${esc(x.command)}</code></div>`).join("")}</div>` : ""}
+      <div class="card" style="margin-top:12px"><h2>Skill proposals (${k.proposals.length})</h2>${k.proposals.map(p => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(p.id)}</b> ${chip(p.status, p.status === "applied" ? "ok" : "")}<div class="small muted">${esc(p.skill)} ${esc(p.from_version)} &rarr; ${esc(p.to_version)}</div></div>`).join("") || `<p class="muted">none</p>`}</div></div></div>`;
+  document.querySelectorAll("[data-cid]").forEach(el => {
+    const cid = el.dataset.cid, post = b => api(`/api/review/${cid}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
+    el.querySelector(".rv-add").onclick = async () => { try { await post({decision: "add", text: el.querySelector(".rv-text").value}); viewKnowledge(); } catch (e) { alert(e.message); } };
+    el.querySelector(".rv-reject").onclick = async () => { try { await post({decision: "reject", note: el.querySelector(".rv-note").value}); viewKnowledge(); } catch (e) { alert(e.message); } };
+  });
 }
 
 function route() {

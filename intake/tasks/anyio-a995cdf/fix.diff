@@ -1,0 +1,99 @@
+diff --git a/docs/versionhistory.rst b/docs/versionhistory.rst
+index d57eda5..cf4db5a 100644
+--- a/docs/versionhistory.rst
++++ b/docs/versionhistory.rst
+@@ -37,6 +37,9 @@ This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.
+ - Fixed ``Semaphore(fast_acquire=True)`` losing its fast-acquire behavior when
+   instantiated outside a running event loop
+   (`#1348 <https://github.com/agronholm/anyio/pull/1348>`_; PR by @feiiiiii5)
++- Fixed ``FileReadStream`` and ``FileWriteStream`` leaving files open when cancelled
++  during context manager exit, including unflushed writes
++  (`#1318 <https://github.com/agronholm/anyio/pull/1318>`_; PR by @Kuang-xianxin)
+ 
+ **4.15.1**
+ 
+diff --git a/src/anyio/streams/file.py b/src/anyio/streams/file.py
+index b9d7ca4..a30e085 100644
+--- a/src/anyio/streams/file.py
++++ b/src/anyio/streams/file.py
+@@ -14,6 +14,7 @@ from typing import IO, Any
+ 
+ from .. import (
+     BrokenResourceError,
++    CancelScope,
+     ClosedResourceError,
+     EndOfStream,
+     TypedAttributeSet,
+@@ -21,6 +22,7 @@ from .. import (
+     typed_attribute,
+ )
+ from ..abc import ByteReceiveStream, ByteSendStream
++from ..lowlevel import checkpoint_if_cancelled
+ 
+ 
+ class FileStreamAttribute(TypedAttributeSet):
+@@ -37,7 +39,10 @@ class _BaseFileStream:
+         self._file = file
+ 
+     async def aclose(self) -> None:
+-        await to_thread.run_sync(self._file.close)
++        with CancelScope(shield=True):
++            await to_thread.run_sync(self._file.close)
++
++        await checkpoint_if_cancelled()
+ 
+     @property
+     def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
+diff --git a/tests/streams/test_file.py b/tests/streams/test_file.py
+index 5c4cdfb..1558cb3 100644
+--- a/tests/streams/test_file.py
++++ b/tests/streams/test_file.py
+@@ -7,7 +7,7 @@ import pytest
+ from _pytest.fixtures import SubRequest
+ from _pytest.tmpdir import TempPathFactory
+ 
+-from anyio import ClosedResourceError, EndOfStream
++from anyio import CancelScope, ClosedResourceError, EndOfStream, get_cancelled_exc_class
+ from anyio.streams.file import FileReadStream, FileStreamAttribute, FileWriteStream
+ 
+ if TYPE_CHECKING:
+@@ -48,6 +48,19 @@ class TestFileReadStream:
+         with pytest.raises(ClosedResourceError):
+             await stream.receive()
+ 
++    async def test_close_on_cancel(self, file_path: Path) -> None:
++        stream = await FileReadStream.from_path(file_path)
++        file = stream.extra(FileStreamAttribute.file)
++        try:
++            with CancelScope() as scope:
++                with pytest.raises(get_cancelled_exc_class()):
++                    async with stream:
++                        scope.cancel()
++
++            assert file.closed
++        finally:
++            file.close()
++
+     @pytest.mark.parametrize("max_bytes", [0, -1])
+     async def test_receive_invalid_max_bytes(
+         self, file_path: Path, max_bytes: int
+@@ -105,6 +118,19 @@ class TestFileWriteStream:
+         with pytest.raises(ClosedResourceError):
+             await stream.send(b"foo")
+ 
++    async def test_close_on_cancel(self, file_path: Path) -> None:
++        stream = await FileWriteStream.from_path(file_path)
++        file = stream.extra(FileStreamAttribute.file)
++        try:
++            with CancelScope() as scope:
++                with pytest.raises(get_cancelled_exc_class()):
++                    async with stream:
++                        scope.cancel()
++
++            assert file.closed
++        finally:
++            file.close()
++
+     async def test_extra_attributes(self, file_path: Path) -> None:
+         async with await FileWriteStream.from_path(file_path) as stream:
+             path = stream.extra(FileStreamAttribute.path)

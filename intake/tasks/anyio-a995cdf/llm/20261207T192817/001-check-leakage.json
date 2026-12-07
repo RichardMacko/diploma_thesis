@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/streams/file.py b/src/anyio/streams/file.py\nindex b9d7ca4..a30e085 100644\n--- a/src/anyio/streams/file.py\n+++ b/src/anyio/streams/file.py\n@@ -14,6 +14,7 @@ from typing import IO, Any\n \n from .. import (\n     BrokenResourceError,\n+    CancelScope,\n     ClosedResourceError,\n     EndOfStream,\n     TypedAttributeSet,\n@@ -21,6 +22,7 @@ from .. import (\n     typed_attribute,\n )\n from ..abc import ByteReceiveStream, ByteSendStream\n+from ..lowlevel import checkpoint_if_cancelled\n \n \n class FileStreamAttribute(TypedAttributeSet):\n@@ -37,7 +39,10 @@ class _BaseFileStream:\n         self._file = file\n \n     async def aclose(self) -> None:\n-        await to_thread.run_sync(self._file.close)\n+        with CancelScope(shield=True):\n+            await to_thread.run_sync(self._file.close)\n+\n+        await checkpoint_if_cancelled()\n \n     @property\n     def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:\n\n\nBug report shown to the agent:\nTitle: `FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes\n\nThe project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `FileReadStream` and `FileWriteStream` leaving files open when cancelled during context manager exit, including unflushed writes\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+  "prompt_sha256": "bdb486fe1169098c0f8fc9fcfaf451c5e351d7d376e8adc7a467a9254e55f3fe",
+  "response": {
+    "text": "{\"verdict\": \"none\", \"findings\": []}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.007977999999999999,
+    "input_tokens": 1738,
+    "output_tokens": 103,
+    "seconds": 3.65,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 103,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 1736,
+          "webSearchRequests": 0,
+          "costUSD": 0.007977999999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 86,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 1736,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "746034c7-1c1a-476a-be61-18a666371c98",
+      "num_turns": 1
+    }
+  }
+}
