@@ -155,6 +155,27 @@ def _features(items: list[dict[str, Any]]) -> dict[str, Any]:
     return {"frameworks": fw, "trigger": first("trigger"), "timing": first("timing")}
 
 
+_WORD = re.compile(r"[a-z][a-z0-9_]{2,}")
+_STOP = set("the and for that this with when not are was its from but into then than only also have has will "
+            "would should could does did can any all one each test tests".split())
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in _WORD.findall(text.lower()) if w not in _STOP}
+
+
+def similar_entry(text: str, memory: list[dict[str, Any]], threshold: float = 0.3) -> dict[str, Any] | None:
+    """The experience entry whose wording overlaps most with ``text`` (word Jaccard), if any is close."""
+    mine, best, score = _words(text), None, 0.0
+    for e in memory:
+        other = _words(f"{e.get('title', '')} {e.get('text', '')}")
+        if mine and other:
+            j = len(mine & other) / len(mine | other)
+            if j > score:
+                best, score = e, j
+    return best if best is not None and score >= threshold else None
+
+
 def pending(refresh: bool = True) -> list[dict[str, Any]]:
     """What waits for a human decision, one candidate per finding, with its relation to the experience."""
     if refresh:
@@ -205,6 +226,11 @@ def pending(refresh: bool = True) -> list[dict[str, Any]]:
                     break
         text = known["text"] if known else best["text"]
         kind = "strategy" if best["code"].startswith("strategy-outcome:") else "lesson"
+        if status == "new" and kind == "lesson":
+            near = similar_entry(f"{best['title']} {best['text']}", memory)
+            if near:
+                relation = f"similar to {near['id']} ({near['title'][:60]}): check whether it adds anything"
+        reflection = best["code"].startswith("reflection:")
         stages = _list(meta.get("stages")) or [_STAGE_OF_CODE.get(best["code"].split(":")[0], str(meta.get("stage")))]
         out.append({
             "id": _cid(key), "key": key, "kind": kind, "status": status, "relation": relation,
@@ -217,9 +243,12 @@ def pending(refresh: bool = True) -> list[dict[str, Any]]:
                           "lines": i["evidence"][:4]} for i in new_items],
             "specific": _specific_names(text) if kind == "lesson" else [],
             "hint": ("This is the agent's own wording for one bug: generalise it before adding."
-                     if best["code"].startswith("skill-feedback") and not known else ""),
-            "kind_label": {"strategy": "strategy result", "lesson": "lesson"}[kind]
-                          if not best["code"].startswith("skill-feedback") else "skill correction",
+                     if best["code"].startswith("skill-feedback") and not known else
+                     "Written by a model from this run's records after the run. The framework graded it from the "
+                     "facts it cites; read the evidence before adding it." if reflection and not known else ""),
+            "kind_label": ("model reflection" + (f" ({meta.get('reflection')})" if meta.get("reflection") else "")
+                           if reflection else "skill correction" if best["code"].startswith("skill-feedback")
+                           else {"strategy": "strategy result", "lesson": "lesson"}[kind]),
         })
     order = {"contradicts": 0, "new": 1, "known": 2}
     out.sort(key=lambda c: (order[c["status"]], RANK.get(c["confidence"], 1), -len(c["runs"]), c["title"]))
@@ -308,8 +337,11 @@ def _entry_title(c: dict[str, Any]) -> str:
 
 # -- layer 3: pointers to skill changes ----------------------------------------------------------------------
 
-def skill_candidates(min_runs: int = 2) -> list[dict[str, Any]]:
-    """Experience entries about a skill with enough evidence for a proposal (never applied automatically)."""
+def skill_candidates(min_runs: int = 2, min_tasks: int = 2) -> list[dict[str, Any]]:
+    """Experience entries about a skill with enough evidence for a proposal (never applied automatically).
+
+    Several runs of ONE task are not evidence that a skill change generalises, so at least ``min_tasks``
+    different tasks are required."""
     if not experience_file().exists():
         return []
     open_lessons: dict[str, list[str]] = {}
@@ -321,7 +353,7 @@ def skill_candidates(min_runs: int = 2) -> list[dict[str, Any]]:
     for e in parse_experience(experience_file().read_text(encoding="utf-8")):
         if e["kind"] != "lesson" or not e["skill"] or e["confidence"] == "hypothesis":
             continue
-        if len(set(e["runs"])) < min_runs:
+        if len(set(e["runs"])) < min_runs or len(set(e["tasks"])) < min_tasks:
             continue
         lessons = open_lessons.get(e["key"], [])
         out.append({"entry": e["id"], "title": e["title"], "skill": e["skill"], "runs": len(set(e["runs"])),

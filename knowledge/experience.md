@@ -1,0 +1,121 @@
+# Experience
+
+Lessons from earlier experiments that a person approved. The agent reads this file at the start of
+every run as guidance, not as rules (`--experience off` runs without it). `asr review` adds entries;
+you may also edit or delete entries here by hand. Keep the text general: no file names, project names
+or details of a reference fix.
+
+## E1: `pre-cancelled-scope` on a cancellation bug (before): valid-reproduction
+
+For a cancellation bug (before), strategy `pre-cancelled-scope` produced a test that the hidden evaluation confirmed as valid.
+
+- kind: strategy
+- stage: strategy
+- skill: deterministic-interruption-injection
+- confidence: confirmed
+- strategy: pre-cancelled-scope
+- result: valid-reproduction
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: before
+- seen in: demo-anyio-1 (anyio-tempdir-cleanup-cancel), demo-anyio-2 (anyio-tempdir-cleanup-cancel)
+- key: strategy-outcome:pre-cancelled-scope:valid-reproduction|cancellation|before
+- added: 2026-12-07
+
+## E2: `pre-cancelled-scope` on a cancellation bug (during-cleanup): valid-reproduction
+
+For a cancellation bug (during-cleanup), strategy `pre-cancelled-scope` produced a test that the hidden evaluation confirmed as valid.
+
+- kind: strategy
+- stage: strategy
+- skill: deterministic-interruption-injection
+- confidence: confirmed
+- strategy: pre-cancelled-scope
+- result: valid-reproduction
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during-cleanup
+- seen in: e2-a995cdf-exp-1 (anyio-a995cdf), e2-a995cdf-off-1 (anyio-a995cdf)
+- key: strategy-outcome:pre-cancelled-scope:valid-reproduction|cancellation|during-cleanup
+- added: 2026-12-07
+
+## E3: `cancel-at-await-point` on a timeout bug (during): valid-reproduction
+
+For a timeout bug (during), strategy `cancel-at-await-point` produced a test that the hidden evaluation confirmed as valid.
+
+- kind: strategy
+- stage: strategy
+- skill: deterministic-interruption-injection
+- confidence: confirmed
+- strategy: cancel-at-await-point
+- result: valid-reproduction
+- frameworks: anyio, asyncio, trio
+- trigger: timeout
+- timing: during
+- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32)
+- key: strategy-outcome:cancel-at-await-point:valid-reproduction|timeout|during
+- added: 2026-12-07
+
+## E4: `cancel-at-await-point` on a cancellation bug (during): valid-reproduction
+
+For a cancellation bug (during), strategy `cancel-at-await-point` produced a test that the hidden evaluation confirmed as valid.
+
+- kind: strategy
+- stage: strategy
+- skill: deterministic-interruption-injection
+- confidence: confirmed
+- strategy: cancel-at-await-point
+- result: valid-reproduction
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: f4-anyio-d517ee1-1 (anyio-d517ee1)
+- key: strategy-outcome:cancel-at-await-point:valid-reproduction|cancellation|during
+- added: 2026-12-07
+
+## E5: The agent had to adapt the template of strategy `pre-cancelled-scope`
+
+For a bug that occurs while a resource is being closed (cleanup or context-manager exit), cancel the scope as the last statement inside the block, after the work whose effect must survive, not before the operation. Do not wrap the call in pytest.raises inside the cancelled scope: it catches the cancellation before the scope does. Do not add an extra checkpoint after the call either: it delivers the cancellation itself and hides whether the operation propagated it. Instead set a flag right after the call and assert that it stayed unset and that scope.cancelled_caught is True.
+
+- kind: lesson
+- stage: strategy, test-generation
+- skill: deterministic-interruption-injection
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during-cleanup
+- seen in: e2-a995cdf-exp-1 (anyio-a995cdf), e2-a995cdf-off-1 (anyio-a995cdf)
+- key: deterministic-interruption-injection/skill-feedback:template:pre-cancelled-scope
+- added: 2026-12-07
+
+## E6: `pre-cancelled-scope` on a cancellation bug (during-cleanup): reproduced-unverified
+
+For a cancellation bug (during-cleanup), strategy `pre-cancelled-scope` produced a test that failed on the buggy code (no oracle to verify it).
+
+- kind: strategy
+- stage: strategy
+- skill: deterministic-interruption-injection
+- confidence: observed
+- strategy: pre-cancelled-scope
+- result: reproduced-unverified
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during-cleanup
+- seen in: f6-anyio-f6a15f6-713c98-1 (anyio-f6a15f6-713c98)
+- key: strategy-outcome:pre-cancelled-scope:reproduced-unverified|cancellation|during-cleanup
+- added: 2026-12-07
+
+## E7: The agent had to adapt the template of strategy `cancel-at-await-point`
+
+When the faulty window is right after an inner operation succeeds and before its result reaches the caller, wrap the inner call so that it completes and then cancels the caller's scope with no await in between. Blocking the wrapper on an event and cancelling from outside interrupts inside the wrapper instead, so even a fixed version would fail.
+
+- kind: lesson
+- stage: strategy, test-generation
+- skill: deterministic-interruption-injection
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: timeout
+- timing: during
+- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32)
+- key: deterministic-interruption-injection/skill-feedback:template:cancel-at-await-point
+- added: 2026-12-07

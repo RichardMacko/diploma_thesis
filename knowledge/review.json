@@ -1,5 +1,143 @@
 {
-  "decisions": {},
+  "decisions": {
+    "strategy-outcome:pre-cancelled-scope:valid-reproduction|cancellation|before": {
+      "demo-anyio-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:22:03+00:00",
+        "note": "",
+        "entry": "E1"
+      },
+      "demo-anyio-2": {
+        "decision": "added",
+        "at": "2026-12-07T21:22:03+00:00",
+        "note": "",
+        "entry": "E1"
+      }
+    },
+    "strategy-outcome:pre-cancelled-scope:valid-reproduction|cancellation|during-cleanup": {
+      "e2-a995cdf-exp-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:23:14+00:00",
+        "note": "",
+        "entry": "E2"
+      },
+      "e2-a995cdf-off-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:23:14+00:00",
+        "note": "",
+        "entry": "E2"
+      }
+    },
+    "invariant-test-generation/test-exception-only": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:25:02+00:00",
+        "note": "opravené vo frameworku"
+      }
+    },
+    "strategy-outcome:cancel-at-await-point:invalid-test|timeout|during": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:25:23+00:00",
+        "note": ""
+      }
+    },
+    "strategy-outcome:cancel-at-await-point:valid-reproduction|timeout|during": {
+      "20261207T173622Z-anyio-c237c32": {
+        "decision": "added",
+        "at": "2026-12-07T21:26:04+00:00",
+        "note": "",
+        "entry": "E3"
+      }
+    },
+    "strategy-outcome:cancel-at-await-point:valid-reproduction|cancellation|during": {
+      "f4-anyio-d517ee1-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:27:04+00:00",
+        "note": "",
+        "entry": "E4"
+      }
+    },
+    "invariant-test-generation/test-fails-on-fixed": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:27:24+00:00",
+        "note": "opravené vo frameworku"
+      }
+    },
+    "interruption-safety-analysis/localisation-missed-fix-file": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:27:28+00:00",
+        "note": "opravené vo frameworku"
+      }
+    },
+    "interruption-safety-analysis/localisation-model-disagrees": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:27:36+00:00",
+        "note": "opravené vo frameworku"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:template:pre-cancelled-scope": {
+      "e2-a995cdf-exp-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:27:55+00:00",
+        "note": "",
+        "entry": "E5"
+      },
+      "e2-a995cdf-off-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:27:55+00:00",
+        "note": "",
+        "entry": "E5"
+      }
+    },
+    "test-evaluation-mutation/refinement-rejected": {
+      "f4-anyio-d517ee1-1": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:28:13+00:00",
+        "note": ""
+      }
+    },
+    "interruption-safety-repair-patterns/repair-no-edits": {
+      "20261206T220504Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:28:32+00:00",
+        "note": "poznámka „opravené vo frameworku"
+      }
+    },
+    "strategy-outcome:pre-cancelled-scope:reproduced-unverified|cancellation|during-cleanup": {
+      "f6-anyio-f6a15f6-713c98-1": {
+        "decision": "added",
+        "at": "2026-12-07T21:28:41+00:00",
+        "note": "",
+        "entry": "E6"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:template:cancel-at-await-point": {
+      "20261207T173622Z-anyio-c237c32": {
+        "decision": "added",
+        "at": "2026-12-07T21:29:06+00:00",
+        "note": "",
+        "entry": "E7"
+      }
+    },
+    "invariant-test-generation/mutant-survived:delete-finally-body": {
+      "20261207T173622Z-anyio-c237c32": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:29:39+00:00",
+        "note": ""
+      }
+    },
+    "invariant-test-generation/mutant-survived:drop-cleanup-call": {
+      "f4-anyio-d517ee1-1": {
+        "decision": "rejected",
+        "at": "2026-12-07T21:29:45+00:00",
+        "note": ""
+      }
+    }
+  },
   "recorded": {
     "e2-a995cdf-off-1": 2,
     "e2-a995cdf-exp-1": 2,

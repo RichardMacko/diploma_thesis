@@ -256,6 +256,7 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
     record["artifacts"] = sorted(str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*")
                                  if p.is_file() and "executions" not in p.parts)
     write_json(out / "run.json", record)
+    _reflect(record, evaluation, config, ctx, out, log)
     _learn(record, config, out, log)
     write_text(out / "report.md", render_report(record, evaluation))
     log.emit("done", f"run {record['status']} in {record['seconds']}s", None, status=record["status"])
@@ -266,6 +267,36 @@ def run_experiment(task_ref: str | Path, config: RunConfig | None = None, run_id
         except Exception as exc:  # noqa: BLE001
             log.warn(f"shadow commit failed: {exc}")
     return out
+
+
+def _reflect(record: dict, evaluation: dict | None, config: RunConfig, ctx, out: Path, log: EventLog) -> None:
+    """After the run: a model reads the whole record and writes lessons (``asr.skills.reflection``).
+
+    Curator side: it sees the hidden evaluation, after the agent has finished. The framework grades the
+    lessons; they only become records that wait for ``asr review``."""
+    if ctx is None or not config.reflect:
+        return
+    from asr.skills.reflection import reflect, read_tests, summary, why_not
+    reason = "replay of an earlier run (no new evidence)" if config.replay_from else why_not(record)
+    if reason:
+        record["reflection"] = {"skipped": reason}
+        return
+    log.info("reflection: the model reads the whole run record and writes lessons", "reflect")
+    try:
+        result = reflect(record, evaluation, ctx.llm.complete, read_tests(out))
+    except Exception as exc:  # noqa: BLE001 - reflection must never break a finished run
+        record["reflection"] = {"error": f"{type(exc).__name__}: {exc}"}
+        log.warn(f"reflection failed: {exc}")
+    else:
+        result.update({"created": now_iso(), "when": "end of the run"})
+        write_json(out / "reflection.json", result)
+        record["reflection"] = summary(result)
+        n = len(result["lessons"])
+        log.info(f"reflection: {n} lesson(s)" + (f" ({', '.join(l['confidence'] for l in result['lessons'])})" if n
+                                               else f" - {result.get('nothing_to_learn_because') or 'nothing new'}"),
+                 "reflect")
+    record["llm"] = {**ctx.llm.totals(), "calls_detail": ctx.llm.calls}
+    write_json(out / "run.json", record)
 
 
 def _learn(record: dict, config: RunConfig, out: Path, log: EventLog) -> None:

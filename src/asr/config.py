@@ -159,6 +159,7 @@ class RunConfig:
     experience: str = "latest"           # experience snapshot: "latest" | "off" | "<snapshot id>" (recorded)
     assessment: str | None = None        # skill assessment this run belongs to (asr.skills.assessment)
     arm: str | None = None               # "baseline" | "candidate" within that assessment
+    reflect: bool = True                 # after the run, a model writes lessons from its whole record
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)

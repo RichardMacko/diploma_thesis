@@ -187,12 +187,42 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
                 L.append(f"| {r['id']} | {r['operator']} | {r['function']} | {r['status']} | {hidden.get(r['id'], 'n/a')} |")
             L.append("")
     L += render_diagnosis(run.get("diagnosis"), (evaluation or {}).get("corroboration"))
+    L += render_reflection(run.get("reflection"))
     L += render_learning(run.get("learning"))
     L += ["## Limitations of this run", "",
           "- Mutation results cover only the implemented operators within the stated scope; survivors may be equivalent.",
           "- Agent-side validation uses the agent's own repair as the 'fixed' version; ground truth is only in the hidden evaluation.",
           "- Results of a single run with a stochastic model; repeat runs before drawing conclusions.", ""]
     return "\n".join(L)
+
+
+def render_reflection(refl: dict[str, Any] | None) -> list[str]:
+    if not refl:
+        return []
+    L = ["## Reflection (a model read the whole run, after it)", ""]
+    if refl.get("skipped"):
+        return L + [f"- Skipped: {refl['skipped']}.", ""]
+    if refl.get("error"):
+        return L + [f"- Failed: {refl['error']}. Retry with `asr reflect <run>`.", ""]
+    lessons = refl.get("lessons") or []
+    if not lessons:
+        return L + [f"- No lessons: {refl.get('nothing_to_learn_because') or 'the run teaches nothing new'}.", ""]
+    L.append(f"From {refl.get('facts')} numbered facts of the run. The confidence is set by the framework from the "
+             "cited facts, not by the model; nothing here is in the experience until you add it in `asr review`.")
+    L.append("")
+    for l in lessons:
+        note = " (note for the framework developer)" if l.get("kind") == "framework" else ""
+        L += [f"### {l['title']}{note}", "",
+              f"*{l['kind']}, {l['stage']}{', skill ' + l['skill'] if l.get('skill') else ''} - {l['confidence']}: "
+              f"{l.get('graded', '')}*", "", l["lesson"], ""]
+        if l.get("applies_when"):
+            L.append(f"- Applies when: {l['applies_when']}")
+        if l.get("superseded"):
+            L.append(f"- Corrects an earlier belief of the run: {l['superseded']}")
+        L.append(f"- Evidence: {', '.join(l.get('evidence') or []) or 'none valid'}"
+                 + (f" (unknown ids ignored: {', '.join(l['unknown_evidence'])})" if l.get("unknown_evidence") else ""))
+        L.append("")
+    return L
 
 
 def render_learning(learning: dict[str, Any] | None) -> list[str]:

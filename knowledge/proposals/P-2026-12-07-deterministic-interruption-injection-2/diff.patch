@@ -1,0 +1,48 @@
+--- a/skills/deterministic-interruption-injection/SKILL.md
++++ b/skills/deterministic-interruption-injection/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: deterministic-interruption-injection
+-version: 1.0.0
++version: 1.1.0
+ description: Techniques to trigger cancellation, timeouts and exceptions at a precise point without sleeps or races, so generated tests are deterministic.
+ stages: [strategy, test-generation, improvement]
+ priority: 9
+@@ -15,15 +15,24 @@
+ 
+ ## Techniques (the machine-readable catalogue is in `strategies.toml`)
+ 
+-- **pre-cancelled-scope** - cancel the scope *before* calling the operation, so its first
+-  checkpoint observes the cancellation:
++- **pre-cancelled-scope** - cancel the scope *before* calling the operation under test, so its
++  first checkpoint observes the cancellation:
+   ```python
+   with CancelScope() as scope:
++      await obj.prepare()   # only if needed: setup that must complete
+       scope.cancel()
+-      with pytest.raises(get_cancelled_exc_class()):
+-          await obj.operation()
++      await obj.operation()
++      await checkpoint()    # anyio.lowlevel / trio.lowlevel
++  assert scope.cancelled_caught
++  # assert the resource invariant here, outside the scope
+   ```
+   Deterministic and backend-independent. Use it whenever the report says "already cancelled".
++  - Place `scope.cancel()` after any setup needed to produce the symptom (e.g. buffering data
++    that is not yet flushed) and immediately before the operation under test.
++  - Do not wrap the operation in `pytest.raises(get_cancelled_exc_class())` inside the scope: it
++    catches the cancellation before the scope can, leaving `scope.cancelled_caught` False.
++  - Do not require the operation itself to raise: a valid fix may finish cleanup under a shield,
++    so that the cancellation is delivered only at the next checkpoint.
+ - **cancel-at-await-point** - block the operation at a known await using an `Event`/lock the
+   test controls, then cancel the scope from the test task while the operation waits there.
+   Use `wait_all_tasks_blocked()` (anyio.testing / trio.testing) instead of sleeping.
+@@ -36,6 +45,8 @@
+ ## Rules
+ - After the interruption, assert **both** the resource invariant *and* the propagation invariant
+   (did the caller see the cancellation/exception?).
++- With a cancelled scope, `cancelled_caught` after an explicit checkpoint shows that the
++  cancellation reached the scope, not that the operation itself propagated it.
+ - Prefer the repository's own backend parametrisation so the same test runs on asyncio and trio.
+ - A test must fail on the buggy code *because of the interruption*: verify the failure message
+   mentions the invariant, not a typo or import error.

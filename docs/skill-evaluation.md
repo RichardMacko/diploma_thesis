@@ -29,7 +29,7 @@ run ──> report + records (automatic)                    knowledge/lessons/
 
 At the end of every run on a development task, the framework records lessons automatically. Runs of
 held-out tasks, replays and runs that failed with an error are never recorded. Each record is one
-finding of one run, routed to the skill used in the stage responsible for it. There are three sources:
+finding of one run, routed to the skill used in the stage responsible for it. There are four sources:
 
 - **Problems:** findings of the diagnosis, graded by the hidden evaluation (for example "the agent's
   test also fails on the reference fix", "repair attempts proposed no edit").
@@ -38,6 +38,22 @@ finding of one run, routed to the skill used in the stage responsible for it. Th
 - **Skill corrections:** where the agent had to correct or work around a skill. The agent reports
   this itself in the field `skill_feedback` of its strategy and repair answers. For runs from before
   that field existed, the sentences of the strategy rationale about adapting the template are used.
+- **Reflection:** the three sources above only catch what a fixed rule anticipates. At the end of a run,
+  one more model call reads the whole run and writes 0-4 lessons: what to avoid, what to try first,
+  what to check early, where a skill did not fit, and what cost effort without effect
+  (`asr.skills.reflection`). The model gets the run as numbered facts (F1, F2, ...). These cover the bug
+  report, analysis, strategy rationale, test attempts, repair attempts, mutation loop, review and
+  effort. From the hidden evaluation it gets only the verdicts and mutant outcomes; it never sees the
+  reference fix. Every lesson must cite the facts it rests on. If a later fact of the run contradicts
+  an earlier belief, the lesson must follow the later fact.
+  The model does not set the confidence. A reflection lesson is `observed` only when it cites
+  existing facts and the model marks it as shown by them. A "try first" lesson must also have held up
+  in the hidden evaluation. Otherwise the lesson is a `hypothesis`, and a reflection lesson is never
+  `confirmed`. Lessons about the tooling (`framework`) appear in the report as notes for the developer
+  and are never offered for the experience.
+  The facts are kept in `<run>/reflection.json` and the call in `llm/`. `asr run --no-reflect` skips
+  the step. For an earlier run, `asr reflect <run>` does the same afterwards (the call goes to
+  `<run>/reflection-llm/`) and records the lessons again.
 
 Every record has a **confidence**:
 
@@ -50,6 +66,10 @@ Every record has a **confidence**:
 An upstream-fix mutant that the agent's test misses is a `confirmed` weakness only when the reference
 tests kill it. When the reference tests miss it too, it may probe behaviour outside the reported bug,
 so the lesson is a `hypothesis`.
+
+In `asr review` a reflection lesson is labelled *model reflection*, with the cited facts as evidence.
+When its wording overlaps an existing experience entry, it is shown as "similar to E…", so you can
+check whether it adds anything.
 
 When the lesson rules change (`LESSON_RULES_VERSION`), `asr review` re-records every earlier run with
 the new rules, so a correction reaches old runs without anyone re-extracting them by hand.

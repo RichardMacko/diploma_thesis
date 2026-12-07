@@ -39,7 +39,7 @@ def cmd_run(a):
                     stability_reruns=a.reruns, disabled_stages=a.disable_stage or [],
                     disabled_skills=a.disable_skill or [],
                     skill_overrides=dict(s.split("=", 1) for s in (a.skill or [])), allow_draft=a.allow_draft,
-                    experience=a.experience)
+                    experience=a.experience, reflect=not a.no_reflect)
     if a.replay:
         cfg.provider = "replay"
     from asr.pipeline import TaskNotReady
@@ -188,6 +188,23 @@ def cmd_experience(a):
             _print("      " + e["text"].replace("\n", "\n      ")[:600])
 
 
+def cmd_reflect(a):
+    from asr.skills.reflection import reflect_run
+    try:
+        r = reflect_run(a.run_id, a.provider, a.model, force=a.force)
+    except (FileNotFoundError, PermissionError, FileExistsError, ValueError) as exc:
+        sys.exit(f"error: {exc}")
+    lessons = r.get("lessons") or []
+    _print(f"reflection on {a.run_id}: {len(lessons)} lesson(s) from {r.get('facts')} facts"
+           + (f" - {r['nothing_to_learn_because']}" if not lessons and r.get("nothing_to_learn_because") else ""))
+    for l in lessons:
+        _print(f"  [{l['confidence']}] {l['title']}  ({l['kind']}, {l['stage']}; evidence {', '.join(l['evidence']) or 'none'})"
+               + ("  - note for the developer, not offered for the experience" if l["kind"] == "framework" else ""))
+    pend = (r.get("learning") or {}).get("pending") or []
+    _print(f"{len(pend)} candidate(s) of this run wait for your review: asr review" if pend
+           else "nothing new waits for review")
+
+
 def cmd_review(a):
     from asr.skills.review import decide, pending, render_candidate, skill_candidates
     if a.action in ("add", "reject"):
@@ -235,7 +252,7 @@ def cmd_review(a):
                "or run `asr review` in a terminal to go through them one by one.")
     sc = skill_candidates()
     if sc:
-        _print("\nExperience entries with enough evidence to consider a skill change (your decision):")
+        _print("\nExperience entries seen in runs of at least two tasks - worth considering a skill change (your decision):")
         for x in sc:
             _print(f"  {x['entry']} [{x['confidence']}, {x['runs']} runs, {x['tasks']} task(s)] {x['title']} -> skill {x['skill']}")
             if x["command"]:
@@ -495,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--run-id"); s.add_argument("--replay", metavar="RUN_ID", help="replay recorded LLM responses")
     s.add_argument("--no-eval", action="store_true", help="skip the hidden evaluation")
     s.add_argument("--no-commit", action="store_true", help="do not commit to the shadow repository")
+    s.add_argument("--no-reflect", action="store_true",
+                   help="skip the reflection (a model call after the run that writes lessons for `asr review`)")
     s.add_argument("--max-improve", type=int, default=3); s.add_argument("--reruns", type=int, default=3)
     s.add_argument("--disable-stage", action="append", choices=["improve", "strategy"], help="ablation")
     s.add_argument("--disable-skill", action="append", help="ablation: run without this skill")
@@ -621,6 +640,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--note", help="with reject: why")
     s.add_argument("--list", action="store_true", help="only list what waits for review")
     s.set_defaults(fn=cmd_review)
+    s = sub.add_parser("reflect", help="let a model read a finished run and write lessons (for `asr review`)")
+    s.add_argument("run_id")
+    s.add_argument("--provider", default="claude-code", choices=["claude-code", "anthropic"])
+    s.add_argument("--model", default="sonnet")
+    s.add_argument("--force", action="store_true", help="replace an existing reflection")
+    s.set_defaults(fn=cmd_reflect)
     s = sub.add_parser("lessons", help="raw lesson records of a run (recorded automatically; see `asr review`)")
     s.add_argument("run_id", nargs="?"); s.add_argument("--summary", action="store_true")
     s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_lessons)

@@ -271,6 +271,24 @@ def candidate_lessons(run: dict[str, Any], ev: dict[str, Any]) -> list[dict[str,
             skill=fb.get("skill") if fb.get("skill") in STAGE_SKILL.values() else None,
             facts={"stages": "strategy, test-generation" if fb["stage"] == "strategy" else fb["stage"],
                    "trigger": feats["trigger"], "timing": feats["timing"], "frameworks": feats["frameworks"]})
+    # 7. the model's reflection on the whole run (asr.skills.reflection): graded by the framework from the
+    #    facts it cites; lessons about the tooling are notes for the developer, not for the experience
+    for rl in (run.get("reflection") or {}).get("lessons") or []:
+        if rl.get("kind") == "framework":
+            continue
+        stage = rl.get("stage") or "test-generation"
+        slug = re.sub(r"[^a-z0-9]+", "-", str(rl.get("title", "")).lower()).strip("-")[:40] or "lesson"
+        text = rl.get("lesson", "") + (f" Applies when: {rl['applies_when']}" if rl.get("applies_when") else "")
+        evidence = list(rl.get("evidence_text") or [])
+        if rl.get("superseded"):
+            evidence.append(f"corrects an earlier belief of the run: {rl['superseded']}")
+        evidence.append(f"graded {rl.get('confidence')}: {rl.get('graded', '')}")
+        add(f"reflection:{stage}:{slug}", stage, rl.get("confidence") or "hypothesis", evidence,
+            kind=f"reflection-{rl.get('kind', 'check')}", title=str(rl.get("title") or slug),
+            generalisation=text, source="reflection",
+            skill=rl.get("skill") if rl.get("skill") in STAGE_SKILL.values() else None,
+            facts={"stages": stage, "trigger": feats["trigger"], "timing": feats["timing"],
+                   "frameworks": feats["frameworks"], "reflection": rl.get("kind", "check")})
     # one lesson per (skill, code) and run: merge evidence
     merged: dict[tuple[str, str], dict[str, Any]] = {}
     rank = {"confirmed": 0, "observed": 1, "hypothesis": 2, "refuted": 3}

@@ -264,6 +264,14 @@ How to read the result:
 At the end of each run the terminal (and the report's last section, "What this run can teach") says
 how many lessons wait for review.
 
+Two kinds of lesson wait there:
+- Rule-based lessons, from the diagnosis, the strategy result and the agent's skill feedback.
+- *Model reflection* lessons. After the run, one model call reads the whole run as numbered facts and
+  writes what to avoid, what to try first and what was wasted. Each lesson cites the facts it rests
+  on. The framework, not the model, decides how certain the lesson is.
+
+The report's section "Reflection" lists them with their evidence.
+
 | CLI | Web |
 |---|---|
 | `asr review` | *Review* page: **Add to experience** / **Reject**, with the text editable |
@@ -340,13 +348,14 @@ What to show:
 |---|---|---|---|
 | List tasks | `asr tasks` | Experiments, Task drop-down | free |
 | List runs | `asr runs` | Experiments table | free |
-| Run an experiment | `asr run <task> [--experience off\|latest\|E-...] [--run-id ID]` | Experiments, New experiment | paid |
+| Run an experiment | `asr run <task> [--experience off\|latest\|X-...] [--run-id ID] [--no-reflect]` | Experiments, New experiment | paid |
 | Read a run | `asr show <run>` | click the run | free |
 | Diagnose a run | `asr diagnose <run>` | run page, Records tab | free |
 | Compare runs of a task | `asr compare --task <task>` | Experiments table | free |
 | Review what runs can teach | `asr review` (`--list`, `add <id>`, `reject <id>`) | Review page | free |
 | Show the experience | `asr experience` (or open `knowledge/experience.md`) | Review page | free |
 | Raw records of one run | `asr lessons <run>` | - | free |
+| Model reflection on an earlier run | `asr reflect <run> [--force]` | - | paid (one call) |
 | Skills and versions | `asr skills list` | Skills page | free |
 | Propose a skill change | `asr skills propose --lesson ...` | - | free |
 | Plan an assessment | `asr skills assess <P> [--task T] [--repeats 2]` | - | free |
