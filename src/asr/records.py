@@ -122,6 +122,19 @@ def render_report(run: dict[str, Any], evaluation: dict[str, Any] | None) -> str
                      f" chosen: `{(a.get('strategy') or {}).get('choice', {}).get('strategy')}`")
         if not ex.get("used"):
             L.append("- no lesson or strategy outcome was relevant to this run")
+        mu = ex.get("model_use") or {}
+        if mu:
+            L += ["", "What the model says it did with the entries shown (its own claim):", ""]
+            for purpose, u in mu.items():
+                if not u.get("reported"):
+                    L.append(f"- **{purpose}**: no report (shown: {', '.join(u.get('shown') or [])})")
+                    continue
+                used = "; ".join(f"{x['id']}: {x['how']}" for x in u.get("used") or []) or "none"
+                ignored = ", ".join(x["id"] for x in u.get("ignored") or []) or "none"
+                L.append(f"- **{purpose}**: used {used}. Ignored: {ignored}"
+                         + (f". Not mentioned: {', '.join(u['not_mentioned'])}" if u.get("not_mentioned") else ""))
+        for stage, items in (ex.get("omitted") or {}).items():
+            L.append(f"- **{stage}**: left out for the size budget: {', '.join(i['id'] for i in items)}")
         L.append("")
     tg = a.get("test_generation", {})
     if tg:

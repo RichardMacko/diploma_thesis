@@ -134,18 +134,32 @@ offers `latest` and `off`.
   `knowledge/experience/versions/` so it can be pinned later (`--experience X-…`). Replays use the
   original run's version. Runs from before this format recorded `E-…` JSON snapshots; those ids still
   resolve.
-- **Prompt guidance.** Every stage that selects skills also gets at most 4 relevant lessons for that
-  stage, in an `<experience>` block after the skills.
-  - Relevance is computed as confidence weight (confirmed 3, observed 2, hypothesis 1) + number of runs
-    + feature similarity (framework, trigger, timing, resource). Entries below 2 are not shown.
-  - The block says that lessons are evidence, not rules. Hypotheses are worded as "Check whether this
-    applies (unconfirmed): …".
+- **Prompt guidance: the model decides what fits.** Every stage that selects skills gets, in an
+  `<experience>` block after the skills, every approved entry for that stage. Each entry is shown with
+  its id, title, confidence and number of runs. Which entries fit the current bug is decided by the
+  model, not by the framework:
+  - The block says that the entries are evidence, not rules, and that the model should apply those
+    that fit this bug and ignore the others. Hypotheses are worded as "Check whether this applies
+    (unconfirmed): ...".
+  - The model reports its decision in `experience_used` (id and what it did because of it) and
+    `experience_ignored` (id and why it does not fit). The framework records this per model call in
+    `run.json` -> `experience.model_use`, including entries it did not mention. This is the model's
+    claim; the reflection and the hidden evaluation show whether a used entry helped.
+  - The framework keeps only the rules that make the experiment valid: the stage, never evidence from
+    the current task, only approved entries. Feature similarity (confidence + runs + framework,
+    trigger, timing, resource) only orders the list. If the entries of one stage exceed 24,000
+    characters, the least similar ones are left out and recorded in `experience.omitted`.
+  - Until 2026-12-08 the framework chose at most 4 entries by feature similarity. That ranking could
+    not tell apart entries about different kinds of bug, and ties were broken by the id as text
+    ("E11" before "E5"). As a result the most relevant entry (E9) was never shown in the e4 runs.
+    Runs before that date used this older selection.
 - **Strategy prior.** Approved strategy results shift a strategy's rule score by at most ±2, weighted
   by how similar the earlier bug was. The shortlist always keeps the best candidate by the rules alone
   plus at least one alternative, and the model makes the final choice.
 - **No self-leakage.** Entries and strategy results that come only from the current task are skipped.
 - **Traceability.** `run.json` → `experience.used` lists every entry that was shown (stage, confidence,
-  relevance and why) and every strategy adjustment. The report has an "Experience used" section and,
+  relevance and why) and every strategy adjustment; `experience.model_use` what the model says it used
+  or ignored. The report has an "Experience used" section and,
   at the end, "What this run can teach", which lists what waits for your review.
 
 Skills never change through experience. A skill changes only through the path in section 3.

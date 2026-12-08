@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -39,7 +40,14 @@ class AgentContext:
     analysis_model: dict[str, Any] | None = None
 
     def ask(self, purpose: str, prompt: str) -> str:
-        return self.llm.complete(SYSTEM_PROMPT, prompt, purpose).text
+        text = self.llm.complete(SYSTEM_PROMPT, prompt, purpose).text
+        if self.experience is not None and "<experience version=" in prompt:
+            shown = re.findall(r"^- \[([A-Za-z0-9_.-]+);", prompt.split("<experience version=", 1)[1].split("</experience>", 1)[0], re.M)
+            use = self.experience.note_use(purpose, text, shown)
+            if use:
+                self.log.info(f"experience ({purpose}): used {[u['id'] for u in use['used']] or 'none'}, "
+                              f"ignored {[u['id'] for u in use['ignored']] or 'none'}", purpose)
+        return text
 
     def select_skills(self, stage: str) -> SkillSelection:
         sel = self.skills.select(stage, self.features)
@@ -49,8 +57,10 @@ class AgentContext:
             if sel.guidance:
                 self.experience.record(stage, [{k: g[k] for k in ("id", "code", "confidence", "relevance", "why")}
                                                | {"used_for": "prompt guidance"} for g in sel.guidance])
-                self.log.info("experience for '" + stage + "': " + ", ".join(
-                    f"{g['code']} ({g['confidence']}, relevance {g['relevance']})" for g in sel.guidance), stage)
+                omitted = self.experience.omitted.get(stage) or []
+                self.log.info(f"experience for '{stage}': {len(sel.guidance)} entries shown, the model decides which "
+                              f"apply ({', '.join(g['id'] for g in sel.guidance)})"
+                              + (f"; {len(omitted)} left out (budget)" if omitted else ""), stage)
         self.selections[stage] = sel.to_dict()
         names = ", ".join(f"{s.name}@{s.version}" for s in sel.skills) or "none"
         self.log.info(f"skills for '{stage}': {names}", stage, selection=sel.to_dict())

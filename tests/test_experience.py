@@ -227,15 +227,31 @@ SNAP = {"version": 1, "id": "E-test", "created": "now", "lessons": [
 FEATURES = {"frameworks": {"asyncio"}, "interruption_types": {"cancellation"}, "resources": set()}
 
 
-def test_guidance_is_relevant_graded_and_never_from_the_own_task():
+def test_guidance_shows_every_eligible_entry_and_never_the_own_task():
     exp = Experience(SNAP, "toy-pool")
     g = exp.guidance("test-generation", FEATURES, {"trigger": "cancellation"})
-    assert [x["code"] for x in g] == ["test-invalid-failure", "test-exception-only"]   # irrelevant hypothesis dropped
+    # the framework no longer judges relevance: every entry of the stage is shown, ordered by similarity
+    assert [x["code"] for x in g] == ["test-invalid-failure", "test-exception-only", "test-self-error"]
     assert g[0]["relevance"] > g[1]["relevance"] and "same trigger (cancellation)" in g[0]["why"]
     block = exp.prompt_block(g)
     assert "evidence, not rules" in block and "confirmed; seen in 2 run(s)" in block
     assert "Check whether this applies (unconfirmed): Prefer pytest.raises" in block
+    assert "Decide yourself which of them fit THIS bug" in block and "experience_used" in block
     assert exp.guidance("repair", FEATURES) == []               # only evidence from this very task
+    small = Experience(SNAP, "toy-pool")
+    assert len(small.guidance("test-generation", FEATURES, budget=10)) == 1     # budget: the most similar first
+    assert len(small.omitted["test-generation"]) == 2
+
+
+def test_the_model_reports_which_entries_it_used():
+    exp = Experience(SNAP, "toy-pool")
+    reply = ('```json\n{"experience_used": [{"id": "E1", "how": "asserted the invariant"}, {"id": "E9", "how": "x"}],'
+             ' "experience_ignored": [{"id": "E2", "why": "other bug"}]}\n```\n```python\ndef test(): pass\n```')
+    use = exp.note_use("test-generation", reply, ["E1", "E2", "E3"])
+    assert [u["id"] for u in use["used"]] == ["E1"] and use["ignored"][0]["why"] == "other bug"
+    assert use["not_mentioned"] == ["E3"] and use["unknown_ids"] == ["E9"]
+    assert exp.note_use("repair", "no report", ["E1"]) is None and exp.model_use["repair"]["reported"] is False
+    assert exp.to_dict()["model_use"]["test-generation"]["used"][0]["how"] == "asserted the invariant"
 
 
 def test_strategy_prior_is_bounded_excludes_the_own_task_and_keeps_alternatives():

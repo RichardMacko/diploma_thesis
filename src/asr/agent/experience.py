@@ -34,8 +34,7 @@ from asr.paths import layout
 
 SNAPSHOT_VERSION = 1
 CONFIDENCE_WEIGHT = {"confirmed": 3.0, "observed": 2.0, "hypothesis": 1.0}
-MIN_RELEVANCE = 2.0         # a lone hypothesis without any feature match is not shown
-MAX_GUIDANCE = 4            # lessons per stage prompt
+MAX_GUIDANCE_CHARS = 24_000  # all eligible entries are shown; only beyond this budget are the least similar left out
 MAX_PRIOR = 2.0             # bound of the strategy prior (rule scores range 0..5)
 OUTCOME_VALUE = {           # strategy outcome category -> value (sign = good/bad for the strategy)
     "valid-reproduction": 1.0,      # hidden evaluation: fails on buggy, passes on fixed
@@ -45,10 +44,14 @@ OUTCOME_VALUE = {           # strategy outcome category -> value (sign = good/ba
     "not-triggered": -0.5,          # agent-side only: every test passed on the buggy code
 }
 
-GUIDANCE_NOTE = ("Lessons from earlier experiments on other tasks. They are evidence, not rules: apply them where "
-                 "this bug resembles the earlier ones and decide differently where it does not. confirmed = "
-                 "verified by an independent hidden evaluation; observed = a recorded fact whose cause is not "
-                 "established; hypothesis = an unverified suspicion - something to check, never a fact.")
+GUIDANCE_NOTE = ("Lessons from earlier experiments on other tasks, approved by a person. They are evidence, not "
+                 "rules. Decide yourself which of them fit THIS bug and this step: apply those, ignore the others. "
+                 "confirmed = verified by an independent hidden evaluation; observed = a recorded fact whose cause "
+                 "is not established; hypothesis = an unverified suspicion - something to check, never a fact.")
+USE_NOTE = ("Report your decision: add the key \"experience_used\" to your JSON answer (if your answer is not a "
+            "JSON object, put it in a separate ```json block before the rest):\n"
+            "{\"experience_used\": [{\"id\": \"<entry id>\", \"how\": \"<what you did because of it>\"}], "
+            "\"experience_ignored\": [{\"id\": \"<entry id>\", \"why\": \"<why it does not fit here>\"}]}")
 
 
 def experience_dir() -> Path:
@@ -223,7 +226,9 @@ def similarity(entry_features: dict[str, Any], current: dict[str, Any]) -> tuple
 class Experience:
     snapshot: dict[str, Any]
     task_id: str
-    used: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    used: dict[str, list[dict[str, Any]]] = field(default_factory=dict)          # shown, per stage
+    omitted: dict[str, list[dict[str, Any]]] = field(default_factory=dict)       # eligible but not shown
+    model_use: dict[str, dict[str, Any]] = field(default_factory=dict)           # per model call: used / ignored
 
     @property
     def id(self) -> str:
@@ -233,8 +238,11 @@ class Experience:
         return [t for t in tasks or [] if t != self.task_id]
 
     def guidance(self, stage: str, features: dict[str, Any], analysis: dict[str, Any] | None = None,
-                 limit: int = MAX_GUIDANCE) -> list[dict[str, Any]]:
-        """The most relevant lessons for ``stage``, with relevance and its reasons."""
+                 budget: int = MAX_GUIDANCE_CHARS) -> list[dict[str, Any]]:
+        """Every approved lesson that may be shown for ``stage``. The framework applies only the rules of a
+        valid experiment (the stage, never evidence from this very task); which lessons fit the bug is
+        decided by the model, which reports it (``experience_used``). ``relevance`` (feature similarity)
+        only orders the list and decides what is left out if the entries exceed ``budget`` characters."""
         cur = _features_of(features, analysis)
         out = []
         for e in self.snapshot.get("lessons", []):
@@ -246,13 +254,19 @@ class Experience:
                 continue
             sim, why = similarity(e.get("features") or {}, cur)
             rel = CONFIDENCE_WEIGHT.get(e.get("confidence"), 1.0) + min(len(runs), 3) * 0.5 - 0.5 + sim
-            if rel < MIN_RELEVANCE:
-                continue
             out.append({"id": e["id"], "title": e.get("title"), "code": e.get("code"), "skill": e.get("skill"), "confidence": e.get("confidence"),
                         "runs": len(runs), "relevance": round(rel, 2), "why": why or ["same stage"],
                         "guidance": e["guidance"]})
-        out.sort(key=lambda g: (-g["relevance"], g["id"]))
-        return out[:limit]
+        out.sort(key=lambda g: (-g["relevance"], _id_number(g["id"])))
+        kept, used = [], 0
+        for g in out:
+            size = len(g["guidance"]) + len(g.get("title") or "") + 80
+            if used + size > budget and kept:
+                self.omitted.setdefault(stage, []).append({"id": g["id"], "reason": "experience budget exceeded"})
+                continue
+            kept.append(g)
+            used += size
+        return kept
 
     def prompt_block(self, items: list[dict[str, Any]]) -> str:
         if not items:
@@ -263,8 +277,23 @@ class Experience:
             if g["confidence"] == "hypothesis":
                 text = "Check whether this applies (unconfirmed): " + text
             lines.append(f"- [{g['id']}; {g['confidence']}; seen in {g['runs']} run(s)"
-                         f"{'; ' + g['skill'] if g.get('skill') else ''}] {text}")
-        return (f"<experience version=\"{self.id}\">\n{GUIDANCE_NOTE}\n\n" + "\n".join(lines) + "\n</experience>")
+                         f"{'; ' + g['skill'] if g.get('skill') else ''}] {g.get('title') or ''}: {text}")
+        return (f"<experience version=\"{self.id}\">\n{GUIDANCE_NOTE}\n\n" + "\n".join(lines)
+                + f"\n\n{USE_NOTE}\n</experience>")
+
+    def note_use(self, purpose: str, reply: str, shown: list[str]) -> dict[str, Any] | None:
+        """Record which of the shown entries the model says it used or ignored (its claim, kept with the run)."""
+        found = _use_report(reply)
+        if found is None:
+            self.model_use[purpose] = {"reported": False, "shown": shown}
+            return None
+        used = [u for u in found["used"] if u["id"] in shown]
+        ignored = [u for u in found["ignored"] if u["id"] in shown]
+        silent = [i for i in shown if i not in {u["id"] for u in used + ignored}]
+        self.model_use[purpose] = {"reported": True, "shown": shown, "used": used, "ignored": ignored,
+                                   "not_mentioned": silent,
+                                   "unknown_ids": [u["id"] for u in found["used"] + found["ignored"] if u["id"] not in shown]}
+        return self.model_use[purpose]
 
     def strategy_prior(self, names: list[str], features: dict[str, Any],
                        analysis: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
@@ -295,7 +324,29 @@ class Experience:
         self.used.setdefault(stage, []).extend(entries)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"snapshot": self.id, "created": self.snapshot.get("created"), "used": self.used}
+        return {"snapshot": self.id, "created": self.snapshot.get("created"), "used": self.used,
+                "omitted": self.omitted, "model_use": self.model_use}
+
+
+def _id_number(eid: str) -> tuple[int, str]:
+    m = re.search(r"(\d+)$", str(eid))
+    return (int(m.group(1)) if m else 10**9, str(eid))
+
+
+def _use_report(reply: str) -> dict[str, list[dict[str, str]]] | None:
+    """``experience_used`` / ``experience_ignored`` from any JSON object in the reply, or None."""
+    for m in re.finditer(r"```(?:json)?[ \t]*\n(.*?)\n```", reply or "", re.S):
+        try:
+            obj = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and ("experience_used" in obj or "experience_ignored" in obj):
+            def items(key: str, text: str) -> list[dict[str, str]]:
+                raw = obj.get(key) or []
+                return [{"id": str(i.get("id", "")).strip(), text: str(i.get(text) or i.get("how") or i.get("why") or "")}
+                        for i in raw if isinstance(i, dict) and i.get("id")] if isinstance(raw, list) else []
+            return {"used": items("experience_used", "how"), "ignored": items("experience_ignored", "why")}
+    return None
 
 
 def load_experience(mode: str | None, task_id: str) -> Experience | None:
