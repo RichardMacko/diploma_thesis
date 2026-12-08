@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "id": "anyio-6f122ab",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-08T16:39:02+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "04fc23eb2477517bf6cb1e030171b3b231e77b56",
+    "uncommitted_changes": false
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-08T16:39:02+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-08T16:43:34+00:00",
+      "note": "approved by reviewer",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "9369d80b9e8292f2a892a9d5c73923c6a28aa08c",
+    "parent": "6f122abdc6f6b166c6b6ac27d36d55cdf8fa08e8",
+    "details": {
+      "subject": "Fixed Condition.wait() not handing over notification when cancelled",
+      "date": "2026-03-24T14:10:16+02:00",
+      "pr": null,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/9369d80b9e8292f2a892a9d5c73923c6a28aa08c"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 8.4",
+        "pytest-mock >= 3.14",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-04-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "9369d80b9e8292f2a892a9d5c73923c6a28aa08c",
+    "buggy_revision": "6f122abdc6f6b166c6b6ac27d36d55cdf8fa08e8",
+    "started": "2026-12-08T16:37:04+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.13-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 8.4",
+        "pytest-mock >= 3.14",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2026-04-01"
+    },
+    "changed_files": [
+      {
+        "status": "M",
+        "old": "docs/versionhistory.rst",
+        "new": "docs/versionhistory.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/_core/_synchronization.py",
+        "new": "src/anyio/_core/_synchronization.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/test_synchronization.py",
+        "new": "tests/test_synchronization.py"
+      }
+    ],
+    "test_modules": [
+      "tests/test_synchronization.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/_core/_synchronization.py"
+    ],
+    "environment_profile": {
+      "revision": "6f122abdc6f6b166c6b6ac27d36d55cdf8fa08e8",
+      "commit_date": "2026-03-24T13:03:02+02:00",
+      "name": "anyio",
+      "python": "3.13",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.10, 3.11, 3.12, 3.13, 3.14 listed)",
+      "requires_python": ">= 3.10",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "typing_extensions >= 4.5; python_version < '3.13'"
+      ],
+      "test_deps": [
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "hypothesis >= 4.18.2",
+        "psutil >= 5.9",
+        "pytest >= 8.4",
+        "pytest-mock >= 3.14",
+        "trustme >= 1.0.0",
+        "truststore >= 0.9.1",
+        "uvloop >= 0.22.1; platform_python_implementation == 'CPython' and platform_system != 'Windows'",
+        "winloop >= 0.2.3; platform_python_implementation == 'CPython' and platform_system == 'Windows'",
+        "trio >= 0.32.0"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2026-04-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "fix_scope": {
+      "src/anyio/_core/_synchronization.py": [
+        "Condition.wait"
+      ]
+    },
+    "mutants": {
+      "drop-cancel-checkpoint": 1,
+      "drop-cleanup-call": 2,
+      "narrow-base-exception": 1,
+      "swallow-cancellation": 1,
+      "delete-finally-body": 1,
+      "remove-shield": 1
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/9369d80b9e82/executions",
+    "transplanted": [
+      "tests/test_synchronization.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:1027243b738e",
+      "image_id": "sha256:f34f50ab24bb007f9128b642782273320a7024603e31e82e323ef8a60c6ef115",
+      "built_now": false,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (235 passed) in 32.3s",
+      "buggy": "fail (4 failed, 231 passed) in 43.7s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 235,
+      "fail_to_pass": 4,
+      "pass_to_pass": 231,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "TimeoutError() [single exception in ExceptionGroup]"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "TimeoutError() [single exception in ExceptionGroup]"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:exception",
+        "buggy_kind": "exception",
+        "buggy_message": "TimeoutError() [single exception in ExceptionGroup]"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel[trio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "passed",
+          "passed"
+        ],
+        "stable": false,
+        "category": "flaky",
+        "buggy_kind": "exception",
+        "buggy_message": "TimeoutError() [single exception in ExceptionGroup]"
+      }
+    ],
+    "hidden_tests": [
+      "tests/test_synchronization.py::TestCondition::test_notification_handover_on_cancel"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/test_synchronization.py"
+    ],
+    "verdict": "verified",
+    "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-08T16:38:58+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "Condition: a waiter cancelled during notify() can leave other waiters blocked",
+    "report": "When a task waiting in Condition.wait() is cancelled at about the same time as notify() is called, other tasks waiting on the same condition may stay blocked although a notification was sent.\n\nInvestigate the cancellation behaviour of Condition.wait() and create a deterministic test that reproduces the issue.",
+    "bug_source": "changelog",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/_core/_synchronization.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/_core/_synchronization.py": "defines Condition (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/test_synchronization.py"
+    ],
+    "style_reference": "tests/test_synchronization.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/_core/_synchronization.py"
+    ],
+    "added_identifiers": [
+      "could",
+      "next",
+      "notified"
+    ]
+  },
+  "description": {
+    "requested": "auto",
+    "candidates": [
+      {
+        "source": "changelog",
+        "title": "`Condition.wait()` not passing on a notification when the task is cancelled but already received a notification",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed `Condition.wait()` not passing on a notification when the task is cancelled but already received a notification\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [],
+        "ref": {
+          "files": [
+            "docs/versionhistory.rst"
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "changelog"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "source_hints",
+        "message": "all hints are files the fix changed (expected if the bug report names them)"
+      },
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "71c0b55eeb7708a7",
+    "model": "claude-sonnet-5-5"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_core/_synchronization.py b/src/anyio/_core/_synchronization.py\nindex c0ef27a..9c6f9a0 100644\n--- a/src/anyio/_core/_synchronization.py\n+++ b/src/anyio/_core/_synchronization.py\n@@ -335,6 +335,10 @@ class Condition:\n         except BaseException:\n             if not event.is_set():\n                 self._waiters.remove(event)\n+            elif self._waiters:\n+                # This task was notified by could not act on it, so pass\n+                # it on to the next task\n+                self._waiters.popleft().set()\n \n             raise\n         finally:\n\n\nBug report shown to the agent:\nTitle: Condition: a waiter cancelled during notify() can leave other waiters blocked\n\nWhen a task waiting in Condition.wait() is cancelled at about the same time as notify() is called, other tasks waiting on the same condition may stay blocked although a notification was sent.\n\nInvestigate the cancellation behaviour of Condition.wait() and create a deterministic test that reproduces the issue.",
+  "prompt_sha256": "e683deb6783c7fcbe952d75c653f7d626071d5da12df8f4c5771677a69bef24a",
+  "response": {
+    "text": "{\"verdict\": \"none\", \"findings\": []}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.006033999999999999,
+    "input_tokens": 1467,
+    "output_tokens": 17,
+    "seconds": 2.13,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 17,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 1465,
+          "webSearchRequests": 0,
+          "costUSD": 0.006033999999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 1465,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "5a2189eb-612b-49c3-9bde-512f823e0931",
+      "num_turns": 1
+    }
+  }
+}
