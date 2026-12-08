@@ -205,6 +205,11 @@ def cmd_reflect(a):
            else "nothing new waits for review")
 
 
+def _review_summary(done: dict) -> None:
+    _print(f"Decisions saved to knowledge/review.json: {len(done['added'])} added, {len(done['rejected'])} rejected, "
+           f"{len(done['later'])} left for later" + (f" ({', '.join(done['later'])})" if done["later"] else "") + ".")
+
+
 def cmd_review(a):
     from asr.skills.review import decide, pending, render_candidate, skill_candidates
     if a.action in ("add", "reject"):
@@ -222,6 +227,7 @@ def cmd_review(a):
         _print(f"{len(cands)} lesson(s) wait for your review "
                f"({sum(c['status'] == 'new' for c in cands)} new, {sum(c['status'] == 'known' for c in cands)} already known, "
                f"{sum(c['status'] == 'contradicts' for c in cands)} contradicting).\n")
+    done = {"added": [], "rejected": [], "later": []}
     for n, c in enumerate(cands, 1):
         _print("\n".join(render_candidate(c, n, len(cands))))
         if not interactive:
@@ -232,21 +238,28 @@ def cmd_review(a):
             if ans in ("a", "add"):
                 r = decide(c["id"], "add")
                 _print(f"  -> added as {r['entry']}" + (" (merged into the existing entry)" if r.get("merged") else "") + "\n")
+                done["added"].append(c["id"])
             elif ans in ("e", "edit"):
                 text = input("  New text (one paragraph; empty keeps the proposed text):\n  > ").strip()
                 r = decide(c["id"], "add", text=text or None)
                 _print(f"  -> added as {r['entry']}\n")
+                done["added"].append(c["id"])
             elif ans in ("r", "reject"):
                 note = input("  Why (optional): ").strip()
                 decide(c["id"], "reject", note=note)
                 _print("  -> rejected (comes back only if a new run shows it again)\n")
-            elif ans in ("l", "later", ""):
+                done["rejected"].append(c["id"])
+            elif ans in ("l", "later"):          # explicit: an empty Enter must not skip a decision silently
                 _print("  -> left for later\n")
+                done["later"].append(c["id"])
             elif ans in ("q", "quit"):
+                _review_summary(done)
                 return
             else:
                 continue
             break
+    if interactive and cands:
+        _review_summary(done)
     if not interactive and cands:
         _print("Decide with:  asr review add <id> [--text \"...\"]   |   asr review reject <id> [--note \"...\"]\n"
                "or run `asr review` in a terminal to go through them one by one.")
