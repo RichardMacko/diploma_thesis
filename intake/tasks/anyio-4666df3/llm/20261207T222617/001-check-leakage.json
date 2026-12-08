@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ff9a7e3..9bb742b 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1982,6 +1982,12 @@ class CapacityLimiter(BaseCapacityLimiter):\n     def available_tokens(self) -> float:\n         return self._total_tokens - len(self._borrowers)\n \n+    def _notify_next_waiter(self) -> None:\n+        \"\"\"Notify the next task in line if this limiter has free capacity now.\"\"\"\n+        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n+            event = self._wait_queue.popitem(last=False)[1]\n+            event.set()\n+\n     def acquire_nowait(self) -> None:\n         self.acquire_on_behalf_of_nowait(current_task())\n \n@@ -2010,6 +2016,9 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 await event.wait()\n             except BaseException:\n                 self._wait_queue.pop(borrower, None)\n+                if event.is_set():\n+                    self._notify_next_waiter()\n+\n                 raise\n \n             self._borrowers.add(borrower)\n@@ -2031,10 +2040,7 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 \"this borrower isn't holding any of this CapacityLimiter's tokens\"\n             ) from None\n \n-        # Notify the next task in line if this limiter has free capacity now\n-        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n-            event = self._wait_queue.popitem(last=False)[1]\n-            event.set()\n+        self._notify_next_waiter()\n \n     def statistics(self) -> CapacityLimiterStatistics:\n         return CapacityLimiterStatistics(\n\n\nBug report shown to the agent:\nTitle: CapacityLimiter on asyncio: waiting tasks can stay blocked after a cancellation\n\nAn edge case in the asyncio implementation of CapacityLimiter can cause tasks waiting for capacity to remain blocked even when capacity should be available.\n\nThe problem occurs under specific cancellation conditions involving tasks waiting to acquire a token.\n\nInvestigate the cancellation behavior of CapacityLimiter and create a deterministic test that reproduces the issue.",
+  "prompt_sha256": "261f53caeee1c26479a263033160edf03e0d6a93d08c0bfa1c546e1b7b6c6ab6",
+  "response": {
+    "text": "{\"verdict\": \"none\", \"findings\": []}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.009626000000000001,
+    "input_tokens": 1955,
+    "output_tokens": 181,
+    "seconds": 3.53,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 181,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 1953,
+          "webSearchRequests": 0,
+          "costUSD": 0.009626000000000001,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 164,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 1953,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "ff90f011-c640-4048-b6d5-312286272870",
+      "num_turns": 1
+    }
+  }
+}

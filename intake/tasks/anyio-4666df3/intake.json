@@ -1,0 +1,384 @@
+{
+  "schema": 1,
+  "id": "anyio-4666df3",
+  "mode": "historical",
+  "status": "ready",
+  "created": "2026-12-07T22:14:20+00:00",
+  "framework": {
+    "version": "0.1.0",
+    "git_commit": "ac2beb772f3541178a433ade065f55252edbe070",
+    "uncommitted_changes": false
+  },
+  "history": [
+    {
+      "status": "draft",
+      "at": "2026-12-07T22:14:21+00:00",
+      "note": "created by asr task create"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-07T22:26:32+00:00",
+      "note": "approved by reviewer",
+      "acknowledged_warnings": []
+    }
+  ],
+  "source": {
+    "mode": "historical",
+    "kind": "commit",
+    "ref": "19e5477238d37499de42ebedf99c557848479cfb",
+    "parent": "4666df3905af92ac02b515e0827ff9510dcba827",
+    "details": {
+      "subject": "Fixed a cancellation edge case for asyncio CapacityLimiter (#952)",
+      "date": "2025-07-24T09:21:05+02:00",
+      "pr": 952,
+      "github": "agronholm/anyio",
+      "commit_url": "https://github.com/agronholm/anyio/commit/19e5477238d37499de42ebedf99c557848479cfb",
+      "pr_url": "https://github.com/agronholm/anyio/pull/952",
+      "issue": 947,
+      "issue_url": "https://github.com/agronholm/anyio/issues/947"
+    }
+  },
+  "repo": {
+    "project": "anyio",
+    "url": "https://github.com/agronholm/anyio.git",
+    "github": "agronholm/anyio",
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.12-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "sniffio >= 1.1",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "trio >= 0.26.1",
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "exceptiongroup >= 1.2.0",
+        "hypothesis >= 4.0",
+        "psutil >= 5.9",
+        "pytest >= 7.0",
+        "pytest-mock >= 3.14",
+        "trustme",
+        "truststore >= 0.9.1; python_version >= '3.10'",
+        "uvloop >= 0.21; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.14'",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2025-08-01"
+    },
+    "environment_source": "detect",
+    "generated_test_path": "tests/test_asr_generated.py"
+  },
+  "verification": {
+    "fix_revision": "19e5477238d37499de42ebedf99c557848479cfb",
+    "buggy_revision": "4666df3905af92ac02b515e0827ff9510dcba827",
+    "started": "2026-12-07T22:12:27+00:00",
+    "reruns": 3,
+    "environment": {
+      "executor": "docker",
+      "base_image": "python:3.12-slim",
+      "pip": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "sniffio >= 1.1",
+        "typing_extensions >= 4.5; python_version < '3.13'",
+        "trio >= 0.26.1",
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "exceptiongroup >= 1.2.0",
+        "hypothesis >= 4.0",
+        "psutil >= 5.9",
+        "pytest >= 7.0",
+        "pytest-mock >= 3.14",
+        "trustme",
+        "truststore >= 0.9.1; python_version >= '3.10'",
+        "uvloop >= 0.21; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.14'",
+        "pytest",
+        "pytest-timeout"
+      ],
+      "env": {
+        "PYTHONPATH": "{work}/src"
+      },
+      "pytest_args": [
+        "-p",
+        "anyio.pytest_plugin"
+      ],
+      "timeout_seconds": 600,
+      "per_test_timeout": 30,
+      "python": "python",
+      "network": "none",
+      "install": "pythonpath",
+      "installer": "uv",
+      "exclude_newer": "2025-08-01"
+    },
+    "changed_files": [
+      {
+        "status": "M",
+        "old": "docs/versionhistory.rst",
+        "new": "docs/versionhistory.rst"
+      },
+      {
+        "status": "M",
+        "old": "src/anyio/_backends/_asyncio.py",
+        "new": "src/anyio/_backends/_asyncio.py"
+      },
+      {
+        "status": "M",
+        "old": "tests/test_synchronization.py",
+        "new": "tests/test_synchronization.py"
+      }
+    ],
+    "test_modules": [
+      "tests/test_synchronization.py"
+    ],
+    "test_support_files": [],
+    "source_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "environment_profile": {
+      "revision": "4666df3905af92ac02b515e0827ff9510dcba827",
+      "commit_date": "2025-07-22T13:04:27+02:00",
+      "name": "anyio",
+      "python": "3.12",
+      "python_reason": "newest listed version released >= 1 year before the commit (3.9, 3.10, 3.11, 3.12, 3.13 listed)",
+      "requires_python": ">= 3.9",
+      "layout": "src",
+      "package_dirs": [
+        "src/anyio"
+      ],
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 77",
+        "setuptools_scm >= 6.4"
+      ],
+      "runtime_deps": [
+        "exceptiongroup >= 1.0.2; python_version < '3.11'",
+        "idna >= 2.8",
+        "sniffio >= 1.1",
+        "typing_extensions >= 4.5; python_version < '3.13'"
+      ],
+      "test_deps": [
+        "trio >= 0.26.1",
+        "blockbuster >= 1.5.23",
+        "coverage[toml] >= 7",
+        "exceptiongroup >= 1.2.0",
+        "hypothesis >= 4.0",
+        "psutil >= 5.9",
+        "pytest >= 7.0",
+        "pytest-mock >= 3.14",
+        "trustme",
+        "truststore >= 0.9.1; python_version >= '3.10'",
+        "uvloop >= 0.21; platform_python_implementation == 'CPython' and platform_system != 'Windows' and python_version < '3.14'"
+      ],
+      "test_dep_sources": [
+        "pyproject.toml [dependency-groups] test",
+        "feature extra [trio]"
+      ],
+      "pytest_plugins": [
+        "anyio.pytest_plugin"
+      ],
+      "reads_own_metadata": false,
+      "install": "pythonpath",
+      "install_reason": "pure-Python package importable from the source tree",
+      "exclude_newer": "2025-08-01",
+      "blockers": [],
+      "warnings": [],
+      "metadata_files": [
+        "pyproject.toml"
+      ]
+    },
+    "fix_scope": {
+      "src/anyio/_backends/_asyncio.py": [
+        "CapacityLimiter._notify_next_waiter",
+        "CapacityLimiter.acquire_on_behalf_of",
+        "CapacityLimiter.release_on_behalf_of"
+      ]
+    },
+    "mutants": {
+      "drop-cancel-checkpoint": 2,
+      "narrow-base-exception": 2,
+      "swallow-cancellation": 2,
+      "drop-cleanup-call": 2
+    },
+    "log_dir": "workspace/projects/anyio/intake/verify/19e5477238d3/executions",
+    "transplanted": [
+      "tests/test_synchronization.py"
+    ],
+    "executor": {
+      "executor": "docker",
+      "image": "asr-env:c91cb1e9e31e",
+      "image_id": "sha256:d9576ee6fa160d5db3bab75a8be8c418052aea3de27b44834a4cf4511c3ecdb3",
+      "built_now": true,
+      "network": "none"
+    },
+    "full_runs": {
+      "fixed": "pass (219 passed) in 33.0s",
+      "buggy": "fail (3 failed, 216 passed) in 33.3s"
+    },
+    "counts": {
+      "tests_in_changed_modules": 219,
+      "fail_to_pass": 3,
+      "pass_to_pass": 216,
+      "fail_on_fixed": 0,
+      "skipped_on_fixed": 0
+    },
+    "fail_to_pass": [
+      {
+        "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio+eager]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: The second borrower failed to acquire the limiter"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio+uvloop]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: The second borrower failed to acquire the limiter"
+      },
+      {
+        "nodeid": "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled[asyncio]",
+        "fixed": [
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "buggy": [
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "stable": true,
+        "category": "bug-signal:assertion",
+        "buggy_kind": "assertion",
+        "buggy_message": "Failed: The second borrower failed to acquire the limiter"
+      }
+    ],
+    "hidden_tests": [
+      "tests/test_synchronization.py::TestCapacityLimiter::test_acquire_cancelled"
+    ],
+    "hidden_tests_excluded": [],
+    "hidden_test_files": [
+      "tests/test_synchronization.py"
+    ],
+    "verdict": "verified",
+    "reason": "1 hidden test(s) fail on buggy and pass on the fix in all 3 runs, for a bug-related reason",
+    "finished": "2026-12-07T22:14:17+00:00"
+  },
+  "covered_by": [],
+  "decisions": {
+    "title": "CapacityLimiter on asyncio: waiting tasks can stay blocked after a cancellation",
+    "report": "An edge case in the asyncio implementation of CapacityLimiter can cause tasks waiting for capacity to remain blocked even when capacity should be available.\n\nThe problem occurs under specific cancellation conditions involving tasks waiting to acquire a token.\n\nInvestigate the cancellation behavior of CapacityLimiter and create a deterministic test that reproduces the issue.",
+    "bug_source": "changelog",
+    "hints_policy": "issue",
+    "source_hints": [
+      "src/anyio/_backends/_asyncio.py",
+      "src/anyio/_backends/_trio.py",
+      "src/anyio/_core/_synchronization.py"
+    ],
+    "hint_reasons": {
+      "src/anyio/_backends/_asyncio.py": "defines AsyncIOBackend, CancelScope, CapacityLimiter, Event (mentioned in the bug report)",
+      "src/anyio/_backends/_trio.py": "defines CancelScope, CapacityLimiter, Event (mentioned in the bug report)",
+      "src/anyio/_core/_synchronization.py": "defines CapacityLimiter, Event (mentioned in the bug report)"
+    },
+    "split": "development",
+    "split_reason": "default split of project anyio",
+    "regression": [
+      "tests/test_synchronization.py"
+    ],
+    "style_reference": "tests/test_synchronization.py",
+    "reference_tests_origin": "test modules named after the hinted source files"
+  },
+  "fix": {
+    "source_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ],
+    "added_identifiers": [
+      "_notify_next_waiter"
+    ]
+  },
+  "description": {
+    "requested": "auto",
+    "candidates": [
+      {
+        "source": "issue",
+        "title": "asyncio `CapacityLimiter` lost token on cancellation",
+        "report": "### Things to check first\n\n- [x] I have searched the existing issues and didn't find my bug already reported there\n\n- [x] I have checked that my bug is still present in the latest release\n\n### AnyIO version\n\n4.9.0\n\n### Python version\n\n3.11\n\n### What happened?\n\nI have encountered a situation in production code when the state of capacity limiter (asyncio implementation) is this\n\n```\nborrowed_tokens = 0\ntotal_tokens = 40\ntasks_waiting = 14 # and growing as time passes\n```\n\nAs a result, no new tasks can be executed; they all end up in the wait queue, but there are no borrowers to signal them. The race seems to happen in acquire_on_behalf_of when it gets WouldBlock\n\n```python\ntry:\n self.acquire_on_behalf_of_nowait(borrower)\nexcept WouldBlock:\n # 1. limiter is full -> put ourself in queue\n event = asyncio.Event()\n self._wait_queue[borrower] = event\n try:\n # 2. return control to event loop and wait\n await event.wait()\n except BaseException:\n # 3. Imagine\n # - the waiting task gets cancelled (from outside or by timeout), and\n # - current borrower finished -> calls return() -> calls event.set()\n # so, event loop resumed on `await event.wait()` with `CancelError` and the event is set\n # I assume event loop has a choice here on which one of these to resume execution, and it chooses cancel\n # so we were given a token, but been cancelled\n # we pop ourselves from the waiting queue, but as the event is set - token has been given to us,\n # but we aren't using it, so it will be lost if we don't pass it to the next waiter\n self._wait_queue.pop(borrower, None)\n raise\n\n self._borrowers.add(borrower)\n```\n\nI have made this fix and we haven't encountered such a scenario since\n\n```python\ndef _wake_next_waiter(self) -> None:\n \"\"\"\n Wake up the next waiter in the queue if there is capacity.\n This is the core logic that should be called whenever a token slot might have become free.\n \"\"\"\n if self._wait_queue and len(self._borrowers) < self._total_tokens:\n # Pop the waiter from the queue to \"reserve\" the slot for them\n event = self._wait_queue.popitem(last=False)[1]\n event.set()\n\nasync def acquire_on_behalf_of(self, borrower: object) -> None:\n await AsyncIOBackend.checkpoint_if_cancelled()\n try:\n self.acquire_on_behalf_of_nowait(borrower)\n except WouldBlock:\n event = asyncio.Event()\n self._wait_queue[borrower] = event\n try:\n await event.wait()\n except BaseException:\n self._wait_queue.pop(borrower, None)\n\n # If the event is set, it means we were given a token by a\n # release() call, but we were cancelled before we could claim it\n # We are now responsible for passing the token on to the next waiter.\n if event.is_set():\n self._wake_next_waiter()\n\n raise\n\n self._borrowers.add(borrower)\n else:\n try:\n await AsyncIOBackend.cancel_shielded_checkpoint()\n except BaseException:\n self.release_on_behalf_of(borrower)\n raise\n```\n\n### How can we reproduce the bug?\n\nI used this piece to reproduce the exact scenario we encountered\n\n```python\nimport asyncio\n\nimport anyio\nimport pytest\nfrom anyio._backends._asyncio import CapacityLimiter\nfrom anyio.abc import CancelScope\nfrom more_itertools import one\nfrom pytest import MonkeyPatch\n\n@pytest.fixture\ndef anyio_backend():\n return \"asyncio\"\n\nVIRTUAL_LOG: list[str] = []\n\nclass SlowEvent(asyncio.Event):\n async def wait(self):\n VIRTUAL_LOG.append(\"SlowEvent.wait\")\n await super().wait()\n await asyncio.sleep(0)\n\nasync def releaser_task(\n limiter: CapacityLimiter, token_acquired: asyncio.Event, release_token: asyncio.Event\n) -> None:\n \"\"\"Acquires the token, waits for a signal, then releases it.\"\"\"\n\n VIRTUAL_LOG.append(\"Releaser: trying to acquire...\")\n async with limiter:\n VIRTUAL_LOG.append(\"Releaser: ...acquired.\")\n token_acquired.set()\n await release_token.wait()\n VIRTUAL_LOG.append(\"Releaser: ...releasing token now.\")\n\n # The token is released on __aexit__\n # Yield control to allow the controller to cancel the waiter\n await asyncio.sleep(0)\n VIRTUAL_LOG.append(\"Releaser: finished.\")\n\nasync def waiter_task(\n limiter: CapacityLimiter, token_waiting: asyncio.Event, waiter_scope_box: list[CancelScope]\n) -> None:\n \"\"\"The task that will be cancelled at the critical moment.\"\"\"\n\n with anyio.CancelScope() as scope:\n waiter_scope_box.append(scope)\n VIRTUAL_LOG.append(\"Waiter: trying to acquire...\")\n token_waiting.set()\n async with limiter:\n pytest.fail(\"Waiter task was not cancelled and acquired the lock.\")\n\n VIRTUAL_LOG.append(\"Waiter: finished (was cancelled).\")\n\nasync def stranded_task(limiter: CapacityLimiter, token_acquired: asyncio.Event) -> None:\n \"\"\"This task should get stuck waiting for the 'lost' token.\"\"\"\n\n VIRTUAL_LOG.append(\"Stranded: trying to acquire...\")\n async with limiter:\n VIRTUAL_LOG.append(\"Stranded: ...acquired. The test has failed.\")\n token_acquired.set()\n\n pytest.fail(\"Stranded task should never finish.\")\n\n@pytest.mark.asyncio\nasync def test_capacity_limiter_has_cancel_race_deadlock(\n monkeypatch: MonkeyPatch\n) -> None:\n \"\"\"\n Tests for the specific deadlock scenario in CapacityLimiter where a waiting\n task is cancelled just after it has been woken up by a release, but before\n it has a chance to run and claim the token.\n\n This causes the token to be \"lost\", stranding other waiting tasks.\n \"\"\"\n\n limiter = CapacityLimiter(1)\n monkeypatch.setattr(\"anyio._backends._asyncio.asyncio.Event\", SlowEvent)\n\n # Events to control the task execution order\n releaser_has_acquired = asyncio.Event()\n waiter_is_waiting = asyncio.Event()\n release_the_token = asyncio.Eve\n\n[...]",
+        "redactions": [],
+        "ref": {
+          "issue": 947,
+          "url": "https://github.com/agronholm/anyio/issues/947",
+          "pr": 952,
+          "skipped_issues": [],
+          "labels": [
+            "bug"
+          ]
+        }
+      },
+      {
+        "source": "changelog",
+        "title": "Edge case in `CapacityLimiter` on asyncio where a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered, and ",
+        "report": "The project's changelog for the release that addresses this problem describes it as:\n\n- Fixed an edge case in `CapacityLimiter` on asyncio where a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered, and then fails to notify the next waiting task (#947)\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+        "redactions": [],
+        "ref": {
+          "files": [
+            "docs/versionhistory.rst"
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "chosen": "issue"
+  },
+  "leakage": {
+    "blocking": false,
+    "warnings": 0,
+    "findings": [
+      {
+        "severity": "info",
+        "field": "model",
+        "message": "model-based check (claude-sonnet-5-5): no leakage found"
+      }
+    ]
+  },
+  "model_leakage": {
+    "verdict": "none",
+    "findings": [],
+    "hash": "c3e8f55acf068d8b",
+    "model": "claude-sonnet-5-5"
+  }
+}

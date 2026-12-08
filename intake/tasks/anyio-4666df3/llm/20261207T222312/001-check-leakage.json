@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ff9a7e3..9bb742b 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1982,6 +1982,12 @@ class CapacityLimiter(BaseCapacityLimiter):\n     def available_tokens(self) -> float:\n         return self._total_tokens - len(self._borrowers)\n \n+    def _notify_next_waiter(self) -> None:\n+        \"\"\"Notify the next task in line if this limiter has free capacity now.\"\"\"\n+        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n+            event = self._wait_queue.popitem(last=False)[1]\n+            event.set()\n+\n     def acquire_nowait(self) -> None:\n         self.acquire_on_behalf_of_nowait(current_task())\n \n@@ -2010,6 +2016,9 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 await event.wait()\n             except BaseException:\n                 self._wait_queue.pop(borrower, None)\n+                if event.is_set():\n+                    self._notify_next_waiter()\n+\n                 raise\n \n             self._borrowers.add(borrower)\n@@ -2031,10 +2040,7 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 \"this borrower isn't holding any of this CapacityLimiter's tokens\"\n             ) from None\n \n-        # Notify the next task in line if this limiter has free capacity now\n-        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n-            event = self._wait_queue.popitem(last=False)[1]\n-            event.set()\n+        self._notify_next_waiter()\n \n     def statistics(self) -> CapacityLimiterStatistics:\n         return CapacityLimiterStatistics(\n\n\nBug report shown to the agent:\nTitle: Edge case in `CapacityLimiter` on asyncio where a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered, and \n\nAn edge case in the asyncio implementation of CapacityLimiter can leave available capacity unusable after a task waiting to acquire a token is cancelled.\n\nUnder certain timing conditions, other tasks waiting for capacity may remain blocked even though a token should be available.\n\nInvestigate the cancellation and token-management behavior of CapacityLimiter and create a deterministic test that reproduces the issue.",
+  "prompt_sha256": "9575cf7dff7b3acfa0c024e804da4935c630aed50b6f5ca5e3c27da30dff29ab",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered\", \"reason\": \"The title goes beyond the observable symptom (waiters stay blocked despite free capacity) and gives the internal race that causes it: a waiter is cancelled, then granted a token before the cancellation arrives. This points the agent to the cancellation path of the acquire wait and suggests that the unused grant must be handled there. It does not state the fix itself (notifying the next waiter if the event is already set), name new identifiers such as `_notify_next_waiter`, or give the exact code location.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.012164,
+    "input_tokens": 2002,
+    "output_tokens": 416,
+    "seconds": 5.17,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 416,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2000,
+          "webSearchRequests": 0,
+          "costUSD": 0.012164,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 183,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2000,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "08d31c9d-5dbc-43cf-9bb7-388a39e9830a",
+      "num_turns": 1
+    }
+  }
+}

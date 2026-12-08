@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "purpose": "check-leakage",
+  "system": "You audit bug reports of a software-repair benchmark for leakage of the solution.\nYou are given the historical fix (diff) and the bug report the repair agent will see. Judge whether the\nreport reveals HOW to fix the bug beyond describing the observable problem: the exact location of the\nchange, the mechanism of the fix (e.g. \"wrap X in a shielded scope\", \"add a finally block\"), or\nidentifiers that only exist in the fixed code. Naming the public API that misbehaves is NOT leakage.\nAnswer with JSON only:\n{\"verdict\": \"none\" | \"hint\" | \"reveals\", \"findings\": [{\"quote\": \"<text from the report>\", \"reason\": \"<why>\"}]}",
+  "prompt": "Historical fix (diff):\ndiff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex ff9a7e3..9bb742b 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -1982,6 +1982,12 @@ class CapacityLimiter(BaseCapacityLimiter):\n     def available_tokens(self) -> float:\n         return self._total_tokens - len(self._borrowers)\n \n+    def _notify_next_waiter(self) -> None:\n+        \"\"\"Notify the next task in line if this limiter has free capacity now.\"\"\"\n+        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n+            event = self._wait_queue.popitem(last=False)[1]\n+            event.set()\n+\n     def acquire_nowait(self) -> None:\n         self.acquire_on_behalf_of_nowait(current_task())\n \n@@ -2010,6 +2016,9 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 await event.wait()\n             except BaseException:\n                 self._wait_queue.pop(borrower, None)\n+                if event.is_set():\n+                    self._notify_next_waiter()\n+\n                 raise\n \n             self._borrowers.add(borrower)\n@@ -2031,10 +2040,7 @@ class CapacityLimiter(BaseCapacityLimiter):\n                 \"this borrower isn't holding any of this CapacityLimiter's tokens\"\n             ) from None\n \n-        # Notify the next task in line if this limiter has free capacity now\n-        if self._wait_queue and len(self._borrowers) < self._total_tokens:\n-            event = self._wait_queue.popitem(last=False)[1]\n-            event.set()\n+        self._notify_next_waiter()\n \n     def statistics(self) -> CapacityLimiterStatistics:\n         return CapacityLimiterStatistics(\n\n\nBug report shown to the agent:\nTitle: Edge case in `CapacityLimiter` on asyncio where a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered, and \n\nThe project's changelog for the release that addresses this problem describes it as:\n\n- Fixed an edge case in `CapacityLimiter` on asyncio where a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered, and then fails to notify the next waiting task (#947)\n\nReproduce the problem described above; the expected behaviour is that it does not occur.",
+  "prompt_sha256": "a498d121dc7f396f9815a58862ddb77f600f816bffc5640dc538227bce7619ff",
+  "response": {
+    "text": "{\"verdict\": \"hint\", \"findings\": [{\"quote\": \"and then fails to notify the next waiting task\", \"reason\": \"This names the missing action, which points to the fix: the cancelled waiter should pass the wake-up on to the next task in the queue. It goes beyond the observable symptom (a later waiter staying blocked despite free capacity), but does not give the code change, such as the event.is_set() check in the exception handler or the extracted _notify_next_waiter helper.\"}, {\"quote\": \"a task, waiting to acquire a limiter gets cancelled and is subsequently granted a token from the limiter, but before the cancellation is delivered\", \"reason\": \"This gives the exact internal race that triggers the bug, narrowing the search to the cancellation path of the asyncio acquire logic. It is mainly a description of the reproduction conditions, so it is a localisation hint rather than a statement of the solution.\"}]}",
+    "provider": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.013388,
+    "input_tokens": 2013,
+    "output_tokens": 534,
+    "seconds": 6.13,
+    "meta": {
+      "attempt": 1,
+      "model_alias": "sonnet",
+      "model_usage": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 534,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 2011,
+          "webSearchRequests": 0,
+          "costUSD": 0.013388,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 238,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 2011,
+          "canonicalModel": "claude-sonnet-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "session_id": "487e94da-c43e-4039-96e5-ab60f795e918",
+      "num_turns": 1
+    }
+  }
+}

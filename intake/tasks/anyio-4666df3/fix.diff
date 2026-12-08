@@ -1,0 +1,105 @@
+diff --git a/docs/versionhistory.rst b/docs/versionhistory.rst
+index 8e4b690..e938131 100644
+--- a/docs/versionhistory.rst
++++ b/docs/versionhistory.rst
+@@ -44,6 +44,10 @@ This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.
+ - Renamed the ``BrokenWorkerIntepreter`` exception to ``BrokenWorkerInterpreter``.
+   The old name is available as a deprecated alias.
+   (`#938 <https://github.com/agronholm/anyio/pull/938>`_; PR by @ayussh-verma)
++- Fixed an edge case in ``CapacityLimiter`` on asyncio where a task, waiting to acquire
++  a limiter gets cancelled and is subsequently granted a token from the limiter, but
++  before the cancellation is delivered, and then fails to notify the next waiting task
++  (`#947 <https://github.com/agronholm/anyio/issues/947>`_)
+ 
+ **4.9.0**
+ 
+diff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py
+index ff9a7e3..9bb742b 100644
+--- a/src/anyio/_backends/_asyncio.py
++++ b/src/anyio/_backends/_asyncio.py
+@@ -1982,6 +1982,12 @@ class CapacityLimiter(BaseCapacityLimiter):
+     def available_tokens(self) -> float:
+         return self._total_tokens - len(self._borrowers)
+ 
++    def _notify_next_waiter(self) -> None:
++        """Notify the next task in line if this limiter has free capacity now."""
++        if self._wait_queue and len(self._borrowers) < self._total_tokens:
++            event = self._wait_queue.popitem(last=False)[1]
++            event.set()
++
+     def acquire_nowait(self) -> None:
+         self.acquire_on_behalf_of_nowait(current_task())
+ 
+@@ -2010,6 +2016,9 @@ class CapacityLimiter(BaseCapacityLimiter):
+                 await event.wait()
+             except BaseException:
+                 self._wait_queue.pop(borrower, None)
++                if event.is_set():
++                    self._notify_next_waiter()
++
+                 raise
+ 
+             self._borrowers.add(borrower)
+@@ -2031,10 +2040,7 @@ class CapacityLimiter(BaseCapacityLimiter):
+                 "this borrower isn't holding any of this CapacityLimiter's tokens"
+             ) from None
+ 
+-        # Notify the next task in line if this limiter has free capacity now
+-        if self._wait_queue and len(self._borrowers) < self._total_tokens:
+-            event = self._wait_queue.popitem(last=False)[1]
+-            event.set()
++        self._notify_next_waiter()
+ 
+     def statistics(self) -> CapacityLimiterStatistics:
+         return CapacityLimiterStatistics(
+diff --git a/tests/test_synchronization.py b/tests/test_synchronization.py
+index 964c980..92bcc85 100644
+--- a/tests/test_synchronization.py
++++ b/tests/test_synchronization.py
+@@ -14,11 +14,13 @@ from anyio import (
+     WouldBlock,
+     create_task_group,
+     fail_after,
++    move_on_after,
+     run,
+     to_thread,
+     wait_all_tasks_blocked,
+ )
+ from anyio.abc import CapacityLimiter, TaskStatus
++from anyio.lowlevel import checkpoint
+ 
+ from .conftest import asyncio_params
+ 
+@@ -832,3 +834,32 @@ class TestCapacityLimiter:
+         # Regression test for #515
+         limiter = CapacityLimiter(total_tokens=1)
+         assert limiter.total_tokens == 1
++
++    async def test_acquire_cancelled(self) -> None:
++        # Regression test for #947
++        limiter = CapacityLimiter(1)
++
++        async def borrower(
++            event: Event, *, task_status: TaskStatus[CancelScope]
++        ) -> None:
++            with CancelScope() as scope:
++                task_status.started(scope)
++                async with limiter:
++                    event.set()
++                    await checkpoint()
++
++        async with create_task_group() as tg:
++            async with limiter:
++                event1 = Event()
++                scope1 = await tg.start(borrower, event1)
++                event2 = Event()
++                await tg.start(borrower, event2)
++                scope1.cancel()
++
++            with move_on_after(0.1):
++                await event2.wait()
++                return
++
++            tg.cancel_scope.cancel()
++
++        pytest.fail("The second borrower failed to acquire the limiter")
