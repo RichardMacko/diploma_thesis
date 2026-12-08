@@ -344,3 +344,19 @@ def test_a_large_file_is_shown_as_a_focused_view_not_cut_off(tmp_path):
     assert "return 3" in blocks and "async def acquire" in blocks
     blocks, views = repair_sources(ctx, ["src/pkg/big.py"], names, {"src/pkg/big.py": ["*"]}, 100_000)
     assert views["src/pkg/big.py"]["mode"] == "full" and "return 149" in blocks
+
+
+def test_a_hanging_test_ends_as_timeout_and_mutant_runs_are_bounded():
+    from types import SimpleNamespace
+    from asr.execution.pytest_runner import HANG_MARK, baseline_seconds
+    from asr.mutation.engine import MIN_MUTANT_TIMEOUT, MutationEngine
+    dump = "....\n+++++++++++++++++++++++++++++++++++ Timeout ++++++++++++++++++++++++++++++++++++\n~~~ Stack of MainThread ~~~"
+    assert HANG_MARK.search(dump) and not HANG_MARK.search("E   Failed: Timeout >30.0s")
+    history = [{"selection": ["t.py"], "status": "pass", "seconds": 6.0},
+               {"selection": ["t.py"], "status": "pass", "seconds": 40.0},
+               {"selection": ["other.py"], "status": "pass", "seconds": 300.0},
+               {"selection": ["t.py"], "status": "fail", "seconds": 500.0}]
+    assert baseline_seconds(history, ["t.py"]) == 40.0
+    engine = MutationEngine(SimpleNamespace(history=history))
+    assert engine.mutant_timeout(["t.py"]) == 200.0                     # 5x the slowest passing run
+    assert engine.mutant_timeout(["new.py"]) == MIN_MUTANT_TIMEOUT       # no baseline: the floor

@@ -6,7 +6,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from asr.execution.pytest_runner import PytestRunner
+from asr.execution.pytest_runner import PytestRunner, baseline_seconds
+
+MIN_MUTANT_TIMEOUT = 120         # seconds; a mutant run longer than this (or 5x the unmutated run) is a hang
 from asr.mutation.operators import Mutant
 
 KILLED, SURVIVED, INVALID, ERROR = "killed", "survived", "invalid", "error"
@@ -38,15 +40,23 @@ class MutationEngine:
     def __init__(self, runner: PytestRunner):
         self.runner = runner
 
+    def mutant_timeout(self, selection: list[str]) -> float:
+        """Upper bound for one mutant run. A mutant that makes the tests hang is killed (status timeout);
+        waiting the general executor limit for it (10 minutes) adds nothing. Standard practice in mutation
+        testing: a multiple of the unmutated run, with a floor."""
+        base = baseline_seconds(self.runner.history, selection)
+        return max(MIN_MUTANT_TIMEOUT, 5 * base) if base else MIN_MUTANT_TIMEOUT
+
     def evaluate(self, workdir: Path, mutants: list[Mutant], selection: list[str],
                  label: str = "mutant") -> list[MutantResult]:
         results = []
+        limit = self.mutant_timeout(selection)
         for m in mutants:
             path = workdir / m.file
             original = path.read_text(encoding="utf-8")
             try:
                 path.write_text(m.apply(original), encoding="utf-8", newline="\n")
-                run = self.runner.run(workdir, selection, f"{label}-{m.id}-{m.operator}")
+                run = self.runner.run(workdir, selection, f"{label}-{m.id}-{m.operator}", timeout=limit)
             finally:
                 path.write_text(original, encoding="utf-8", newline="\n")
             if run.status == "pass":

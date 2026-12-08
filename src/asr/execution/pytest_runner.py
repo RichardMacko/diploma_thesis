@@ -72,6 +72,15 @@ class PytestRun:
         return f"{self.status} ({', '.join(parts) or 'no tests'}) in {self.seconds:.1f}s"
 
 
+HANG_MARK = re.compile(r"^\+{5,} Timeout \+{5,}$", re.M)     # pytest-timeout (thread method) stack dump
+
+
+def baseline_seconds(history: list[dict[str, Any]], selection: list[str]) -> float | None:
+    """Duration of the slowest passing run of exactly this selection so far (for mutant run limits)."""
+    times = [h["seconds"] for h in history if h.get("selection") == list(selection) and h.get("status") == "pass"]
+    return max(times) if times else None
+
+
 def classify_message(message: str, text: str = "") -> str:
     m = (message or "") + "\n" + (text or "")[-2000:]
     if "Timeout" in m and ("pytest-timeout" in m or "Timeout >" in m or "+++++ Timeout" in m):
@@ -171,7 +180,7 @@ class PytestRunner:
         self.history: list[dict[str, Any]] = []
 
     def run(self, workdir: Path, selection: list[str], label: str,
-            extra_args: list[str] | None = None) -> PytestRun:
+            extra_args: list[str] | None = None, timeout: float | None = None) -> PytestRun:
         self._n += 1
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "-", label)[:60]
         out_dir = self.log_root / f"{self._n:03d}-{safe}"
@@ -179,12 +188,16 @@ class PytestRunner:
         argv = ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q", "--no-header", "-rfE",
                 f"--junitxml={self.executor.out_path(out_dir)}/junit.xml", *env.pytest_args]
         if any(p.lower().startswith("pytest-timeout") for p in env.pip):
-            argv += ["--timeout", str(env.per_test_timeout)]
+            # "thread": the signal method cannot interrupt a test whose event loop is blocked in select()
+            # (asyncio, a deadlocked task): the run then hangs until the executor timeout. The thread
+            # method dumps every stack and ends the process after per_test_timeout seconds.
+            argv += ["--timeout", str(env.per_test_timeout), "--timeout-method=thread"]
         argv += list(extra_args or []) + list(selection)
-        res = self.executor.run(workdir, argv, out_dir, timeout=env.timeout_seconds)
+        limit = min(env.timeout_seconds, timeout) if timeout else env.timeout_seconds
+        res = self.executor.run(workdir, argv, out_dir, timeout=limit)
         outcomes, coll_err = parse_junit(out_dir / "junit.xml")
         text = res.stdout + ("\n" + res.stderr if res.stderr.strip() else "")
-        if res.timed_out:
+        if res.timed_out or HANG_MARK.search(text):
             status = "timeout"
         elif coll_err or res.returncode in (2, 3, 4) and not [o for o in outcomes if o.outcome != "error"]:
             status = "collection-error"
@@ -203,7 +216,7 @@ class PytestRunner:
         write_json(out_dir / "result.json", {**run.to_dict(), "argv": argv,
                                              "executor": self.executor.name})
         self.history.append({"label": label, "status": status, "counts": run.counts,
-                             "seconds": res.seconds, "log_dir": out_dir.name})
+                             "seconds": res.seconds, "log_dir": out_dir.name, "selection": list(selection)})
         if self.log:
             self.log(f"pytest [{label}] -> {run.brief()}")
         return run
