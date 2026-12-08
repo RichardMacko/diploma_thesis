@@ -69,9 +69,10 @@ For a cancellation bug (during), strategy `cancel-at-await-point` produced a tes
 - frameworks: anyio, asyncio, trio
 - trigger: cancellation
 - timing: during
-- seen in: f4-anyio-d517ee1-1 (anyio-d517ee1)
+- seen in: f4-anyio-d517ee1-1 (anyio-d517ee1), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3)
 - key: strategy-outcome:cancel-at-await-point:valid-reproduction|cancellation|during
 - added: 2026-12-07
+- updated: 2026-12-08
 
 ## E5: The agent had to adapt the template of strategy `pre-cancelled-scope`
 
@@ -116,9 +117,10 @@ When the faulty window is right after an inner operation succeeds and before its
 - frameworks: anyio, asyncio, trio
 - trigger: timeout
 - timing: during
-- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32)
+- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3)
 - key: deterministic-interruption-injection/skill-feedback:template:cancel-at-await-point
 - added: 2026-12-07
+- updated: 2026-12-08
 
 ## E8: For a lost wake-up, cancel one queued waiter and trigger the hand-off with no await between
 
@@ -148,4 +150,34 @@ Order the assertions so that the first one to fail on the buggy code checks an e
 - timing: during
 - seen in: e3-anyio-4666df3-exp-1 (anyio-4666df3)
 - key: invariant-test-generation/reflection:test-generation:state-the-violated-invariant-in-the-mess
+- added: 2026-12-08
+
+## E10: A signalled waiter that gets cancelled should pass the notification on
+
+The skill has no lost wake-up pattern, and shielding or releasing in `finally` does not apply directly to a pending notification. In the waiter's cancellation handler, detect that it was already signalled. If capacity is still free and someone is queued, synchronously signal the next waiter, then re-raise. Cover every notifier that can select a waiter. Applies when: Locks, semaphores, limiters, pools or conditions where the notifier dequeues and signals a waiter but the resource is taken only after the waiter resumes.
+
+- kind: lesson
+- stage: repair
+- skill: interruption-safety-repair-patterns
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: e3-anyio-4666df3-exp-2 (anyio-4666df3)
+- key: interruption-safety-repair-patterns/reflection:repair:a-signalled-waiter-that-gets-cancelled-s
+- added: 2026-12-08
+
+## E11: The agent had to adapt the Rules
+
+When the symptom of the bug is a hang (a task stays blocked), never await the stranded task or assert inside the task group: wait_all_tasks_blocked(), snapshot the state, cancel the task group, and assert after it exits.
+
+- kind: lesson
+- stage: strategy, test-generation
+- skill: deterministic-interruption-injection
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: e3-anyio-4666df3-exp-2 (anyio-4666df3)
+- key: deterministic-interruption-injection/skill-feedback:rules
 - added: 2026-12-08

@@ -56,6 +56,18 @@
         "at": "2026-12-07T21:27:04+00:00",
         "note": "",
         "entry": "E4"
+      },
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T16:28:28+00:00",
+        "note": "",
+        "entry": "E4"
+      },
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T16:28:28+00:00",
+        "note": "",
+        "entry": "E4"
       }
     },
     "invariant-test-generation/test-fails-on-fixed": {
@@ -126,6 +138,18 @@
         "at": "2026-12-07T21:29:06+00:00",
         "note": "",
         "entry": "E7"
+      },
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T16:28:40+00:00",
+        "note": "",
+        "entry": "E7"
+      },
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T16:28:40+00:00",
+        "note": "",
+        "entry": "E7"
       }
     },
     "invariant-test-generation/mutant-survived:delete-finally-body": {
@@ -140,6 +164,11 @@
         "decision": "rejected",
         "at": "2026-12-07T21:29:45+00:00",
         "note": ""
+      },
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:29:05+00:00",
+        "note": "reference tests miss it too: outside the bug"
       }
     },
     "deterministic-interruption-injection/reflection:test-generation:for-a-lost-wake-up-cancel-one-queued-wai": {
@@ -157,6 +186,78 @@
         "note": "",
         "entry": "E9"
       }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:a-signalled-waiter-that-gets-cancelled-s": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T16:27:48+00:00",
+        "note": "",
+        "entry": "E10"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:rules": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T16:28:23+00:00",
+        "note": "",
+        "entry": "E11"
+      }
+    },
+    "deterministic-interruption-injection/reflection:test-generation:lost-wake-up-cancel-one-queued-waiter-an": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:28:49+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "interruption-safety-repair-patterns/skill-feedback:patterns": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:28:52+00:00",
+        "note": "covered by R5636f"
+      }
+    },
+    "invariant-test-generation/reflection:test-generation:also-interrupt-the-path-that-acquires-wi": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:28:55+00:00",
+        "note": "uncontended path, outside the reported bug"
+      }
+    },
+    "invariant-test-generation/test-invalid-failure": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:28:59+00:00",
+        "note": "covered by E9"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:techniques-cancel-at-await-point": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:29:02+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "invariant-test-generation/mutant-survived:drop-cancel-checkpoint": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:29:10+00:00",
+        "note": "reference tests miss it too: outside the bug"
+      }
+    },
+    "invariant-test-generation/mutant-survived:narrow-base-exception": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:29:14+00:00",
+        "note": "reference tests miss it too: outside the bug"
+      }
+    },
+    "invariant-test-generation/mutant-survived:swallow-cancellation": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T16:29:18+00:00",
+        "note": "reference tests miss it too: outside the bug"
+      }
     }
   },
   "recorded": {
@@ -169,6 +270,7 @@
     "ablation-anyio-noskills-1": 2,
     "demo-anyio-2": 2,
     "demo-anyio-1": 2,
-    "e3-anyio-4666df3-exp-1": 2
+    "e3-anyio-4666df3-exp-1": 2,
+    "e3-anyio-4666df3-exp-2": 2
   }
 }
