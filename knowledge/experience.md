@@ -69,7 +69,7 @@ For a cancellation bug (during), strategy `cancel-at-await-point` produced a tes
 - frameworks: anyio, asyncio, trio
 - trigger: cancellation
 - timing: during
-- seen in: f4-anyio-d517ee1-1 (anyio-d517ee1), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3)
+- seen in: f4-anyio-d517ee1-1 (anyio-d517ee1), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3), e4-anyio-6f122ab-exp-1 (anyio-6f122ab), e4-anyio-6f122ab-exp-2 (anyio-6f122ab), e4-anyio-6f122ab-off-1 (anyio-6f122ab), e4-anyio-6f122ab-off-2 (anyio-6f122ab)
 - key: strategy-outcome:cancel-at-await-point:valid-reproduction|cancellation|during
 - added: 2026-12-07
 - updated: 2026-12-08
@@ -117,7 +117,7 @@ When the faulty window is right after an inner operation succeeds and before its
 - frameworks: anyio, asyncio, trio
 - trigger: timeout
 - timing: during
-- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3)
+- seen in: 20261207T173622Z-anyio-c237c32 (anyio-c237c32), e3-anyio-4666df3-exp-1 (anyio-4666df3), e3-anyio-4666df3-exp-2 (anyio-4666df3), e4-anyio-6f122ab-exp-1 (anyio-6f122ab), e4-anyio-6f122ab-exp-2 (anyio-6f122ab), e4-anyio-6f122ab-off-1 (anyio-6f122ab), e4-anyio-6f122ab-off-2 (anyio-6f122ab)
 - key: deterministic-interruption-injection/skill-feedback:template:cancel-at-await-point
 - added: 2026-12-07
 - updated: 2026-12-08
@@ -152,20 +152,6 @@ Order the assertions so that the first one to fail on the buggy code checks an e
 - key: invariant-test-generation/reflection:test-generation:state-the-violated-invariant-in-the-mess
 - added: 2026-12-08
 
-## E10: A signalled waiter that gets cancelled should pass the notification on
-
-The skill has no lost wake-up pattern, and shielding or releasing in `finally` does not apply directly to a pending notification. In the waiter's cancellation handler, detect that it was already signalled. If capacity is still free and someone is queued, synchronously signal the next waiter, then re-raise. Cover every notifier that can select a waiter. Applies when: Locks, semaphores, limiters, pools or conditions where the notifier dequeues and signals a waiter but the resource is taken only after the waiter resumes.
-
-- kind: lesson
-- stage: repair
-- skill: interruption-safety-repair-patterns
-- confidence: observed
-- frameworks: anyio, asyncio, trio
-- trigger: cancellation
-- timing: during
-- seen in: e3-anyio-4666df3-exp-2 (anyio-4666df3)
-- key: interruption-safety-repair-patterns/reflection:repair:a-signalled-waiter-that-gets-cancelled-s
-- added: 2026-12-08
 
 ## E11: The agent had to adapt the Rules
 
@@ -180,4 +166,49 @@ When the symptom of the bug is a hang (a task stays blocked), never await the st
 - timing: during
 - seen in: e3-anyio-4666df3-exp-2 (anyio-4666df3)
 - key: deterministic-interruption-injection/skill-feedback:rules
+- added: 2026-12-08
+
+## E12: Lost wake-up repair: a cancelled waiter must pass its signal on
+
+Lost wake-up repair: when a notifier (release, notify, a capacity increase) dequeues and signals a waiter that is cancelled before it resumes, the signal is consumed by a task that will not act on it. In the waiter's exception handler, check whether it was already signalled; if so and the resource is still free, synchronously signal the next queued waiter (no await) before re-raising. Keep the existing cleanup for a waiter that was not yet signalled. Shielding or releasing in finally does not recover such a signal.
+
+- kind: lesson
+- stage: repair
+- skill: interruption-safety-repair-patterns
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: e3-anyio-4666df3-exp-2 (anyio-4666df3), e4-anyio-6f122ab-exp-1 (anyio-6f122ab), e4-anyio-6f122ab-exp-2 (anyio-6f122ab), e4-anyio-6f122ab-off-1 (anyio-6f122ab), e4-anyio-6f122ab-off-2 (anyio-6f122ab)
+- key: interruption-safety-repair-patterns/skill-feedback:patterns
+- added: 2026-12-08
+
+## E13: Also test cancellation before the wakeup and entry with an already cancelled scope
+
+Besides the main race, add two neighbouring tests from the start: (1) the victim finishes cancelling before the signal: no stale queue entry may remain and the next signal must reach a live waiter; (2) the operation is entered with cancellation already pending while another task is queued for the same resource: assert the queued task did not get it. Asserting only that the cancellation propagates does not detect a missing entry checkpoint.
+
+- kind: lesson
+- stage: test-generation
+- skill: invariant-test-generation
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: e4-anyio-6f122ab-off-1 (anyio-6f122ab)
+- key: invariant-test-generation/reflection:test-generation:also-test-cancellation-before-the-wakeup
+- added: 2026-12-08
+
+## E14: An expired deadline only reaches the 'before' window
+
+An already expired deadline or pre-cancelled scope only reaches the 'before' window: the operation raises at its entry checkpoint and never suspends. For a window where the task is suspended at an await ('during'), use controlled cancellation at the await point instead.
+
+- kind: lesson
+- stage: strategy, test-generation
+- skill: deterministic-interruption-injection
+- confidence: observed
+- frameworks: anyio, asyncio, trio
+- trigger: cancellation
+- timing: during
+- seen in: e4-anyio-6f122ab-off-1 (anyio-6f122ab)
+- key: deterministic-interruption-injection/skill-feedback:timeout-expiry-strategy-catalogue-timing-match-a
 - added: 2026-12-08

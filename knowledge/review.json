@@ -68,6 +68,30 @@
         "at": "2026-12-08T16:28:28+00:00",
         "note": "",
         "entry": "E4"
+      },
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:43+00:00",
+        "note": "",
+        "entry": "E4"
+      },
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:43+00:00",
+        "note": "",
+        "entry": "E4"
+      },
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:43+00:00",
+        "note": "",
+        "entry": "E4"
+      },
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:43+00:00",
+        "note": "",
+        "entry": "E4"
       }
     },
     "invariant-test-generation/test-fails-on-fixed": {
@@ -150,6 +174,30 @@
         "at": "2026-12-08T16:28:40+00:00",
         "note": "",
         "entry": "E7"
+      },
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:47+00:00",
+        "note": "",
+        "entry": "E7"
+      },
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:47+00:00",
+        "note": "",
+        "entry": "E7"
+      },
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:47+00:00",
+        "note": "",
+        "entry": "E7"
+      },
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:30:47+00:00",
+        "note": "",
+        "entry": "E7"
       }
     },
     "invariant-test-generation/mutant-survived:delete-finally-body": {
@@ -215,6 +263,30 @@
         "decision": "rejected",
         "at": "2026-12-08T16:28:52+00:00",
         "note": "covered by R5636f"
+      },
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:28:24+00:00",
+        "note": "",
+        "entry": "E12"
+      },
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:28:24+00:00",
+        "note": "",
+        "entry": "E12"
+      },
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:28:24+00:00",
+        "note": "",
+        "entry": "E12"
+      },
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "added",
+        "at": "2026-12-08T18:28:24+00:00",
+        "note": "",
+        "entry": "E12"
       }
     },
     "invariant-test-generation/reflection:test-generation:also-interrupt-the-path-that-acquires-wi": {
@@ -228,6 +300,21 @@
       "e3-anyio-4666df3-exp-1": {
         "decision": "rejected",
         "at": "2026-12-08T16:28:59+00:00",
+        "note": "covered by E9"
+      },
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:08+00:00",
+        "note": "covered by E9"
+      },
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:08+00:00",
+        "note": "covered by E9"
+      },
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:08+00:00",
         "note": "covered by E9"
       }
     },
@@ -258,6 +345,141 @@
         "at": "2026-12-08T16:29:18+00:00",
         "note": "reference tests miss it too: outside the bug"
       }
+    },
+    "invariant-test-generation/reflection:test-generation:also-test-cancellation-before-the-wakeup": {
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:29:36+00:00",
+        "note": "",
+        "entry": "E13"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:timeout-expiry-strategy-catalogue-timing-match-a": {
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "added",
+        "at": "2026-12-08T18:29:37+00:00",
+        "note": "",
+        "entry": "E14"
+      }
+    },
+    "invariant-test-generation/reflection:test-generation:put-the-stated-invariant-s-text-in-the-m": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:09+00:00",
+        "note": "covered by E9"
+      }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:a-one-shot-wakeup-given-to-a-cancelled-w": {
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:09+00:00",
+        "note": "covered by R99722"
+      }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:repair-a-lost-wake-up-by-passing-the-sig": {
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:09+00:00",
+        "note": "covered by R99722"
+      }
+    },
+    "deterministic-interruption-injection/reflection:strategy:for-cancel-versus-wake-up-races-cancel-t": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:10+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "deterministic-interruption-injection/reflection:test-generation:for-wakeup-versus-cancel-races-cancel-on": {
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:10+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "deterministic-interruption-injection/reflection:strategy:lost-wake-up-cancel-one-queued-waiter-an": {
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:11+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "deterministic-interruption-injection/reflection:test-generation:lost-wake-up-cancel-only-the-victim-s-sc": {
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:11+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:techniques": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:11+00:00",
+        "note": "covered by E8"
+      }
+    },
+    "invariant-test-generation/reflection:improvement:add-a-separate-already-cancelled-on-entr": {
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:12+00:00",
+        "note": "covered by Rb1faa"
+      }
+    },
+    "invariant-test-generation/reflection:improvement:also-test-cancellation-completed-before-": {
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:12+00:00",
+        "note": "covered by Rb1faa"
+      }
+    },
+    "deterministic-interruption-injection/skill-feedback:timeout-expiry-strategy-and-the-catalogue-rankin": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:12+00:00",
+        "note": "covered by R4e55c"
+      }
+    },
+    "deterministic-interruption-injection/reflection:strategy:expired-or-pre-cancelled-scopes-suit-an-": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:13+00:00",
+        "note": "covered by R4e55c"
+      }
+    },
+    "test-evaluation-mutation/reflection:improvement:a-full-mutation-score-did-not-show-that-": {
+      "e3-anyio-4666df3-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:29+00:00",
+        "note": "duplicate of R5b160 (unverified)"
+      }
+    },
+    "interruption-safety-analysis/reflection:repair:check-native-task-cancel-against-shielde": {
+      "e4-anyio-6f122ab-exp-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:29+00:00",
+        "note": "duplicate of R5b160 (unverified)"
+      }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:check-native-task-cancel-and-the-cleanup": {
+      "e4-anyio-6f122ab-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:29+00:00",
+        "note": "duplicate of R5b160 (unverified)"
+      }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:probe-the-reverse-ordering-and-native-ta": {
+      "e4-anyio-6f122ab-off-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:30+00:00",
+        "note": "duplicate of R5b160 (unverified)"
+      }
+    },
+    "invariant-test-generation/reflection:test-generation:one-cancel-then-hand-off-interleaving-le": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T18:31:30+00:00",
+        "note": "duplicate of R5b160 (unverified)"
+      }
     }
   },
   "recorded": {
@@ -271,6 +493,10 @@
     "demo-anyio-2": 2,
     "demo-anyio-1": 2,
     "e3-anyio-4666df3-exp-1": 2,
-    "e3-anyio-4666df3-exp-2": 2
+    "e3-anyio-4666df3-exp-2": 2,
+    "e4-anyio-6f122ab-off-1": 2,
+    "e4-anyio-6f122ab-exp-1": 2,
+    "e4-anyio-6f122ab-off-2": 2,
+    "e4-anyio-6f122ab-exp-2": 2
   }
 }
