@@ -105,6 +105,11 @@
         "decision": "rejected",
         "at": "2026-12-07T21:28:32+00:00",
         "note": "poznámka „opravené vo frameworku"
+      },
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "rejected",
+        "at": "2026-12-08T15:57:36+00:00",
+        "note": ""
       }
     },
     "strategy-outcome:pre-cancelled-scope:reproduced-unverified|cancellation|during-cleanup": {
@@ -136,6 +141,22 @@
         "at": "2026-12-07T21:29:45+00:00",
         "note": ""
       }
+    },
+    "deterministic-interruption-injection/reflection:test-generation:for-a-lost-wake-up-cancel-one-queued-wai": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T15:54:24+00:00",
+        "note": "",
+        "entry": "E8"
+      }
+    },
+    "invariant-test-generation/reflection:test-generation:state-the-violated-invariant-in-the-mess": {
+      "e3-anyio-4666df3-exp-1": {
+        "decision": "added",
+        "at": "2026-12-08T15:55:06+00:00",
+        "note": "",
+        "entry": "E9"
+      }
     }
   },
   "recorded": {
@@ -147,6 +168,7 @@
     "f4-anyio-d517ee1-1": 2,
     "ablation-anyio-noskills-1": 2,
     "demo-anyio-2": 2,
-    "demo-anyio-1": 2
+    "demo-anyio-1": 2,
+    "e3-anyio-4666df3-exp-1": 2
   }
 }
