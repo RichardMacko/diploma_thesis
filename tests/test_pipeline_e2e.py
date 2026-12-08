@@ -341,6 +341,8 @@ def test_repair_may_request_files_that_were_not_shown(isolated_layout):
     assert {"../outside.py", "tests/test_existing.py", "missing.py"} <= set(req["refused"])
     assert "def monotonic_now" in seen[0] and "not provided" in seen[0]
     assert "clock.py" in repair["context_files"]
+    # every follow-up is self-contained: the model call has no memory of the first prompt
+    assert "## Bug report" in seen[0] and "## Failing test" in seen[0] and "## Result of the test" in seen[0]
 
 
 def test_edits_that_change_nothing_are_not_executed(isolated_layout):

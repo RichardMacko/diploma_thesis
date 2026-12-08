@@ -49,7 +49,11 @@ Template:
 - Output the COMPLETE test file in ONE ```python block, nothing else after it.
 """
 
-FIX_PROMPT = """The test file you wrote was executed on the buggy code and did not behave as required.
+FIX_PROMPT = """# Bug the test must reproduce
+### {title}
+{report}
+
+# The test file you wrote was executed on the buggy code and did not behave as required.
 
 Problem: {problem}
 
@@ -177,7 +181,7 @@ def generate_test(ctx: AgentContext, analysis: dict[str, Any], strategy: dict[st
         if attempt == ctx.config.max_testgen_attempts:
             break
         test_src = extract_code(ctx.ask("test-fix", FIX_PROMPT.format(
-            problem=reason, output=runs[0].output_tail[-6000:], test=test_src)))
+            title=ctx.task.bug_title, report=ctx.task.bug_report, problem=reason, output=runs[0].output_tail[-6000:], test=test_src)))
     return {"accepted": False, "test": test_src, "path": test_path, "attempts": attempts,
             "expectation": expect.to_dict()}
 
@@ -197,7 +201,7 @@ def revise_test(ctx: AgentContext, analysis: dict[str, Any], test: dict[str, Any
     last = (test.get("buggy_runs") or [{}])[0].get("output_tail", "")
     src, attempts = test["test"], []
     for attempt in range(1, 3):
-        src = extract_code(ctx.ask("test-fix", FIX_PROMPT.format(problem=problem, output=last[-6000:], test=src)))
+        src = extract_code(ctx.ask("test-fix", FIX_PROMPT.format(title=ctx.task.bug_title, report=ctx.task.bug_report, problem=problem, output=last[-6000:], test=src)))
         ctx.sandbox.write(test_path, src)
         ctx.save(f"tests/revised-attempt{attempt}.py", src)
         ok, reason, runs = run_on_buggy(ctx, src, test_path, f"testrev-a{attempt}-buggy", expect)

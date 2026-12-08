@@ -207,6 +207,59 @@ def class_excerpt(source: str, names: list[str], max_lines: int = 400, fallback:
     return "\n".join(imports) + "\n\n...\n\n" + "\n\n...\n\n".join(chunks)
 
 
+def _defs(tree: ast.Module) -> list[ast.AST]:
+    return [n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+def _matches(node: ast.AST, names: list[str]) -> bool:
+    """A top-level definition is relevant if it is named (``X`` or ``X.method``) or, for a class, if one of
+    its methods is named on its own."""
+    for n in names:
+        head = n.split(".")[0]
+        if head == node.name:
+            return True
+        if isinstance(node, ast.ClassDef) and "." not in n and any(
+                isinstance(b, (ast.FunctionDef, ast.AsyncFunctionDef)) and b.name == n for b in node.body):
+            return True
+    return False
+
+
+def outline(source: str) -> str:
+    """One line per top-level class/function with its line range: what exists in a file not shown whole."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return ""
+    return "\n".join(f"#   lines {min([n.lineno] + [d.lineno for d in n.decorator_list])}-{n.end_lineno}: "
+                     f"{'class' if isinstance(n, ast.ClassDef) else 'def'} {n.name}" for n in _defs(tree))
+
+
+def focused_source(source: str, names: list[str], budget: int) -> tuple[str, list[str]]:
+    """For a file too large to show whole: its imports, the named definitions verbatim (with line numbers),
+    and an outline of everything else. Returns (text, names of the definitions shown)."""
+    lines = source.splitlines()
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source[:budget] + "\n# ... (truncated)", []
+    imports = "\n".join(l for l in lines[:120] if l.startswith(("import ", "from ")))
+    head = (f"# FOCUSED VIEW: the file has {len(lines)} lines and is too large to show whole. Shown verbatim:\n"
+            f"# the imports and the definitions relevant to the bug. Every other top-level definition:\n"
+            f"{outline(source)}\n# Ask for more with need_files: [\"<path>::<ClassOrFunction>\"].\n\n{imports}\n")
+    chunks, shown, left = [], [], budget - len(head)
+    for node in _defs(tree):
+        if not _matches(node, names):
+            continue
+        start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+        text = f"# lines {start}-{node.end_lineno}\n" + "\n".join(lines[start - 1:node.end_lineno])
+        if len(text) > left:
+            continue
+        chunks.append(text)
+        shown.append(node.name)
+        left -= len(text) + 9
+    return head + "\n...\n\n" + "\n\n...\n\n".join(chunks) if chunks else head, shown
+
+
 CONTEXT_FILES = 3              # source files shown to the model (ranked by ``rank_files``)
 CONTEXT_BUDGET = 40_000        # characters of source per prompt
 

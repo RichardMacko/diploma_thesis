@@ -313,3 +313,34 @@ def test_source_context_shows_several_files_within_the_budget():
     assert "c.py" not in text            # no named definition and not the first file -> omitted
     full = source_context(ctx, ["a.py", "b.py"], [], full=True, budget=60)
     assert "(truncated)" in full and "b.py" not in full
+
+
+def test_a_large_file_is_shown_as_a_focused_view_not_cut_off(tmp_path):
+    from types import SimpleNamespace
+    from asr.agent.analysis import focused_source
+    from asr.agent.repair import _requested, relevant_names, repair_sources
+    filler = "".join(f"def helper_{i}():\n    return {i}\n\n\n" for i in range(150))
+    src = ("import asyncio\n\n\n" + filler + "class Limiter:\n    async def acquire(self):\n        await asyncio.sleep(0)\n\n"
+           "    def release(self):\n        pass\n")
+    (tmp_path / "src" / "pkg").mkdir(parents=True)
+    (tmp_path / "src" / "pkg" / "big.py").write_text(src)
+    (tmp_path / "src" / "pkg" / "small.py").write_text("X = 1\n")
+    sandbox = SimpleNamespace(path=tmp_path, exists=lambda f: (tmp_path / f).exists(),
+                              read=lambda f: (tmp_path / f).read_text())
+    ctx = SimpleNamespace(sandbox=sandbox)
+    text, shown = focused_source(src, ["Limiter.acquire"], 12000)
+    assert shown == ["Limiter"] and "async def acquire" in text and "def release" in text   # whole class, verbatim
+    assert "lines" in text and "def helper_149" in text and "return 149" not in text        # outline, not the body
+    names = relevant_names({"model": {"suspected_locations": [{"file": "src/pkg/big.py", "function": "Limiter.acquire"}]}},
+                           "`Limiter` loses a token", "", "from pkg import (\n    Limiter,\n    Event,\n)\n")
+    assert names[:2] == ["Limiter.acquire", "Limiter"] and "Event" in names
+    blocks, views = repair_sources(ctx, ["src/pkg/small.py", "src/pkg/big.py"], names, {}, 4000)
+    assert views["src/pkg/big.py"]["mode"] == "focused" and views["src/pkg/small.py"]["mode"] == "full"
+    assert "async def acquire" in blocks and "(truncated)" not in blocks
+    # a focused file may be requested again (also without the src/ prefix); a fully shown one may not
+    ok, bad = _requested(ctx, {"need_files": ["pkg/big.py::helper_3", "src/pkg/small.py"]}, views)
+    assert ok == {"src/pkg/big.py": ["helper_3"]} and bad == ["src/pkg/small.py"]
+    blocks, views = repair_sources(ctx, ["src/pkg/big.py"], names, {"src/pkg/big.py": ["helper_3"]}, 4000)
+    assert "return 3" in blocks and "async def acquire" in blocks
+    blocks, views = repair_sources(ctx, ["src/pkg/big.py"], names, {"src/pkg/big.py": ["*"]}, 100_000)
+    assert views["src/pkg/big.py"]["mode"] == "full" and "return 149" in blocks

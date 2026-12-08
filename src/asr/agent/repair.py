@@ -13,17 +13,18 @@ and a repaired run that fails is not re-run: reruns only confirm a pass.
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 from typing import Any
 
-from asr.agent.analysis import source_context
+from asr.agent.analysis import focused_source
 from asr.agent.context import AgentContext
 from asr.execution.pytest_runner import PytestRun, stability
 from asr.llm.parsing import EditError, apply_edits, extract_json
 
-MAX_FILE_REQUESTS = 2
-REPAIR_BUDGET = 60_000          # characters of full source shown per prompt
+MAX_FILE_REQUESTS = 3
+REPAIR_BUDGET = 180_000         # characters of source shown per prompt (about 45k tokens)
 
 _FORMAT = """Return ONE JSON object in a ```json block:
 {{"rationale": "<which invariant is restored and how>",
@@ -67,11 +68,14 @@ Repair the bug below with the smallest correct change to the library code.
 
 ## Source files
 {sources}
-
+{followup}
 # Output
 """ + _FORMAT + "\n"
 
-RETRY = """Your previous repair did not succeed.
+RETRY = """
+# Your previous repair did not succeed
+Each request is independent: the bug, the test and the source above are the complete context again.
+Your previous edits were reverted; the source above is the current (unrepaired) code.
 
 Problem: {problem}
 
@@ -81,17 +85,13 @@ Previous edits:
 ```json
 {edits}
 ```
+"""
 
-Current content of the source files (your previous edits were reverted):
-{sources}
-
-""" + _FORMAT + "\n"
-
-FILES = """The files you asked for:{rejected}
-
-{sources}
-
-""" + _FORMAT + "\n"
+FILES = """
+# The files you asked for
+Each request is independent: the bug, the test and the source above are the complete context again.
+The source above now includes what you asked for.{rejected}
+"""
 
 
 def _feedback(reply: dict) -> list[dict]:
@@ -128,16 +128,39 @@ def _exists(ctx: AgentContext, path: str) -> bool:
         return False
 
 
-def _requested(ctx: AgentContext, reply: dict, shown: list[str]) -> tuple[list[str], list[str]]:
-    """Requested files split into (provided, refused): only existing library files not shown yet."""
+def _resolve(ctx: AgentContext, path: str) -> str | None:
+    """An existing library file for a requested path; tolerates a missing source-root prefix (``src/``)."""
+    p = _norm(path)
+    if _is_library_file(p) and _exists(ctx, p):
+        return p
+    if not _is_library_file(p):
+        return None
+    root = ctx.sandbox.path
+    hits = sorted(str(q.relative_to(root)).replace("\\", "/") for q in root.rglob(p.rsplit("/", 1)[-1])
+                  if str(q.relative_to(root)).replace("\\", "/").endswith("/" + p)
+                  and ".git" not in q.parts and _is_library_file(str(q.relative_to(root))))
+    return hits[0] if len(hits) == 1 else None
+
+
+def _requested(ctx: AgentContext, reply: dict, views: dict[str, dict]) -> tuple[dict[str, list[str]], list[str]]:
+    """Requested files/definitions -> ({file: [names]}, refused). ``path`` or ``path::Name``. A file shown
+    only in part (focused view) may be requested again: its whole content or the named definitions."""
     wanted = reply.get("need_files") or []
     if not isinstance(wanted, list):
         wanted = [wanted]
-    ok, bad = [], []
-    for f in wanted:
-        f = _norm(str(f))
-        (ok if _is_library_file(f) and _exists(ctx, f) and f not in shown else bad).append(f)
-    return list(dict.fromkeys(ok)), bad
+    ok: dict[str, list[str]] = {}
+    bad = []
+    for item in wanted:
+        path, _, name = str(item).partition("::")
+        f = _resolve(ctx, path.strip())
+        view = views.get(f or "")
+        if f is None or (view and view["mode"] == "full"):
+            bad.append(str(item))
+            continue
+        ok.setdefault(f, [])
+        if name.strip():
+            ok[f].append(name.strip())
+    return ok, bad
 
 
 def _run_repaired(ctx: AgentContext, test_path: str, label: str) -> list[PytestRun]:
@@ -153,30 +176,43 @@ def generate_repair(ctx: AgentContext, analysis: dict[str, Any], test: dict[str,
     files = [f for f in (analysis.get("context_files") or [analysis.get("main_file")]) if f]
     test_path = test["path"]
     buggy = test["buggy_runs"][0]
+    names = relevant_names(analysis, ctx.task.bug_title, ctx.task.bug_report, test["test"])
+    extra: dict[str, list[str]] = {}       # definitions the model asked for, per file
+    views: dict[str, dict] = {}
 
     def sources() -> str:
-        return source_context(ctx, files, [], full=True, budget=REPAIR_BUDGET)
+        text, shown = repair_sources(ctx, files, names, extra, REPAIR_BUDGET)
+        views.clear()
+        views.update(shown)
+        return text
 
-    prompt = PROMPT.format(skills=sel.prompt(), title=ctx.task.bug_title, report=ctx.task.bug_report,
-                           analysis=json.dumps(analysis["model"], indent=2), test_path=test_path, test=test["test"],
-                           failure=buggy["output_tail"][-5000:], sources=sources())
+    def prompt(followup: str = "") -> str:
+        return PROMPT.format(skills=sel.prompt(), title=ctx.task.bug_title, report=ctx.task.bug_report,
+                             analysis=json.dumps(analysis["model"], indent=2), test_path=test_path,
+                             test=test["test"], failure=buggy["output_tail"][-5000:], sources=sources(),
+                             followup=followup)
+
     attempts: list[dict[str, Any]] = []
     requests: list[dict[str, Any]] = []
-    reply = _reply(ctx.ask("repair", prompt))
+    reply = _reply(ctx.ask("repair", prompt()))
+    shown_first = {f: dict(v) for f, v in views.items()}
     attempt = 0
     test_suspect = None
     while attempt < ctx.config.max_repair_attempts:
         if not reply["edits"] and not reply.get("_error") and reply.get("need_files") \
                 and len(requests) < MAX_FILE_REQUESTS:
-            ok, bad = _requested(ctx, reply, files)
-            requests.append({"requested": reply.get("need_files"), "provided": ok, "refused": bad})
-            ctx.log.info(f"repair: model asked for {reply.get('need_files')}; provided {ok or 'nothing'}", "repair")
-            files += ok
+            ok, bad = _requested(ctx, reply, views)
+            for f, wanted_names in ok.items():
+                if f not in files:
+                    files.append(f)
+                extra.setdefault(f, [])
+                extra[f] += wanted_names or ["*"]          # "*": the whole file if it fits
+            requests.append({"requested": reply.get("need_files"), "provided": list(ok), "refused": bad})
+            ctx.log.info(f"repair: model asked for {reply.get('need_files')}; provided {list(ok) or 'nothing'}"
+                         + (f"; refused {bad}" if bad else ""), "repair")
             rejected = (f"\n(not provided: {', '.join(bad)} - not an existing library file of the repository, "
-                        "or already shown)") if bad else ""
-            reply = _reply(ctx.ask("repair-files", FILES.format(
-                rejected=rejected, sources=source_context(ctx, ok, [], full=True, budget=REPAIR_BUDGET)
-                if ok else "(no new file)")))
+                        "or already shown in full above)") if bad else ""
+            reply = _reply(ctx.ask("repair-files", prompt(FILES.format(rejected=rejected))))
             continue
         attempt += 1
         ctx.sandbox.restore("base")
@@ -227,7 +263,7 @@ def generate_repair(ctx: AgentContext, analysis: dict[str, Any], test: dict[str,
         if not problem:
             ctx.save("patches/repair.diff", patch)
             return {"accepted": True, "patch": patch, "rationale": reply.get("rationale"), "attempts": attempts,
-                    "file_requests": requests, "context_files": files,
+                    "file_requests": requests, "context_files": files, "source_views": shown_first,
                     "changed_files": [f for f in ctx.sandbox.changed_files("base") if f != test_path]}
         if reported:
             test_suspect = reported
@@ -237,12 +273,60 @@ def generate_repair(ctx: AgentContext, analysis: dict[str, Any], test: dict[str,
             break
         ctx.sandbox.restore("base")
         ctx.sandbox.write(test_path, test["test"])
-        reply = _reply(ctx.ask("repair-retry", RETRY.format(
-            problem=problem, details=details, edits=json.dumps(edits, indent=2), sources=sources())))
+        reply = _reply(ctx.ask("repair-retry", prompt(RETRY.format(
+            problem=problem, details=details, edits=json.dumps(edits, indent=2)))))
     ctx.sandbox.restore("base")
     ctx.sandbox.write(test_path, test["test"])
     return {"accepted": False, "attempts": attempts, "patch": "", "changed_files": [], "file_requests": requests,
-            "context_files": files, "test_suspect": test_suspect}
+            "context_files": files, "test_suspect": test_suspect, "source_views": shown_first}
+
+
+_IDENT = re.compile(r"`([A-Za-z_][\w.]*)(?:\(\))?`|\b([A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+)\b")
+
+
+def relevant_names(analysis: dict[str, Any], title: str, report: str, test_src: str) -> list[str]:
+    """Definitions the repair should see first in a large file: the analysis' suspected locations, the
+    identifiers of the bug report and the library names the test imports."""
+    names: list[str] = []
+    for loc in (analysis.get("model") or {}).get("suspected_locations") or []:
+        if isinstance(loc, dict):
+            names += [str(loc[k]) for k in ("function", "class", "symbol", "name") if loc.get(k)]
+        elif isinstance(loc, str):
+            names += re.findall(r"[A-Za-z_][\w.]*", loc.split(":")[-1])[:1]
+    for m in _IDENT.finditer(f"{title}\n{report}"):
+        names.append(m.group(1) or m.group(2))
+    try:
+        tree = ast.parse(test_src)
+    except SyntaxError:
+        tree = None
+    for node in ast.walk(tree) if tree else []:
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] not in ("pytest", "__future__"):
+            names += [a.name for a in node.names if a.name != "*"]
+    skip = {"pytest", "annotations", "Any"}
+    return [n for n in dict.fromkeys(names) if n and n not in skip]
+
+
+def repair_sources(ctx: AgentContext, files: list[str], names: list[str], extra: dict[str, list[str]],
+                   budget: int) -> tuple[str, dict[str, dict]]:
+    """Source blocks for the repair prompt and how each file was shown. A file is shown whole when it fits
+    the remaining budget; otherwise as a focused view (the relevant definitions verbatim plus an outline),
+    never cut off at an arbitrary point."""
+    blocks, views, left = [], {}, budget
+    for f in dict.fromkeys(files):
+        if not f or not _exists(ctx, f):
+            continue
+        src = ctx.sandbox.read(f)
+        want = extra.get(f, [])
+        if len(src) <= left and (not want or "*" in want or len(src) <= left):
+            blocks.append(f"### `{f}` (full content, {len(src.splitlines())} lines)\n```python\n{src}\n```")
+            views[f] = {"mode": "full", "chars": len(src)}
+            left -= len(src)
+            continue
+        text, shown = focused_source(src, [n for n in want if n != "*"] + names, max(left, 20_000))
+        blocks.append(f"### `{f}` (focused view: {', '.join(shown) or 'outline only'})\n```python\n{text}\n```")
+        views[f] = {"mode": "focused", "chars": len(text), "shown": shown, "file_chars": len(src)}
+        left -= len(text)
+    return "\n\n".join(blocks) or "(not located)", views
 
 
 def _reply(text: str) -> dict:
