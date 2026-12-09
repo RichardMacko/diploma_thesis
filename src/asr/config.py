@@ -32,6 +32,9 @@ class Environment:
     # (YYYY-MM-DD, uv only) resolves dependencies as they were on that date.
     installer: str = "pip"
     exclude_newer: str = ""
+    # install = "package" only: directories of local packages of the repository (uv workspace
+    # members, path sources) installed from the copy before the project itself, e.g. "src/mcp-types".
+    local_packages: list[str] = field(default_factory=list)
 
     def spec(self) -> dict[str, Any]:
         """The part that defines the Docker image (hash -> image tag).

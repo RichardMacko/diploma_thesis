@@ -480,6 +480,142 @@
         "at": "2026-12-08T18:31:30+00:00",
         "note": "duplicate of R5b160 (unverified)"
       }
+    },
+    "repository-interruption-test-suite/repository:test-generation:allow-next-checkpoint-delivery-in-propag": {
+      "20261208T205728Z-httpcore-repo": {
+        "decision": "added",
+        "at": "2026-12-08T22:27:03+00:00",
+        "note": "",
+        "entry": "E15"
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:assert-end-to-end-progress-after-a-cance": {
+      "20261208T205728Z-httpcore-repo": {
+        "decision": "added",
+        "at": "2026-12-08T22:27:14+00:00",
+        "note": "",
+        "entry": "E16"
+      }
+    },
+    "interruption-safety-repair-patterns/reflection:repair:check-the-other-interruption-windows-of-": {
+      "e4-anyio-6f122ab-off-2": {
+        "decision": "rejected",
+        "at": "2026-12-08T22:27:44+00:00",
+        "note": "covered by E11, E13 and battery P4"
+      }
+    },
+    "repository-interruption-test-suite/repository:exploration:compare-exception-clauses-across-sibling": {
+      "20261208T205728Z-httpcore-repo": {
+        "decision": "added",
+        "at": "2026-12-08T22:27:51+00:00",
+        "note": "",
+        "entry": "E17"
+      }
+    },
+    "repository-interruption-test-suite/repository:exploration:unshielded-lock-acquisition-in-cancellat": {
+      "20261208T205728Z-httpcore-repo": {
+        "decision": "rejected",
+        "at": "2026-12-08T22:28:02+00:00",
+        "note": "in battery P5 (repository mode only)"
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:do-not-use-wait-for-coro-0-for-zero-dead": {
+      "20261208T223736Z-aiolimiter-repo": {
+        "decision": "added",
+        "at": "2026-12-08T23:04:10+00:00",
+        "note": "",
+        "entry": "E18"
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:mock-the-loop-clock-for-time-driven-wait": {
+      "20261208T223736Z-aiolimiter-repo": {
+        "decision": "added",
+        "at": "2026-12-08T23:04:15+00:00",
+        "note": "",
+        "entry": "E19"
+      }
+    },
+    "repository-interruption-test-suite/battery:waiter-cancelled-after-hand-off": {
+      "20261208T223736Z-aiolimiter-repo": {
+        "decision": "added",
+        "at": "2026-12-08T23:04:18+00:00",
+        "note": "",
+        "entry": "P1"
+      }
+    },
+    "repository-interruption-test-suite/battery:mutation-check-of-a-passing-hand-off-tes": {
+      "20261208T223736Z-aiolimiter-repo": {
+        "decision": "rejected",
+        "at": "2026-12-08T23:04:21+00:00",
+        "note": "procedure, covered by skill 1.2.0 step 6b"
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:validate-a-passing-hand-off-test-with-a-": {
+      "20261208T223736Z-aiolimiter-repo": {
+        "decision": "rejected",
+        "at": "2026-12-08T23:04:25+00:00",
+        "note": "covered by skill 1.2.0 step 6b"
+      }
+    },
+    "repository-interruption-test-suite/repository:exploration:verify-the-project-installs-in-the-test-": {
+      "20261208T223103Z-aiolimiter-repo": {
+        "decision": "rejected",
+        "at": "2026-12-08T23:05:02+00:00",
+        "note": "framework issue, fixed in docker.py"
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:abandoned-task-groups-poison-the-shared-": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "rejected",
+        "at": "2026-12-09T10:41:13+00:00",
+        "note": ""
+      }
+    },
+    "repository-interruption-test-suite/repository:repair:do-not-add-a-fresh-shielded-scope-around": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "rejected",
+        "at": "2026-12-09T10:41:20+00:00",
+        "note": ""
+      }
+    },
+    "repository-interruption-test-suite/repository:test-generation:in-process-transports-can-hide-teardown-": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "rejected",
+        "at": "2026-12-09T10:41:27+00:00",
+        "note": ""
+      }
+    },
+    "repository-interruption-test-suite/battery:state-registered-in-a-shared-table-befor": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "added",
+        "at": "2026-12-09T10:41:37+00:00",
+        "note": "",
+        "entry": "P9"
+      }
+    },
+    "repository-interruption-test-suite/repository:exploration:treat-an-untested-except-exception-clean": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "added",
+        "at": "2026-12-09T10:41:45+00:00",
+        "note": "",
+        "entry": "E20"
+      }
+    },
+    "repository-interruption-test-suite/battery:cleanup-under-pending-cancellation": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "added",
+        "at": "2026-12-09T10:41:53+00:00",
+        "note": "",
+        "entry": "P3"
+      }
+    },
+    "repository-interruption-test-suite/battery:cancel-between-acquire-and-establish": {
+      "20261209T093451Z-mcp-sdk-repo": {
+        "decision": "added",
+        "at": "2026-12-09T10:42:02+00:00",
+        "note": "",
+        "entry": "P5"
+      }
     }
   },
   "recorded": {
@@ -497,6 +633,10 @@
     "e4-anyio-6f122ab-off-1": 2,
     "e4-anyio-6f122ab-exp-1": 2,
     "e4-anyio-6f122ab-off-2": 2,
-    "e4-anyio-6f122ab-exp-2": 2
+    "e4-anyio-6f122ab-exp-2": 2,
+    "20261208T205728Z-httpcore-repo": 2,
+    "20261208T223103Z-aiolimiter-repo": 2,
+    "20261208T223736Z-aiolimiter-repo": 2,
+    "20261209T093451Z-mcp-sdk-repo": 2
   }
 }

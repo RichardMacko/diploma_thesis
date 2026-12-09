@@ -31,7 +31,15 @@ def cmd_prepare(a):
     _print(f"environment: {json.dumps({k: v for k, v in info.items() if k != 'dockerfile'})}")
 
 
+def _is_task(ref: str) -> bool:
+    from asr.paths import layout
+    p = Path(ref)
+    return (p / "task.toml").exists() or p.suffix == ".toml" or (layout().tasks / ref / "task.toml").exists()
+
+
 def cmd_run(a):
+    if not _is_task(a.task):
+        return _run_repository(a)
     from asr.config import RunConfig
     from asr.pipeline import run_experiment
     cfg = RunConfig(provider=a.provider, model=a.model, evaluate=not a.no_eval, replay_from=a.replay,
@@ -56,6 +64,51 @@ def cmd_run(a):
         for p in learning["pending"]:
             _print(f"  {p['id']}  {p['status']:11} {p['title']}")
 
+
+
+def _run_repository(a):
+    """``asr run <project>``: a registered repository without a task (skill repository-interruption-test-suite)."""
+    from asr import repository
+    from asr.agent.experience import resolve_snapshot
+    from asr.intake import service
+    repo = _intake_call(service.load_repo, a.task)
+    mirror = repo.mirror(source=a.mirror_source, fetch=a.fetch)
+    rev = mirror.resolve(a.rev)
+    env, _ = _intake_call(service.environment_for, a.task, rev)
+    out = repository.run(a.task, repo.url, rev, mirror, env, resolve_snapshot(a.experience), model=a.model,
+                         run_id=a.run_id, log=_print, use_battery=a.battery != "off")
+    rec = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    _print("\n" + repository.summary(rec).split("\n---")[0])
+    _print(f"experiment directory: {out}\nreport: {out / 'report.md'}")
+    learning = rec.get("learning") or {}
+    if learning.get("pending"):
+        _print(f"\n{len(learning['pending'])} item(s) from this run wait for your review -> asr review")
+        for p in learning["pending"]:
+            _print(f"  {p['id']}  {p['status']:11} {p['title']}")
+    elif learning.get("reason"):
+        _print(f"\nnothing to review: {learning['reason']}")
+
+
+def cmd_run_tests(a):
+    from asr import repository
+    args = list(a.pytest_args)
+    fix = "--fix" in args
+    try:
+        if "--mutate" in args:              # --mutate FILE [--functions a,b] <pytest args>
+            i = args.index("--mutate")
+            file = args[i + 1] if i + 1 < len(args) else ""
+            rest = args[:i] + args[i + 2:]
+            fns = None
+            if "--functions" in rest:
+                j = rest.index("--functions")
+                fns = rest[j + 1].split(",") if j + 1 < len(rest) else None
+                rest = rest[:j] + rest[j + 2:]
+            if not file:
+                sys.exit("error: --mutate needs a production file")
+            sys.exit(repository.mutate(a.run_id, file, rest, functions=fns))
+        sys.exit(repository.run_tests(a.run_id, [x for x in args if x != "--fix"], fix=fix))
+    except (FileNotFoundError, ValueError) as exc:
+        sys.exit(f"error: {exc}")
 
 def cmd_runs(a):
     from asr.records import list_runs
@@ -420,6 +473,7 @@ def cmd_repo_scan_recall(a):
            f"({r['fixes'] - r['measurable']} fix(es) change no function)")
 
 
+
 # --- intake: tasks ---------------------------------------------------------------------------------------
 def _intake_provider(a):
     """LLM provider for model descriptions / the model-based leakage check (``--provider``)."""
@@ -518,8 +572,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("prepare", help="create the upstream mirror and build the test environment")
     s.add_argument("task"); s.add_argument("--mirror-source", help="local clone to mirror instead of the network")
     s.add_argument("--fetch", action="store_true"); s.set_defaults(fn=cmd_prepare)
-    s = sub.add_parser("run", help="run one experiment")
-    s.add_argument("task")
+    s = sub.add_parser("run", help="run one experiment: a task, or a registered repository (whole-repository mode)")
+    s.add_argument("task", metavar="TASK_OR_PROJECT")
+    s.add_argument("--rev", default="HEAD", help="repository mode: revision to examine")
+    s.add_argument("--fetch", action="store_true", help="repository mode: update the mirror first")
+    s.add_argument("--battery", default="latest", choices=["latest", "off"],
+                   help="repository mode: the test-pattern battery knowledge/battery.md (default latest)")
     s.add_argument("--provider", default="claude-code", choices=["claude-code", "anthropic", "replay"])
     s.add_argument("--model", default="sonnet")
     s.add_argument("--run-id"); s.add_argument("--replay", metavar="RUN_ID", help="replay recorded LLM responses")
@@ -535,6 +593,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--allow-draft", action="store_true", help="run a task that has not been approved yet")
     s.add_argument("--experience", default="latest", help="latest = the current knowledge/experience.md (default), off, or a recorded version X-...")
     s.set_defaults(fn=cmd_run)
+    s = sub.add_parser("run-tests", help="(used by the agent in repository mode) pytest in the run's environment")
+    s.add_argument("run_id"); s.add_argument("pytest_args", nargs=argparse.REMAINDER, help="[--fix] pytest arguments")
+    s.set_defaults(fn=cmd_run_tests)
     # intake: repositories
     rp = sub.add_parser("repo", help="register repositories and mine candidate bugs (intake)").add_subparsers(dest="rcmd", required=True)
     s = rp.add_parser("add", help="register a repository (mirror + registry entry)")

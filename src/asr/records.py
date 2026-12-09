@@ -45,7 +45,8 @@ def list_runs() -> list[dict[str, Any]]:
                     "provider": (r.get("provider") or {}).get("provider"),
                     "model": ", ".join((r.get("llm") or {}).get("models", [])) or (r.get("provider") or {}).get("model"),
                     "outcome": r.get("outcome"), "evaluation": ev.get("summary"),
-                    "skills": {s["name"]: s["version"] for s in r.get("skills", [])}, "dir": str(p.parent)})
+                    "skills": {s["name"]: s["version"] for s in r.get("skills", [])}, "dir": str(p.parent),
+                    "kind": r.get("kind") or "task", "cost_usd": ((r.get("usage") or r.get("llm") or {}).get("cost_usd"))})
     return sorted(out, key=lambda r: r.get("started") or "", reverse=True)
 
 

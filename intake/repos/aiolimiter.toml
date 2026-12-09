@@ -1,0 +1,11 @@
+# Repository registry entry (asr intake). Versioned; contains no fix information.
+# default_split: split proposed for new tasks of this project (confirmed at review).
+project = "aiolimiter"
+url = "https://github.com/mjpieters/aiolimiter.git"
+github = "mjpieters/aiolimiter"
+default_split = "development"
+environment_source = "detect"
+added = "2026-12-08"
+
+[tests]
+generated_test_path = "tests/test_asr_generated.py"

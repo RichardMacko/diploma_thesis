@@ -24,6 +24,8 @@ from __future__ import annotations
 
 import ast
 import configparser
+import fnmatch
+import posixpath
 import datetime as dt
 import re
 import tomllib
@@ -98,6 +100,7 @@ class Profile:
     blockers: list[Issue] = field(default_factory=list)
     warnings: list[Issue] = field(default_factory=list)
     metadata_files: list[str] = field(default_factory=list)
+    local_packages: list[str] = field(default_factory=list)   # uv workspace members / path sources
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -120,9 +123,64 @@ class Profile:
             "pytest_args": [a for p in self.pytest_plugins for a in ("-p", p)] if self.install == "pythonpath" else [],
             "timeout_seconds": 600, "per_test_timeout": 30,
         }
+        if self.local_packages:
+            env["local_packages"] = list(self.local_packages)
         for k, v in (overrides or {}).items():
             env[k] = v
         return env
+
+
+def _localize(p: Profile, mirror: Mirror, sha: str, fileset: set[str], uv: dict[str, Any],
+              self_name: str | None) -> None:
+    """Resolve ``[tool.uv.sources]``: workspace members and path sources are not on PyPI; they are
+    installed from the repository copy (``local_packages``) and their own dependencies go to the image.
+    Git and URL sources are not installed (the image has no git); a warning names them."""
+    sources = {norm(k): v for k, v in uv.get("sources", {}).items() if isinstance(v, dict)}
+    if not sources:
+        return
+    patterns = [m.strip("/") for m in uv.get("workspace", {}).get("members", [])]
+    members: dict[str, str] = {}
+    for f in sorted(fileset):
+        d = f[: -len("/pyproject.toml")] if f.endswith("/pyproject.toml") else None
+        if d and any(fnmatch.fnmatchcase(d, pat) for pat in patterns):
+            name = _pyproject(mirror, sha, f).get("project", {}).get("name")
+            if name:
+                members[norm(name)] = d
+
+    def localize(reqs: list[str]) -> list[str]:
+        out = []
+        for r in reqs:
+            name = req_name(r)[0]
+            src = sources.get(name)
+            if name and name == self_name:
+                continue
+            if src is None or "index" in src:
+                out.append(r)
+            elif src.get("workspace") or src.get("path"):
+                d = members.get(name) if src.get("workspace") else posixpath.normpath(str(src["path"]))
+                if not d or f"{d}/pyproject.toml" not in fileset:
+                    p.warnings.append(Issue("local-source", f"{name}: local source in [tool.uv.sources] not found"))
+                elif d not in p.local_packages:
+                    p.local_packages.append(d)
+                    sub = _pyproject(mirror, sha, f"{d}/pyproject.toml")
+                    p.build_requires = _dedupe(p.build_requires + list(sub.get("build-system", {}).get("requires", [])))
+                    out += localize(list(sub.get("project", {}).get("dependencies", [])))
+            else:
+                p.warnings.append(Issue("unsupported-source", f"{name}: {'/'.join(sorted(src))} source in "
+                                        "[tool.uv.sources] is not installed"))
+        return out
+
+    p.runtime_deps = _dedupe(localize(p.runtime_deps))
+    p.test_deps = _dedupe(localize(p.test_deps))
+    if p.local_packages:
+        p.test_dep_sources.append(f"local packages: {', '.join(p.local_packages)}")
+
+
+def _pyproject(mirror: Mirror, sha: str, path: str) -> dict[str, Any]:
+    try:
+        return tomllib.loads(_show(mirror, sha, path) or "")
+    except tomllib.TOMLDecodeError:
+        return {}
 
 
 def _dedupe(reqs: list[str]) -> list[str]:
@@ -357,8 +415,15 @@ def detect(mirror: Mirror, rev: str, files: list[str] | None = None) -> Profile:
     if isinstance(setup_kw.get("extras_require"), dict):
         for k, v in setup_kw["extras_require"].items():
             extras.setdefault(str(k), []).extend([v] if isinstance(v, str) else [str(x) for x in v])
+    tool = pyproject.get("tool", {})
     if "dependencies" in project.get("dynamic", []):
-        p.warnings.append(Issue("dynamic-dependencies", "runtime dependencies are dynamic (not read)"))
+        # the one dynamic-dependencies hook read here: uv-dynamic-versioning (hatch metadata hook)
+        hook = tool.get("hatch", {}).get("metadata", {}).get("hooks", {}).get("uv-dynamic-versioning", {})
+        if isinstance(hook.get("dependencies"), list):
+            runtime += [re.sub(r"\s*[=<>!~]=*\s*\{\{.*?\}\}", "", str(r)) for r in hook["dependencies"]]
+            p.test_dep_sources.append("runtime deps from the uv-dynamic-versioning hook")
+        else:
+            p.warnings.append(Issue("dynamic-dependencies", "runtime dependencies are dynamic (not read)"))
 
     # test dependencies
     test: list[str] = []
@@ -387,6 +452,7 @@ def detect(mirror: Mirror, rev: str, files: list[str] | None = None) -> Profile:
     if tooling:
         p.test_dep_sources.append(f"tooling not installed: {', '.join(tooling)}")
     p.test_deps = _dedupe([r for r in expanded if not TOOLING.match(req_name(r)[0])])
+    _localize(p, mirror, sha, fileset, tool.get("uv", {}), self_name)
     if not p.test_deps:
         p.warnings.append(Issue("no-test-dependencies",
                                 "no test dependency group, test extra or requirements file found; only pytest is installed"))
@@ -439,6 +505,9 @@ def detect(mirror: Mirror, rev: str, files: list[str] | None = None) -> Profile:
         p.install = "package"
     else:
         p.install_reason = p.install_reason or "pure-Python package importable from the source tree"
+    if p.local_packages and p.build_backend and p.install != "package":
+        p.install = "package"
+        p.install_reason = "local packages of the repository are installed with it"
 
     # CI: services and system packages
     for f in files:

@@ -153,8 +153,41 @@ def _existing_lessons() -> list[tuple[dict[str, Any], Path]]:
     return out
 
 
+def _repository_lessons(run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Lessons the model wrote in a whole-repository run (``asr run <project>``). No hidden evaluation
+    exists there, so the framework cannot grade them: every one is a hypothesis for the human."""
+    out = []
+    for rl in run.get("lessons") or []:
+        stage = str(rl.get("stage") or "exploration")
+        slug = re.sub(r"[^a-z0-9]+", "-", str(rl.get("title", "")).lower()).strip("-")[:40] or "lesson"
+        out.append({"code": f"repository:{stage}:{slug}", "skill": "repository-interruption-test-suite",
+                    "stage": stage, "kind": f"repository-{rl.get('kind') or 'check'}", "confidence": "hypothesis",
+                    "title": str(rl.get("title") or slug), "summary": "",
+                    "evidence": [str(e) for e in rl.get("evidence") or []], "generalisation": str(rl.get("lesson") or ""),
+                    "source": "repository-run",
+                    "facts": {"stages": stage, "project": (run.get("task") or {}).get("project", "")}})
+    # proposed test patterns for the battery (new, or an improvement of an existing pattern)
+    from asr.skills.battery import patterns
+    known = {p["id"]: p for p in patterns()}
+    for bp in run.get("battery_proposals") or []:
+        if not str(bp.get("text") or "").strip():
+            continue
+        target = known.get(str(bp.get("pattern") or "").strip())
+        slug = re.sub(r"[^a-z0-9]+", "-", str(bp.get("title", "")).lower()).strip("-")[:40] or "pattern"
+        key = target["key"] if target and target["key"] else f"battery:{slug}"
+        out.append({"code": key, "skill": "repository-interruption-test-suite", "stage": "exploration",
+                    "kind": "battery-pattern", "confidence": "hypothesis",
+                    "title": str(bp.get("title") or (target or {}).get("title") or slug),
+                    "summary": f"Improves battery pattern {target['id']}." if target else "New battery pattern.",
+                    "evidence": [str(bp.get("why") or "(no evidence given)")], "generalisation": str(bp["text"]),
+                    "source": "repository-run", "facts": {"stages": "exploration", "battery": target["id"] if target else "new"}})
+    return out
+
+
 def candidate_lessons(run: dict[str, Any], ev: dict[str, Any]) -> list[dict[str, Any]]:
     """All lesson candidates of one run (pure function of the run record and its evaluation)."""
+    if run.get("kind") == "repository":
+        return _repository_lessons(run)
     from asr.agent.diagnosis import diagnose            # agent-side, deterministic, no oracle
     from asr.evaluation.corroboration import corroborate
     agent = run.get("agent", {})

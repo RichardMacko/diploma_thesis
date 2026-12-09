@@ -55,9 +55,11 @@ async function viewDashboard() {
       ${runs.length ? `<table><thead><tr><th>Run</th><th>Status</th><th>Test reproduces</th><th>Repair</th><th>Mutation</th><th>Hidden tests</th><th>Model</th><th>Time</th></tr></thead><tbody>
       ${runs.map(r => { const o = r.outcome || {}, e = r.evaluation || {}; return `<tr class="click" data-id="${esc(r.run_id)}">
         <td><b>${esc(r.task)}</b><div class="small muted">${esc(r.run_id)}</div></td><td>${statusChip(r.status)}</td>
-        <td>${chip(o.test_reproduces_bug)}</td><td>${chip(o.repair_validated)}</td>
+        ${r.kind === "repository" ? `<td colspan="4" class="small">whole repository: ${chip((o.findings ?? 0) + " finding(s)", o.findings ? "warn" : "ok")}
+          ${Object.entries(o.decisions || {}).map(([k, v]) => chip(k + " " + v)).join(" ")} ${chip((o.new_test_files || []).length + " test file(s)")}</td>` :
+        `<td>${chip(o.test_reproduces_bug)}</td><td>${chip(o.repair_validated)}</td>
         <td>${o.mutation_score == null ? chip(null) : chip(Math.round(o.mutation_score*100)+"%", o.mutation_score === 1 ? "ok" : "warn")}</td>
-        <td>${chip(e.hidden_tests_pass_on_agent_repair)}</td><td class="small">${esc(r.model || "")}</td>
+        <td>${chip(e.hidden_tests_pass_on_agent_repair)}</td>`}<td class="small">${esc(r.model || "")}${r.cost_usd != null ? `<div class="muted">$${r.cost_usd}</div>` : ""}</td>
         <td class="small">${r.seconds ? Math.round(r.seconds) + " s" : ""}</td></tr>`; }).join("")}</tbody></table>`
       : `<p class="muted">No experiments yet.</p>`}
     </div>
@@ -92,8 +94,26 @@ async function viewRun(id) {
     }
     return st;
   };
+  const renderRepository = (run, o) => {
+    const u = run.usage || {};
+    app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div><h1>${esc(run.task?.id || id)} ${statusChip(run.status)}</h1>
+      <div class="muted small">${esc(id)} &middot; ${esc(run.task?.repository || "")} @ ${esc((run.task?.revision || "").slice(0,12))}
+      &middot; whole repository, interactive ${esc(run.provider?.model || "")}${u.cost_usd != null ? ` &middot; $${u.cost_usd}` : ""}</div></div>
+      <a class="link" href="#/">&larr; all experiments</a>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="card kpi"><span class="l">Findings (proven bugs)</span><span class="v">${esc(o.findings ?? 0)}</span></div>
+      <div class="card kpi"><span class="l">Your decisions</span><span class="v small">${Object.entries(o.decisions || {}).map(([k, v]) => chip(k + " " + v)).join(" ") || "none"}</span></div>
+      <div class="card kpi"><span class="l">New test files / accepted fix files</span><span class="v">${(o.new_test_files || []).length} / ${(o.accepted_fix_files || []).length}</span></div>
+      <div class="card kpi"><span class="l">Test runs / duration</span><span class="v">${esc(o.test_runs ?? 0)} / ${run.seconds ? Math.round(run.seconds / 60) + " min" : "?"}</span></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Report</h2><pre class="log" style="max-height:none;white-space:pre-wrap">${esc(data?.report || "no report yet")}</pre></div>`;
+  };
   const render = () => {
     const run = data?.run || {}, ev = data?.evaluation, o = run.outcome || {}, st = stageState();
+    if (run.kind === "repository") return renderRepository(run, o);
     const live = run.status === "running";
     const s = ev?.summary || {};
     app.innerHTML = `

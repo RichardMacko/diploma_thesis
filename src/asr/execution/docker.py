@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 import time
 import uuid
@@ -17,8 +18,11 @@ UV_VERSION = "0.13.13"          # pinned: part of the image spec when installer 
 # artefacts appear in the agent's diff) without dependencies and offline, then run the command.
 _PACKAGE_RUN = (
     'rm -rf /tmp/asr-pkg && mkdir -p /tmp/asr-pkg && cp -a /work/. /tmp/asr-pkg/ && rm -rf /tmp/asr-pkg/.git && '
-    'export SETUPTOOLS_SCM_PRETEND_VERSION="${SETUPTOOLS_SCM_PRETEND_VERSION:-0.0.0}" && '
-    '@INSTALL@ /tmp/asr-pkg >/tmp/asr-install.log 2>&1 || '
+    # the sandbox has no Git history: tell the VCS-versioning build plugins to use a fixed version
+    'export SETUPTOOLS_SCM_PRETEND_VERSION="${SETUPTOOLS_SCM_PRETEND_VERSION:-0.0.0}" '
+    'UV_DYNAMIC_VERSIONING_BYPASS="${UV_DYNAMIC_VERSIONING_BYPASS:-0.0.0}" '
+    'POETRY_DYNAMIC_VERSIONING_BYPASS="${POETRY_DYNAMIC_VERSIONING_BYPASS:-0.0.0}" && '
+    '@INSTALL@ @TARGETS@ >/tmp/asr-install.log 2>&1 || '
     '{ echo "asr: installing the project failed"; cat /tmp/asr-install.log; exit 4; }; '
     'exec "$@"')
 _PACKAGE_INSTALL = {
@@ -75,7 +79,9 @@ class DockerExecutor(Executor):
         if self.env.install == "pythonpath":
             return list(argv)
         if self.env.install == "package":
-            script = _PACKAGE_RUN.replace("@INSTALL@", _PACKAGE_INSTALL[self.env.installer])
+            targets = " ".join(shlex.quote(f"/tmp/asr-pkg/{d.strip('/')}") for d in self.env.local_packages)
+            script = (_PACKAGE_RUN.replace("@INSTALL@", _PACKAGE_INSTALL[self.env.installer])
+                      .replace("@TARGETS@", (targets + " /tmp/asr-pkg").strip()))
             return ["sh", "-c", script, "asr-run", *argv]
         raise ValueError(f"unknown install mode {self.env.install!r}")
 

@@ -28,7 +28,7 @@ def test_frontmatter_subset():
 
 def test_repository_skills_load_and_are_versioned():
     reg = SkillRegistry(ROOT / "skills")
-    assert len(reg.skills) == 7
+    assert len(reg.skills) == 8
     for s in reg.skills.values():
         assert s.version.count(".") == 2 and s.stages and s.description
         assert (s.path / "CHANGELOG.md").read_text().find(s.version) > 0

@@ -298,8 +298,8 @@
       "httpcore/_exceptions.py": "defines PoolTimeout (mentioned in the bug report)",
       "httpcore/_sync/connection_pool.py": "defines ConnectionPool (mentioned in the bug report)"
     },
-    "split": "heldout",
-    "split_reason": "default split of project httpcore",
+    "split": "development",
+    "split_reason": "moved from heldout to development on 2026-12-08 (author decision): run 20261208T205728Z-httpcore-repo examined this revision and its lessons and the skill change 1.1.0 learned from it",
     "regression": [
       "tests/_async/test_connection_pool.py",
       "tests/_sync/test_connection_pool.py"

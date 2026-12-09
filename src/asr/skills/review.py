@@ -75,6 +75,8 @@ def why_not_recorded(run: dict[str, Any]) -> str | None:
         return "held-out task (never learned from)"
     if (run.get("config") or {}).get("replay_from") or (run.get("provider") or {}).get("provider") == "replay":
         return "replay of an earlier run (no new evidence)"
+    if run.get("kind") == "repository":
+        return None if run.get("status") == "finished" else f"run status {run.get('status')}"
     if run.get("status") not in ("agent-completed", "agent-incomplete"):
         return f"run status {run.get('status')}"
     return None
@@ -226,11 +228,19 @@ def pending(refresh: bool = True) -> list[dict[str, Any]]:
                     break
         text = known["text"] if known else best["text"]
         kind = "strategy" if best["code"].startswith("strategy-outcome:") else "lesson"
+        if best["code"].startswith("battery:"):
+            from asr.skills.battery import merge as battery_merge, patterns as battery_patterns
+            kind, text = "battery", best["text"]
+            target = next((b for b in battery_patterns() if b["key"] == best["code"]), None)
+            if target:                    # show (and write) the improved pattern as a whole
+                text = battery_merge(target["text"], best["text"])
+            status, relation = ("known", f"improves battery pattern {target['id']} ({target['title'][:50]})")                 if target else ("new", "new pattern for the battery")
         if status == "new" and kind == "lesson":
             near = similar_entry(f"{best['title']} {best['text']}", memory)
             if near:
                 relation = f"similar to {near['id']} ({near['title'][:60]}): check whether it adds anything"
         reflection = best["code"].startswith("reflection:")
+        repo_run = best["code"].startswith(("repository:", "battery:"))
         stages = _list(meta.get("stages")) or [_STAGE_OF_CODE.get(best["code"].split(":")[0], str(meta.get("stage")))]
         out.append({
             "id": _cid(key), "key": key, "kind": kind, "status": status, "relation": relation,
@@ -246,7 +256,8 @@ def pending(refresh: bool = True) -> list[dict[str, Any]]:
                      if best["code"].startswith("skill-feedback") and not known else
                      "Written by a model from this run's records after the run. The framework graded it from the "
                      "facts it cites; read the evidence before adding it." if reflection and not known else ""),
-            "kind_label": ("model reflection" + (f" ({meta.get('reflection')})" if meta.get("reflection") else "")
+            "kind_label": "test pattern for the battery (knowledge/battery.md)" if kind == "battery" else
+                          "lesson from a whole-repository run" if repo_run else ("model reflection" + (f" ({meta.get('reflection')})" if meta.get("reflection") else "")
                            if reflection else "skill correction" if best["code"].startswith("skill-feedback")
                            else {"strategy": "strategy result", "lesson": "lesson"}[kind]),
         })
@@ -296,7 +307,13 @@ def decide(cid: str, decision: str, text: str | None = None, note: str = "") -> 
     state = _state()
     today = date.today().isoformat()
     result: dict[str, Any] = {"candidate": cid, "decision": decision}
-    if decision == "add":
+    if decision == "add" and cand["kind"] == "battery":
+        from asr.skills.battery import add_or_update
+        if text is not None and not text.strip():
+            raise ValueError("the pattern text must not be empty")
+        pid, updated = add_or_update(cand["code"], cand["title"], text or cand["text"], cand["pending_runs"])
+        result.update(entry=pid, merged=updated, file="battery")
+    elif decision == "add":
         if text is not None and not text.strip():
             raise ValueError("the experience text must not be empty")
         f = experience_file()
@@ -388,7 +405,8 @@ def render_candidate(c: dict[str, Any], n: int | None = None, total: int | None 
     for ev in c["evidence"]:
         L.append(f"    - {ev['run']} ({ev['task']}), {ev['confidence']}:")
         L += [f"        {line[:220]}" for line in ev["lines"]]
-    L.append("  Text for the experience (what the agent will read):")
+    L.append("  Text for the battery (what the agent will read):" if c["kind"] == "battery"
+             else "  Text for the experience (what the agent will read):")
     L += [f"    {line}" for line in _wrap(c["text"])]
     if c.get("hint"):
         L.append(f"  ! {c['hint']}")
@@ -399,7 +417,15 @@ def render_candidate(c: dict[str, Any], n: int | None = None, total: int | None 
 
 def _wrap(text: str, width: int = 96) -> list[str]:
     out = []
+    code = False
     for para in (text or "(no text)").splitlines():
+        if para.lstrip().startswith("```"):
+            code = not code
+            out.append(para)
+            continue
+        if code:                         # code keeps its indentation
+            out.append(para)
+            continue
         line = ""
         for w in para.split():
             if len(line) + len(w) + 1 > width:

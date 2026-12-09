@@ -236,3 +236,49 @@ def test_setup_py_literals_and_tooling_filter(isolated_layout):
     assert any("black" in s and "mkdocs-material" in s for s in p.test_dep_sources)
     kw, unknown = profile.setup_py_kwargs(files["setup.py"])
     assert unknown == ["tests_require"] and kw["name"] == "oldlib"
+
+
+def test_uv_workspace_members_dynamic_dependencies_and_git_sources(isolated_layout):
+    root = textwrap.dedent('''\
+        [build-system]
+        requires = ["hatchling", "uv-dynamic-versioning"]
+        build-backend = "hatchling.build"
+
+        [project]
+        name = "toy"
+        requires-python = ">=3.11"
+        dynamic = ["version", "dependencies"]
+
+        [tool.hatch.metadata.hooks.uv-dynamic-versioning]
+        dependencies = ["anyio>=4", "toy-types=={{ version }}"]
+
+        [dependency-groups]
+        dev = ["pytest>=8", "toy-stories", "strict-no-cover"]
+
+        [tool.uv.workspace]
+        members = ["src/toy-types", "examples"]
+
+        [tool.uv.sources]
+        toy = { workspace = true }
+        toy-types = { workspace = true }
+        toy-stories = { workspace = true }
+        strict-no-cover = { git = "https://example.invalid/strict-no-cover" }
+    ''')
+    files = {"pyproject.toml": root, "src/toy/__init__.py": "", "tests/test_x.py": "",
+             "src/toy-types/pyproject.toml": '[project]\nname = "toy-types"\ndependencies = ["pydantic>=2"]\n'
+                                             '[build-system]\nrequires = ["hatchling"]\n',
+             "examples/pyproject.toml": '[project]\nname = "toy-stories"\ndependencies = ["toy", "rich"]\n'}
+    m, rev, _ = _mirror(isolated_layout, files)
+    p = profile.detect(m, rev)
+    assert p.local_packages == ["src/toy-types", "examples"]
+    assert "anyio>=4" in p.runtime_deps and "pydantic>=2" in p.runtime_deps
+    assert "rich" in p.test_deps and "pytest>=8" in p.test_deps
+    deps = p.runtime_deps + p.test_deps
+    assert not any(d.startswith(("toy", "strict-no-cover")) for d in deps)
+    assert any(w.kind == "unsupported-source" and "strict-no-cover" in w.detail for w in p.warnings)
+    assert not any(w.kind == "dynamic-dependencies" for w in p.warnings)
+    assert p.install == "package"
+    env = Environment(**p.environment())
+    assert env.local_packages == ["src/toy-types", "examples"]
+    script = DockerExecutor(env).wrap(["pytest"])[2]
+    assert "/tmp/asr-pkg/src/toy-types /tmp/asr-pkg/examples /tmp/asr-pkg >" in script

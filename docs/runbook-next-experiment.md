@@ -364,3 +364,29 @@ What to show:
 | Human decision | `asr skills decide <P> accept\|reject --note ...` | - | free |
 | Apply a skill change | `asr skills apply <P>` | - | free |
 | Web UI | `asr web` (http://127.0.0.1:8765) | | free |
+| Whole repository, no task (interactive; stops at every proven bug with a fix diff to accept, then goes on) | `asr run <project> [--rev R] [--experience off\|latest] [--battery off\|latest] [--model opus]` | - | paid |
+| Test-pattern battery | open `knowledge/battery.md`; record in `knowledge/battery-record.json` | - | free |
+
+### `asr run <project>`: a whole repository instead of a task
+The same `asr run`: with a task id it runs the task pipeline, with a registered repository
+(`asr repo add`) it runs the skill `repository-interruption-test-suite`. It creates a sandbox of the
+revision (no history), builds the test environment and opens Claude Code in your terminal with the
+skill, the test-pattern battery, the experience and a short brief. The model picks the battery
+patterns that fit each component, builds concrete tests from them (`tests/**`) and runs tests only
+through `asr run-tests` (Docker, no network; with `--fix` on a throw-away copy with its proposed
+files). When a test proves a bug, it stops and proposes the fix as an edit: you see old and new code
+as a diff and accept or decline it; then it goes on. When you close the session the run is recorded
+like every other run (`asr runs`, `asr show <run>`, web): a framework summary on top of the model's
+`report.md` (duration, cost, findings, decisions), `new-tests.diff`, `accepted-fixes.diff`,
+`decisions.md`, `results.json`, `run.json` (skill, battery and experience versions, environment).
+A historical revision: `asr run anyio --rev <buggy-commit>`.
+
+Three kinds of knowledge, three speeds:
+- **skill** (how to work): changed rarely, with evidence (`asr skills propose` -> `assess` -> `decide`);
+- **battery** `knowledge/battery.md` (general test patterns with a test skeleton): the model proposes
+  new or better patterns at the end of a run, you add them with `asr review`; the framework keeps
+  each pattern's record (used / found a real bug / false alarm) in `knowledge/battery-record.json`;
+- **experience** `knowledge/experience.md` (lessons): `asr review` as before.
+
+Concrete tests of one run (`new-tests.diff`) are a result, not knowledge: they call one project's API.
+Nothing is learned from a run on a held-out revision.
