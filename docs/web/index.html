@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="sk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Automatizovaná oprava softvéru riadená umelou inteligenciou</title>
+
+    <style>
+        :root {
+            --blue: #2a5d84;
+            --blue-light: #eaf2f8;
+            --border: #dde3e8;
+            --text: #23303b;
+            --muted: #5f6f7c;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 64px;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--blue);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 14px;
+        }
+
+        nav a {
+            color: #fff;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 92%;
+            margin: 80px auto 30px auto;
+        }
+
+        header,
+        section {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 26px;
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            margin-top: 4px;
+            font-size: 1.6em;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-top: -6px;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 4px 16px;
+            margin: 14px 0 0 0;
+        }
+
+        .meta dt {
+            color: var(--muted);
+        }
+
+        .meta dd {
+            margin: 0;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--blue);
+        }
+
+        h2 {
+            margin-top: 4px;
+        }
+
+        a {
+            color: var(--blue);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 16px;
+            background: #fbfcfd;
+        }
+
+        .card h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.02em;
+        }
+
+        .card p {
+            margin: 4px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.8em;
+            background: var(--blue-light);
+            color: var(--blue);
+            border-radius: 10px;
+            padding: 1px 9px;
+            margin-right: 4px;
+        }
+
+        figure {
+            margin: 10px 0 0 0;
+        }
+
+        figure img {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        figcaption {
+            color: var(--muted);
+            font-size: 0.92em;
+            margin-top: 6px;
+        }
+
+        pre {
+            background: #1f2a33;
+            color: #e8eef2;
+            padding: 14px 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+
+        pre .c {
+            color: #8fb3c9;
+        }
+
+        code {
+            background-color: #eef1f3;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .diary-entry {
+            border: 1px solid var(--border);
+            border-left: none;
+            padding: 8px 16px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .diary-entry:hover {
+            background-color: #f5f9fc;
+        }
+
+        .diary-entry h3 {
+            margin: 4px 0;
+            font-size: 1em;
+        }
+
+        .diary-entry ul {
+            margin: 4px 0 6px 0;
+        }
+
+        .semester {
+            margin: 22px 0 10px 0;
+            color: var(--muted);
+            font-size: 1.05em;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.88em;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="#about">O projekte</a></li>
+            <li><a href="#materials">Materiály</a></li>
+            <li><a href="#demo">Ukážka</a></li>
+            <li><a href="#assignment">Zadanie</a></li>
+            <li><a href="#diary">Denník</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <header>
+            <h1>Automatizovaná oprava softvéru riadená umelou inteligenciou:
+                adaptívne procesy na generovanie testov a opráv</h1>
+            <p class="subtitle">AI-Driven Automated Software Repair: Adaptive Processes for Test and Repair Generation</p>
+            <dl class="meta">
+                <dt>Študent</dt>
+                <dd>Richard Macko</dd>
+                <dt>Typ práce</dt>
+                <dd>diplomová práca</dd>
+                <dt>Vedúci práce</dt>
+                <dd>doc. Ing. Ivan Polášek, PhD.</dd>
+                <dt>Konzultant</dt>
+                <dd>Martin Marko</dd>
+                <dt>Kontakt</dt>
+                <dd><a href="mailto:macko77@uniba.sk">macko77@uniba.sk</a></dd>
+            </dl>
+        </header>
+
+        <section id="about">
+            <h2>O projekte</h2>
+            <p>
+                Práca sa zameriava na <strong>chyby pri prerušení v asynchrónnych programoch v jazyku Python</strong>:
+                kód, ktorý sa nesprávne správa, keď je operácia prerušená zrušením alebo časovým limitom
+                (neuvoľnené prostriedky, nekonzistentný stav, zablokovanie).
+            </p>
+            <p>
+                Prototyp nástroja pomocou agenta s jazykovým modelom preskúma reálny repozitár, vyberie rizikové
+                časti kódu, napíše testy, ktoré chybu deterministicky dokážu, navrhne opravu a overí ju. O každej
+                oprave a o tom, čo si nástroj z behu zapamätá pre ďalšie behy, rozhoduje človek. Takto sa nástroj
+                medzi behmi postupne zlepšuje.
+            </p>
+        </section>
+
+        <section id="materials">
+            <h2>Materiály</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Prezentácia (predobhajoba)</h3>
+                    <p>Projektový seminár 2</p>
+                    <p>
+                        <span class="tag">SK</span><a href="prezentacia-ps2.pdf" target="_blank">PDF</a> ·
+                        <a href="prezentacia-ps2.pptx">PPTX</a>
+                    </p>
+                    <p>
+                        <span class="tag">EN</span><a href="prezentacia-ps2-en.pdf" target="_blank">PDF</a> ·
+                        <a href="prezentacia-ps2-en.pptx">PPTX</a>
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Diplomová práca</h3>
+                    <p><a href="diplomova-praca.pdf" target="_blank">Aktuálna verzia (PDF)</a></p>
+                    <p>Predné listy, abstrakty, názvy kapitol, kapitola 1 (súčasný stav) a rozpísaná kapitola Výskum.</p>
+                </div>
+                <div class="card">
+                    <h3>Implementácia</h3>
+                    <p><a href="https://github.com/RichardMacko/diploma_thesis" target="_blank">Zdrojové kódy na GitHube</a></p>
+                    <p>Framework v jazyku Python s testami, webové rozhranie a záznamy experimentov. Návod na spustenie je v <a href="https://github.com/RichardMacko/diploma_thesis#readme" target="_blank">README</a>.</p>
+                </div>
+            </div>
+
+            <h3>Preštudované články</h3>
+            <ul>
+                <li>Z. Fan a kol.: <a href="https://doi.org/10.1109/ICSE48619.2023.00128" target="_blank">Automated
+                        Repair of Programs from Large Language Models</a>, ICSE 2023.</li>
+                <li>C. Foster, M. Harman a kol.: <a href="https://doi.org/10.1145/3696630.3728544"
+                        target="_blank">Mutation-Guided LLM-based Test Generation at Meta</a>, FSE 2025.</li>
+                <li>N. Shinn a kol.: <a href="https://doi.org/10.52202/075280-0377" target="_blank">Reflexion:
+                        Language Agents with Verbal Reinforcement Learning</a>, NeurIPS 2023.</li>
+            </ul>
+        </section>
+
+        <section id="demo">
+            <h2>Ukážka aplikácie</h2>
+            <figure>
+                <img src="assets/ukazka-aplikacie.gif" alt="Animácia webového rozhrania nástroja ASR">
+                <figcaption>Webové rozhranie nástroja: prehľad experimentov, detail behu na repozitári MCP Python SDK
+                    (dokázané chyby, poradie spustení testov, použité vzory testov), posúdenie návrhov na učenie
+                    a príprava úloh.</figcaption>
+            </figure>
+        </section>
+
+        <section id="assignment">
+            <h2>Zadanie práce</h2>
+
+            <h3>Anotácia</h3>
+            <p>
+                Tradičné zabezpečovanie kvality softvéru, konkrétne mutačné testovanie, čelí kritickým
+                výzvam: najmä neefektívnosti náhodných mutácií, vysokej spotrebe zdrojov a ťažkostiam pri
+                interpretácii výsledkov, ktoré predstavujú prekážky pre široké uplatnenie. Tento diplomový projekt
+                skúma a navrhuje metódu a nástroj na demonštrovanie toho, ako umelá inteligencia môže optimalizovať
+                tento pracovný postup. Hlavným zameraním je určiť, ako môže umelá inteligencia pomôcť pri definovaní
+                inteligentných mutačných cieľov, výbere relevantných mutátorov, vytváraní špecializovaných sémantických
+                mutácií a automatickom generovaní efektívnych testovacích prípadov a presných opravných kódov na odstránenie
+                zistených slabín.
+            </p>
+
+            <h3>Cieľ práce</h3>
+            <p>
+                Cieľom je implementovať prototyp, ktorý dokáže, že umelá inteligencia
+                je prospešným doplnkom softvérového kvalitatívneho potrubia, a to prostredníctvom
+                koordinácie existujúcich rámcov (napr. Stryker, Cosmic Ray) s vlastnou logikou umelej inteligencie.
+                Riešenie bude spravovať celý proces, od inteligentného vykonávania a klasifikácie až po priame generovanie
+                chýbajúcich testov a opravu základných chýb kódu, a bude navrhnuté tak, aby sa bezproblémovo
+                integrovalo s modernými asistentmi kódovania (napr. Roo Code, Gemini CLI). Cieľom práce bude
+                implementácia modulárneho procesu, ktorý umožní buď širokú implementáciu od začiatku do konca, alebo
+                hlboké technické zameranie na konkrétne moduly s vysokou hodnotou.
+            </p>
+        </section>
+
+        <section id="diary">
+            <h2>Denník</h2>
+
+            <div class="semester">Projektový seminár 2 (zimný semester 2026/27)</div>
+
+            <div class="diary-entry">
+                <h3>9.12 - 15.12</h3>
+                <ul>
+                    <li>Rozšíril som skúšobné behy na celé repozitáre httpcore, aiolimiter a MCP Python SDK. V MCP Python SDK nástroj odhalil tri chyby pri prerušení, ku každej vytvoril test a navrhol opravu.</li>
+                    <li>Doplnil som sadu opakovane použiteľných vzorov testov a upravil webové rozhranie na prehľadnejšie zobrazovanie behov a výsledkov.</li>
+                    <li>Dokončil som úvod, abstrakty a kapitolu Súčasný stav, rozpísal kapitolu Výskum a pripravil prezentáciu aj webovú stránku.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>2.12 - 8.12</h3>
+                <ul>
+                    <li>Doplnil som nadväzujúci cyklus učenia: kontrolu platnosti nálezov, diagnostiku príčin a reflexiu po behu.</li>
+                    <li>Pripravil som proces, v ktorom človek posudzuje navrhnuté skúsenosti a agent si z vybraných záznamov volí tie relevantné pre ďalšiu úlohu.</li>
+                    <li>Rozšíril som prípravu úloh z histórie repozitárov, automatické zisťovanie prostredia a webový sprievodca na prieskumný beh; overil som ho na reálnom projekte.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>25.11 - 1.12</h3>
+                <ul>
+                    <li>Založil som hlavný repozitár implementácie a preniesol doň návrh procesu a skúsenosti z predchádzajúceho prototypu.</li>
+                    <li>Spresnil som zameranie na hľadanie, testovanie a opravu chýb pri prerušení v asynchrónnych programoch v Pythone.</li>
+                    <li>Pripravil som prvú zručnosť agenta na oboznámenie sa s cudzím repozitárom a jeho analýzu.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>18.11 - 24.11</h3>
+                <ul>
+                    <li>Overoval som návrh na malej úlohe z projektu sqlite-utils a zaznamenal postup, podmienky experimentu aj výsledok.</li>
+                    <li>Spresnil som, ako oddeliť prácu agenta od nezávislého overenia: agent nemá poznať referenčnú opravu a výsledok sa kontroluje až po jeho práci.</li>
+                    <li>Upravil som návrh tak, aby sa zaznamenávali nielen opravy, ale aj voľby agenta, použité dôkazy a skúsenosti z predchádzajúcich úloh.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>11.11 - 17.11</h3>
+                <ul>
+                    <li>Navrhol som experimentálny postup na porovnávanie behov s predchádzajúcimi skúsenosťami a bez nich.</li>
+                    <li>Začal som zostavovať súbor úloh z reálnych opráv v open-source projektoch a určovať, ako sa bude správnosť testov a opráv nezávisle overovať.</li>
+                    <li>Rozpracoval som záznam rozhodnutí agenta tak, aby bolo možné spätne posúdiť, z akých dôkazov pri výbere postupu vychádzal.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>4.11 - 10.11</h3>
+                <ul>
+                    <li>Pripravil som prvý metodický prototyp zložený z pracovného postupu, samostatných zručností agenta a formátu na zapisovanie skúseností.</li>
+                    <li>Rozdelil som riešenie na kroky analýzy repozitára, tvorby testu, opravy a kontroly výsledku; pri každom som určil, aké podklady má agent dostať.</li>
+                    <li>Spresnil som, že skúsenosti majú byť dohľadateľné a nesmú nahrádzať overenie výsledku na konkrétnej úlohe.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>28.10 - 3.11</h3>
+                <ul>
+                    <li>Porovnával som možné smery práce a hľadal oblasť, v ktorej sa dajú chyby reprodukovať a opravy overovať testami.</li>
+                    <li>Vymedzil som základné požiadavky na výskumnú úlohu: reálny repozitár, známy chybný stav, nezávislý výsledok a opakovateľný postup.</li>
+                    <li>Na základe týchto požiadaviek som začal pripravovať metodiku pre adaptívneho agenta na opravu softvéru.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>21.10 - 27.10</h3>
+                <ul>
+                    <li>Rozpracoval som otázku, ako môže agent meniť svoj postup podľa dôkazov z repozitára a výsledkov priebežných testov.</li>
+                    <li>Navrhol som zaznamenávať výber činností, ich poradie, dôvod pokračovania alebo zastavenia a výsledok každého dôležitého kroku.</li>
+                    <li>Oddelil som kvalitu vygenerovaného testu, správnosť opravy a prínos predchádzajúcej skúsenosti ako samostatné výsledky hodnotenia.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>14.10 - 20.10</h3>
+                <ul>
+                    <li>Preskúmal som, ako môžu jazykové modely pomáhať pri analýze kódu, tvorbe testov a oprave chýb.</li>
+                    <li>Rozpracoval som myšlienku pamäte skúseností, ktorá uchováva kontext a výsledky predošlých pokusov a umožňuje ich zvážiť pri novej úlohe.</li>
+                    <li>Uvažoval som nad tým, ako porovnať rozhodnutia agenta pri rovnakých podmienkach s prístupom k skúsenostiam a bez neho.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>7.10 - 13.10</h3>
+                <ul>
+                    <li>Preštudoval som prístupy k automatickému generovaniu testov a oprave programov pomocou jazykových modelov.</li>
+                    <li>Preskúmal som využitie mutačného testovania pri hľadaní slabých miest v testovacej sade.</li>
+                    <li>Začal som prepájať tieto oblasti s adaptívnym pracovným postupom, v ktorom agent vyberá ďalší krok podľa zistení z aktuálnej úlohy.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>30.9 - 6.10</h3>
+                <ul>
+                    <li>Spresňoval som rozsah diplomovej práce a hlavný cieľ prototypu zameraného na podporu opravy softvéru.</li>
+                    <li>Rozčlenil som riešený proces na porozumenie repozitáru, analýzu chyby, vytvorenie testu, návrh opravy a jej overenie.</li>
+                    <li>Začal som pripravovať prehľad súvisiacich oblastí a otázok, ktoré bude potrebné pokryť v rešerši.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>23.9 - 29.9</h3>
+                <ul>
+                    <li>Porovnával som možnosti využitia umelej inteligencie pri testovaní a oprave softvéru.</li>
+                    <li>Uvažoval som, ako v práci odlíšiť samotné vygenerovanie testu od dôkazu, že test skutočne zachytáva cieľovú chybu.</li>
+                    <li>Začal som formulovať predbežné otázky o výbere postupu agenta a využití skúseností z predchádzajúcich úloh.</li>
+                </ul>
+            </div>
+
+            <div class="diary-entry">
+                <h3>16.9 - 22.9</h3>
+                <ul>
+                    <li>Začal som plánovať odbornú a praktickú časť diplomovej práce zameranej na využitie umelej inteligencie pri zabezpečovaní kvality softvéru.</li>
+                    <li>Vymedzil som hlavné témy na preskúmanie: generovanie testov, automatická oprava chýb a možnosti učenia agenta z predchádzajúcich pokusov.</li>
+                    <li>Pripravil som pracovný rámec, podľa ktorého budem tému ďalej spresňovať a overovať na reálnych softvérových projektoch.</li>
+                </ul>
+            </div>
+
+            <div class="semester">Projektový seminár 1 (letný semester 2025/26)</div>
+
+            <div class="diary-entry">
+                <h3>4.5 - 10.5</h3>
+                <ul>
+                    <li>Analyzoval som podporu Fowler refaktoringov v TypeScript language serveri.</li>
+                    <li>Porovnal som implementované refaktoring operácie s Fowlerovým katalógom refaktoringov.</li>
+                    <li>Pripravil som experimentálne materiály, dokumentáciu projektu a kostru diplomovej práce.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>27.4 - 3.5</h3>
+                <ul>
+                    <li>Implementoval som filtrovanie refaktoring operácií na základe code smell komentárov.</li>
+                    <li>Rozšíril som refaktoring katalóg o mapovanie medzi code smells a dostupnými refaktoring operáciami.</li>
+                    <li>Testoval som relevanciu zobrazovaných refaktoring možností.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>20.4 - 26.4</h3>
+                <ul>
+                    <li>Implementoval som YAML-based konfiguráciu refaktoring workflow.</li>
+                    <li>Centralizoval som správu promptov pre runtime a generator refaktoring operácie.</li>
+                    <li>Upravoval som architektúru extension pre jednoduchšie pridávanie nových refaktoringov.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>13.4 - 19.4</h3>
+                <ul>
+                    <li>Rozšíril som extension o podporu LLM-based refaktoring workflow.</li>
+                    <li>Implementoval som preview generovaných zmien pomocou VS Code diff editoru.</li>
+                    <li>Testoval som generovanie úprav označeného kódu pomocou veľkých jazykových modelov.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>6.4 - 12.4</h3>
+                <ul>
+                    <li>Začal som experimentovať s generovaním refaktoring implementácií pomocou veľkých jazykových modelov.</li>
+                    <li>Navrhol som základný workflow pre LLM-based generovanie refaktoring operácií.</li>
+                    <li>Testoval som generovanie implementácií vybraných Fowler refaktoringov.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>30.3 - 5.4</h3>
+                <ul>
+                    <li>Implementoval som prvé experimentálne refaktoring operácie.</li>
+                    <li>Testoval som možnosti využitia existujúcich refaktoring mechanizmov poskytovaných TypeScript language serverom.</li>
+                    <li>Analyzoval som možnosti integrácie externých refaktoring nástrojov.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>23.3 - 29.3</h3>
+                <ul>
+                    <li>Vytvoril som prvú verziu vlastného VS Code extension pre refaktoring.</li>
+                    <li>Implementoval som základný CodeActionProvider pre zobrazovanie vlastných refaktoring operácií.</li>
+                    <li>Pripravil som základnú architektúru projektu a filtrovanie refaktoringov podľa programovacieho jazyka.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>16.3 - 22.3</h3>
+                <ul>
+                    <li>Pokračoval som v analýze refaktoring mechanizmov vo VS Code.</li>
+                    <li>Skúmal som možnosti Language Server Protocol a spôsob poskytovania refaktoring operácií jazykovými servermi.</li>
+                    <li>Porovnával som existujúce refaktoring operácie s Fowlerovým katalógom refaktoringov.</li>
+                </ul>
+            </div>
+            <div class="diary-entry">
+                <h3>9.3 - 15.3</h3>
+                <ul>
+                    <li>Začal som analyzovať spôsob implementácie refaktoring operácií vo Visual Studio Code.</li>
+                    <li>Skúmal som architektúru Code Actions a spôsob registrácie refaktoring operácií cez extensions.</li>
+                    <li>Analyzoval som existujúce built-in refaktoring nástroje pre JavaScript a TypeScript.</li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>Richard Macko · FMFI UK Bratislava · aktualizované 10. 12. 2026</footer>
+
+</body>
+
+</html>

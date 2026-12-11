@@ -50,9 +50,36 @@ def api_run(run_id: str):
     tests = {}
     for p in sorted((d / "tests").glob("*.py")):
         tests[p.name] = p.read_text(encoding="utf-8")
-    return {"run": run, "evaluation": read_json(d / "evaluation.json"), "process_alive": alive,
-            "report": (d / "report.md").read_text(encoding="utf-8") if (d / "report.md").exists() else None,
-            "tests": tests}
+    out = {"run": run, "evaluation": read_json(d / "evaluation.json"), "process_alive": alive,
+           "report": (d / "report.md").read_text(encoding="utf-8") if (d / "report.md").exists() else None,
+           "tests": tests}
+    if run.get("kind") == "repository":
+        out["files"] = {name: (d / name).read_text(encoding="utf-8", errors="replace")[:400000]
+                        for name in ("new-tests.diff", "accepted-fixes.diff", "decisions.md") if (d / name).is_file()}
+        out["timeline"] = _test_timeline(d / "test-runs.log")
+    return out
+
+
+_LOG_LINE = re.compile(r"^(\S+) fix=(True|False) status=(\S+) args=(.*)$")
+
+
+def _test_timeline(path: Path) -> list[dict]:
+    """The test runs of a whole-repository run, in order, from its test-runs.log."""
+    if not path.is_file():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = _LOG_LINE.match(line.strip())
+        if m:
+            rows.append({"ts": m[1], "fix": m[2] == "True", "status": m[3], "args": m[4]})
+    return rows
+
+
+def api_battery():
+    from asr.skills.battery import load_record, patterns
+    record = load_record()
+    return [{**{k: p[k] for k in ("id", "title", "text") if k in p}, "record": record.get(p["id"], {})}
+            for p in patterns()]
 
 
 def api_skills():
@@ -171,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(api_skills())
             if parts[1:] == ["review"]:
                 return self._json(api_review())
+            if parts[1:] == ["battery"]:
+                return self._json(api_battery())
             if parts[1:] == ["knowledge"]:
                 return self._json(api_knowledge())
             if parts[1:] == ["runs"]:

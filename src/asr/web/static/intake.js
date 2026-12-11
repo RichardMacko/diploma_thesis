@@ -25,8 +25,9 @@ function viewIntake(h) {
 async function viewIntakeHome() {
   const [repos, tasks, jobs] = await Promise.all([api("/api/intake/repos"), api("/api/intake/tasks"), api("/api/intake/jobs")]);
   const byStatus = s => tasks.filter(t => t.status === s);
-  const taskRows = list => list.map(t => `<tr class="click" data-task="${esc(t.id)}"><td><b>${esc(t.id)}</b>${t.mode === "exploratory" ? ` ${chip("exploratory")}` : ""}</td><td>${taskStatusChip(t.status)}</td>
-      <td>${verdictChip(t.verdict)}</td><td class="small">${esc(t.subject)}</td></tr>`).join("");
+  const taskRows = list => list.map(t => `<tr class="click" data-task="${esc(t.id)}"><td>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>${esc(t.id)}</b>${taskStatusChip(t.status)}${verdictChip(t.verdict)}${t.mode === "exploratory" ? chip("exploratory") : ""}</div>
+      <div class="small muted" style="margin-top:3px">${esc(t.subject)}</div></td></tr>`).join("");
   app.innerHTML = `<h1>Task intake</h1>
   <p class="muted">Turn fixes from a repository's history into reviewed research tasks: register a repository, pick a candidate fix,
   let the framework verify the hidden oracle by execution and draft the task, then review and approve it. The same steps exist in the

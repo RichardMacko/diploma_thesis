@@ -27,20 +27,150 @@ function modal(title, body) { $("#modal-title").textContent = title; $("#modal-b
 $("#modal-close").onclick = () => $("#modal").classList.add("hidden");
 function setNav(n) { document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === n)); }
 
+/* ------------------------------------------------------------------ shared helpers (overhaul) */
+function fmtDuration(sec) {
+  if (sec == null) return "";
+  const m = Math.round(sec / 60);
+  return m < 1 ? `${Math.round(sec)} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+}
+function fmtDate(iso) { return iso ? String(iso).slice(0, 10) : ""; }
+function inlineMd(s) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a class="link" href="$2" target="_blank" rel="noopener">$1</a>');
+}
+/** A small Markdown renderer for the run reports: headings, lists, tables, code blocks, rules, paragraphs. */
+function md(text) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n"), out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++; out.push(`<pre class="code">${esc(buf.join("\n"))}</pre>`); continue;
+    }
+    const h = l.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { const n = Math.min(h[1].length + 1, 4); out.push(`<h${n}>${inlineMd(h[2])}</h${n}>`); i++; continue; }
+    if (/^\s*---+\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
+    if (/^\s*\|/.test(l)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter((r, k) => !(k === 1 && /^[\s|:\-]+$/.test(r)));
+      out.push(`<table><thead><tr>${cells(body[0]).map(c => `<th>${inlineMd(c)}</th>`).join("")}</tr></thead><tbody>` +
+        body.slice(1).map(r => `<tr>${cells(r).map(c => `<td>${inlineMd(c)}</td>`).join("")}</tr>`).join("") + "</tbody></table>");
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const items = [];
+      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+        const m = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+        if (m) items.push({depth: Math.floor(m[1].length / 2), text: m[3]}); else items[items.length - 1].text += " " + lines[i].trim();
+        i++;
+      }
+      out.push("<ul>" + items.map(it => `<li style="margin-left:${it.depth * 18}px">${inlineMd(it.text)}</li>`).join("") + "</ul>");
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|\s*\||\s*([-*]|\d+\.)\s+|\s*---+\s*$)/.test(lines[i])) para.push(lines[i++].trim());
+    out.push(`<p>${inlineMd(para.join(" "))}</p>`);
+  }
+  return `<div class="md">${out.join("\n")}</div>`;
+}
+/** The text of one "### F1 ..." section of a report. */
+function reportSection(report, fid) {
+  const lines = String(report || "").split("\n"), start = lines.findIndex(l => new RegExp(`^###\\s+${fid}\\b`).test(l));
+  if (start < 0) return "";
+  let end = lines.findIndex((l, k) => k > start && /^#{2,3}\s/.test(l));
+  if (end < 0) end = lines.length;
+  return lines.slice(start + 1, end).join("\n").trim();
+}
+function shortTest(t) {
+  const [file, name] = String(t).split("::");
+  return name ? `${file.split("/").pop()}::${name}` : file;
+}
+/** Horizontal bar chart (SVG). rows: [{label, values: [n...]}], series: [{name, color}] */
+function barChart(rows, series, {width = 640, bar = 16, gap = 10, label = 170} = {}) {
+  const max = Math.max(1, ...rows.flatMap(r => r.values)), group = series.length * bar + (series.length - 1) * 3;
+  const h = rows.length * (group + gap) + 8, plot = width - label - 40;
+  const body = rows.map((r, k) => {
+    const y0 = 4 + k * (group + gap);
+    return `<text x="${label - 10}" y="${y0 + group / 2 + 4}" text-anchor="end">${esc(r.label)}</text>` + r.values.map((v, s) => {
+      const y = y0 + s * (bar + 3), w = Math.max(v ? 3 : 0, plot * v / max);
+      return `<rect x="${label}" y="${y}" width="${w}" height="${bar}" rx="3" fill="${series[s].color}"><title>${esc(series[s].name)}: ${v}</title></rect>
+        <text class="val" x="${label + w + 6}" y="${y + bar - 4}">${v}</text>`;
+    }).join("");
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${width} ${h}" width="100%" role="img">${body}</svg>
+    <div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`;
+}
+const STATUS_COLOR = {pass: "#1f8a4c", fail: "#c0392b"};
+/** One square per test run of a whole-repository run, in order; runs on the fixed copy are marked. */
+function timelineChart(rows) {
+  if (!rows.length) return `<p class="muted small">No test runs recorded.</p>`;
+  const size = 18, step = 23, perRow = 48, lines = Math.ceil(rows.length / perRow), w = perRow * step + 10, h = lines * (step + 14) + 4;
+  const cells = rows.map((r, k) => {
+    const x = 4 + (k % perRow) * step, y = 4 + Math.floor(k / perRow) * (step + 14), c = STATUS_COLOR[r.status] || "#b7791f";
+    return `<g><title>#${k + 1} ${esc(r.ts.slice(11, 16))} ${r.fix ? "fixed copy" : "repository"}: ${esc(r.status)}\n${esc(r.args)}</title>
+      <rect x="${x}" y="${y}" width="${size}" height="${size}" rx="4" fill="${c}" ${r.fix ? 'stroke="#2f5bd3" stroke-width="3"' : ""}/>
+      ${r.fix ? `<text x="${x + size / 2}" y="${y + size + 11}" text-anchor="middle" style="font-size:9px;fill:#2f5bd3;font-weight:700">fix</text>` : ""}</g>`;
+  }).join("");
+  const n = s => rows.filter(r => r.status === s).length, other = rows.length - n("pass") - n("fail"), fixes = rows.filter(r => r.fix).length;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${cells}</svg>
+    <div class="legend"><span><i style="background:#1f8a4c"></i>pass (${n("pass")})</span><span><i style="background:#c0392b"></i>fail (${n("fail")})</span>
+    <span><i style="background:#b7791f"></i>error / other (${other})</span><span><i style="background:#fff;border:3px solid #2f5bd3"></i>run on the fixed copy (${fixes})</span></div>`;
+}
+function patternChip(p) {
+  const k = p.result === "bug" ? "bad" : p.result === "held" ? "ok" : "";
+  return `<span class="chip ${k}" title="${esc((p.tests || []).join("\n"))}">${esc(p.pattern)} ${esc(p.result === "bug" ? "found a bug" : p.result)}</span>`;
+}
+
 /* ------------------------------------------------------------------ dashboard */
 async function viewDashboard() {
   setNav("dash");
   const [tasks, runs] = await Promise.all([api("/api/tasks"), api("/api/runs")]);
+  const repoRuns = runs.filter(r => r.kind === "repository"), taskRuns = runs.filter(r => r.kind !== "repository");
+  const sum = f => repoRuns.reduce((a, r) => a + (f(r.outcome || {}) || 0), 0);
+  const findings = sum(o => o.findings), applied = sum(o => (o.decisions || {}).apply), newTests = sum(o => (o.new_test_files || []).length);
+  const reproduced = taskRuns.filter(r => (r.outcome || {}).test_reproduces_bug === true).length;
+  const repaired = taskRuns.filter(r => (r.outcome || {}).repair_validated === true).length;
+  const oracle = taskRuns.filter(r => (r.evaluation || {}).hidden_tests_pass_on_agent_repair === true).length;
+  const chartRows = repoRuns.filter(r => r.status === "finished" && (r.outcome || {}).suitable !== false).slice().reverse().map(r => ({
+    label: `${r.project} (${fmtDate(r.started)})`, values: [(r.outcome || {}).findings || 0, ((r.outcome || {}).new_test_files || []).length]}));
   app.innerHTML = `
-  <div class="grid side">
+  <div class="pagehead"><div><h1>Experiments</h1><div class="sub">Whole-repository runs look for unknown interruption-safety bugs; task experiments re-find a known, already fixed bug and are judged by a hidden oracle.</div></div></div>
+  <div class="grid g5">
+    <div class="card kpi accent"><span class="v">${new Set(repoRuns.map(r => r.project)).size}</span><span class="l">repositories examined</span></div>
+    <div class="card kpi bad"><span class="v">${findings}</span><span class="l">bugs proven by a failing test</span></div>
+    <div class="card kpi ok"><span class="v">${applied}</span><span class="l">fixes accepted by you</span></div>
+    <div class="card kpi"><span class="v">${newTests}</span><span class="l">new test files</span></div>
+    <div class="card kpi"><span class="v">${taskRuns.length}</span><span class="l">task experiments</span></div>
+  </div>
+  <div class="grid g2 section">
+    <div class="card"><h2>Proven bugs and new tests per repository run</h2>${chartRows.length ? barChart(chartRows, [{name: "proven bugs", color: "#c0392b"}, {name: "new test files", color: "#2f5bd3"}]) : `<p class="muted">none yet</p>`}</div>
+    <div class="card"><h2>Task experiments: known bugs, hidden oracle</h2>${taskRuns.length ? barChart([
+        {label: "runs", values: [taskRuns.length]}, {label: "test reproduces bug", values: [reproduced]},
+        {label: "repair validated", values: [repaired]}, {label: "oracle tests pass", values: [oracle]}],
+        [{name: "task experiments", color: "#4a6fdc"}]) : `<p class="muted">none yet</p>`}</div>
+  </div>
+  <div class="card section"><h2>Whole-repository runs</h2>
+    ${repoRuns.length ? `<table><thead><tr><th>Project</th><th>Started</th><th>Status</th><th>Result</th><th>Model</th><th>Duration</th></tr></thead><tbody>
+    ${repoRuns.map(r => { const o = r.outcome || {};
+      const res = o.suitable === false ? chip("not suitable", "warn") : `${chip((o.findings ?? 0) + " proven bug(s)", o.findings ? "bad" : "ok")} ${chip((o.decisions || {}).apply ? (o.decisions.apply + " fix(es) accepted") : "no fix", (o.decisions || {}).apply ? "ok" : "")} ${chip((o.new_test_files || []).length + " test file(s)")}`;
+      return `<tr class="click" data-id="${esc(r.run_id)}"><td><b>${esc(r.project)}</b><div class="small muted">${esc(r.run_id)}</div></td>
+        <td class="small">${esc(fmtDate(r.started))}</td><td>${statusChip(r.status)}</td><td>${res}</td><td class="small">${esc(r.model || "")}</td><td class="small">${esc(fmtDuration(r.seconds))}</td></tr>`; }).join("")}
+    </tbody></table>` : `<p class="muted">No whole-repository runs yet. Start one in the terminal: <code>asr run &lt;project&gt;</code>.</p>`}
+  </div>
+  <div class="grid side section">
     <div class="card">
-      <h2>New experiment</h2>
+      <h2>New task experiment</h2>
       <label>Task</label><select id="f-task">${tasks.map(t => `<option value="${esc(t.id)}">${esc(t.id)}</option>`).join("")}</select>
       <div id="task-desc" class="small muted" style="margin-top:6px"></div>
       <label>LLM provider</label>
       <select id="f-provider"><option value="claude-code">Claude Code (headless, no tools)</option><option value="anthropic">Claude API (SDK)</option><option value="replay">Replay recorded run</option></select>
       <label>Model</label><input id="f-model" type="text" value="sonnet">
-      <div id="replay-box" style="display:none"><label>Replay source run</label><select id="f-replay">${runs.map(r => `<option>${esc(r.run_id)}</option>`).join("")}</select></div>
+      <div id="replay-box" style="display:none"><label>Replay source run</label><select id="f-replay">${taskRuns.map(r => `<option>${esc(r.run_id)}</option>`).join("")}</select></div>
       <label>Experience from earlier runs</label><select id="f-exp"><option value="latest">on: knowledge/experience.md (default)</option><option value="off">off (no experience)</option></select>
       <label>Max improvement iterations</label><input id="f-iter" type="number" min="0" max="6" value="3">
       <label>Options &amp; ablations</label>
@@ -50,18 +180,14 @@ async function viewDashboard() {
       <button class="primary" id="f-start">Start experiment</button>
       <p class="small muted">Runs execute for real: Docker sandboxes, pytest, mutants. A run takes several minutes.</p>
     </div>
-    <div class="card">
-      <h2>Experiments</h2>
-      ${runs.length ? `<table><thead><tr><th>Run</th><th>Status</th><th>Test reproduces</th><th>Repair</th><th>Mutation</th><th>Hidden tests</th><th>Model</th><th>Time</th></tr></thead><tbody>
-      ${runs.map(r => { const o = r.outcome || {}, e = r.evaluation || {}; return `<tr class="click" data-id="${esc(r.run_id)}">
-        <td><b>${esc(r.task)}</b><div class="small muted">${esc(r.run_id)}</div></td><td>${statusChip(r.status)}</td>
-        ${r.kind === "repository" ? `<td colspan="4" class="small">whole repository: ${chip((o.findings ?? 0) + " finding(s)", o.findings ? "warn" : "ok")}
-          ${Object.entries(o.decisions || {}).map(([k, v]) => chip(k + " " + v)).join(" ")} ${chip((o.new_test_files || []).length + " test file(s)")}</td>` :
-        `<td>${chip(o.test_reproduces_bug)}</td><td>${chip(o.repair_validated)}</td>
-        <td>${o.mutation_score == null ? chip(null) : chip(Math.round(o.mutation_score*100)+"%", o.mutation_score === 1 ? "ok" : "warn")}</td>
-        <td>${chip(e.hidden_tests_pass_on_agent_repair)}</td>`}<td class="small">${esc(r.model || "")}${r.cost_usd != null ? `<div class="muted">$${r.cost_usd}</div>` : ""}</td>
-        <td class="small">${r.seconds ? Math.round(r.seconds) + " s" : ""}</td></tr>`; }).join("")}</tbody></table>`
-      : `<p class="muted">No experiments yet.</p>`}
+    <div class="card"><h2>Task experiments</h2>
+      ${taskRuns.length ? `<table><thead><tr><th>Task</th><th>Status</th><th>Test reproduces</th><th>Repair</th><th>Mutation score</th><th>Oracle tests</th><th>Duration</th></tr></thead><tbody>
+      ${taskRuns.map(r => { const o = r.outcome || {}, e = r.evaluation || {}; return `<tr class="click" data-id="${esc(r.run_id)}">
+        <td><b>${esc(r.task)}</b><div class="small muted">${esc(r.run_id)} &middot; ${esc(r.model || "")}</div></td><td>${statusChip(r.status)}</td>
+        <td>${chip(o.test_reproduces_bug)}</td><td>${chip(o.repair_validated)}</td>
+        <td>${o.mutation_score == null ? chip(null) : chip(Math.round(o.mutation_score * 100) + "%", o.mutation_score === 1 ? "ok" : "warn")}</td>
+        <td>${chip(e.hidden_tests_pass_on_agent_repair)}</td><td class="small">${esc(fmtDuration(r.seconds))}</td></tr>`; }).join("")}</tbody></table>`
+      : `<p class="muted">No task experiments yet.</p>`}
     </div>
   </div>`;
   const desc = () => { const t = tasks.find(t => t.id === $("#f-task").value); $("#task-desc").innerHTML = t ? `${esc(t.bug_title)}<br>${esc(t.repository)} @ ${esc(t.revision.slice(0,10))} <span class="chip">${esc(t.split)}</span>` : ""; };
@@ -84,7 +210,7 @@ async function viewDashboard() {
 /* ------------------------------------------------------------------ run view */
 async function viewRun(id) {
   setNav("dash");
-  let after = 0, events = [], data = null, tab = "outcome";
+  let after = 0, events = [], data = null, tab = "outcome", repoTab = "findings";
   app.innerHTML = `<p class="muted">Loading run...</p>`;
   const stageState = () => {
     const st = {};
@@ -95,21 +221,57 @@ async function viewRun(id) {
     return st;
   };
   const renderRepository = (run, o) => {
-    const u = run.usage || {};
+    const u = run.usage || {}, files = data?.files || {}, report = data?.report || "";
+    const findings = run.findings || [], patterns = run.patterns_used || [], lessons = run.lessons || [], props = run.battery_proposals || [];
+    const applied = (o.decisions || {}).apply || 0;
+    const findingCard = f => {
+      const detail = reportSection(report, f.id);
+      return `<div class="finding"><div class="fhead"><span class="fid">${esc(f.id)}</span><div style="flex:1;min-width:0">
+        <div class="ftitle">${inlineMd(f.title)}</div>
+        <div class="meta">${chip(f.decision === "apply" ? "fix accepted" : (f.decision || "no decision"), f.decision === "apply" ? "ok" : "warn")}
+          ${(f.patterns || []).map(p => `<span class="chip">pattern ${esc(p)}</span>`).join("")}</div>
+        ${(f.tests || []).length ? `<div class="small muted" style="margin-top:8px">Test that proves it (fails before the fix, passes after it):</div>${f.tests.map(t => `<div><span class="testname" title="${esc(t)}">${esc(shortTest(t))}</span></div>`).join("")}` : ""}
+        ${detail ? `<details style="margin-top:8px"><summary class="small link">Why it is a bug and how it was fixed</summary>${md(detail)}</details>` : ""}
+      </div></div></div>`;
+    };
+    const tabs = [["findings", "Findings"], ["report", "Full report"], ["tests", "New tests"], ["fixes", "Accepted fixes"], ["learning", "What the run proposes to learn"]];
+    const body = {
+      findings: () => (findings.length ? findings.map(findingCard).join("") :
+        `<p class="muted">${o.suitable === false ? "The run judged the repository unsuitable (see the report)." : "No bug was proven in this run. The new tests document what holds."}</p>`),
+      report: () => report ? md(report) : `<p class="muted">no report</p>`,
+      tests: () => files["new-tests.diff"] ? diffHtml(files["new-tests.diff"]) : `<p class="muted">no new tests</p>`,
+      fixes: () => files["accepted-fixes.diff"] ? diffHtml(files["accepted-fixes.diff"]) : `<p class="muted">no accepted fixes</p>`,
+      learning: () => `<h3>Proposed test patterns for the battery (${props.length})</h3>${props.map(p => `<div class="pattern" style="margin-bottom:8px"><b>${inlineMd(p.title)}</b>${md(p.text || "")}</div>`).join("") || `<p class="muted">none</p>`}
+        <h3>Lessons for the experience (${lessons.length})</h3>${lessons.map(l => `<div class="pattern" style="margin-bottom:8px"><b>${inlineMd(l.title)}</b> ${l.kind ? chip(l.kind) : ""}<p class="small">${inlineMd(l.lesson || "")}</p></div>`).join("") || `<p class="muted">none</p>`}
+        <p class="small"><a class="link" href="#/knowledge">Decide about them on the Review page &rarr;</a></p>`,
+    };
     app.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-      <div><h1>${esc(run.task?.id || id)} ${statusChip(run.status)}</h1>
-      <div class="muted small">${esc(id)} &middot; ${esc(run.task?.repository || "")} @ ${esc((run.task?.revision || "").slice(0,12))}
-      &middot; whole repository, interactive ${esc(run.provider?.model || "")}${u.cost_usd != null ? ` &middot; $${u.cost_usd}` : ""}</div></div>
+    <div class="pagehead">
+      <div><h1>${esc(run.task?.project || run.task?.id || id)} ${statusChip(run.status)}</h1>
+      <div class="sub">whole-repository run &middot; ${esc(run.task?.repository || "")} @ <code>${esc((run.task?.revision || "").slice(0, 12))}</code>
+      &middot; ${esc(fmtDate(run.started))} &middot; model ${esc(run.provider?.model || "")}</div></div>
       <a class="link" href="#/">&larr; all experiments</a>
     </div>
-    <div class="grid g4" style="margin-top:14px">
-      <div class="card kpi"><span class="l">Findings (proven bugs)</span><span class="v">${esc(o.findings ?? 0)}</span></div>
-      <div class="card kpi"><span class="l">Your decisions</span><span class="v small">${Object.entries(o.decisions || {}).map(([k, v]) => chip(k + " " + v)).join(" ") || "none"}</span></div>
-      <div class="card kpi"><span class="l">New test files / accepted fix files</span><span class="v">${(o.new_test_files || []).length} / ${(o.accepted_fix_files || []).length}</span></div>
-      <div class="card kpi"><span class="l">Test runs / duration</span><span class="v">${esc(o.test_runs ?? 0)} / ${run.seconds ? Math.round(run.seconds / 60) + " min" : "?"}</span></div>
+    <div class="grid g5">
+      <div class="card kpi bad"><span class="v">${esc(o.findings ?? 0)}</span><span class="l">bugs proven by a failing test</span></div>
+      <div class="card kpi ok"><span class="v">${applied}</span><span class="l">fixes accepted by you</span></div>
+      <div class="card kpi accent"><span class="v">${(o.new_test_files || []).length}</span><span class="l">new test files</span></div>
+      <div class="card kpi"><span class="v">${esc(o.test_runs ?? (data?.timeline || []).length)}</span><span class="l">test runs</span></div>
+      <div class="card kpi"><span class="v">${esc(fmtDuration(run.seconds))}</span><span class="l">duration</span></div>
     </div>
-    <div class="card" style="margin-top:16px"><h2>Report</h2><pre class="log" style="max-height:none;white-space:pre-wrap">${esc(data?.report || "no report yet")}</pre></div>`;
+    <div class="card section"><h2>Test runs in order</h2><p class="small muted" style="margin-top:-6px">Each square is one run of the tests; hover for the command. Red runs before a fix are the evidence of a bug.</p>${timelineChart(data?.timeline || [])}</div>
+    <div class="grid g2 section">
+      <div class="card"><h2>Test patterns used</h2><p class="small muted" style="margin-top:-6px">General test scenarios that the model turned into concrete tests.</p>
+        ${patterns.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${patterns.map(patternChip).join("")}</div>` : `<p class="muted small">not recorded for this run</p>`}
+        <div class="legend"><span><i style="background:#c0392b"></i>the pattern's test found a bug</span><span><i style="background:#1f8a4c"></i>the code held</span></div></div>
+      <div class="card"><h2>Changed files</h2>
+        ${(o.new_test_files || []).length ? `<h3>New test files</h3>${o.new_test_files.map(t => `<div><span class="testname">${esc(t)}</span></div>`).join("")}` : ""}
+        ${(o.accepted_fix_files || []).length ? `<h3>Files changed by accepted fixes</h3>${o.accepted_fix_files.map(t => `<div><span class="testname">${esc(t)}</span></div>`).join("")}` : ""}
+      </div>
+    </div>
+    <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === repoTab ? "active" : ""}">${t}</button>`).join("")}</div>
+    <div class="card">${body[repoTab]()}</div>`;
+    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { repoTab = b.dataset.tab; render(); });
   };
   const render = () => {
     const run = data?.run || {}, ev = data?.evaluation, o = run.outcome || {}, st = stageState();
@@ -263,7 +425,8 @@ async function viewSkills() {
 }
 async function viewKnowledge() {
   setNav("knowledge");
-  const [r, k] = await Promise.all([api("/api/review"), api("/api/knowledge")]);
+  const [r, k, battery] = await Promise.all([api("/api/review"), api("/api/knowledge"), api("/api/battery")]);
+  const tab = viewKnowledge.tab || (r.pending.length ? "pending" : "battery");
   const status = {new: ["NEW", "ok"], known: ["ALREADY KNOWN", ""], contradicts: ["CONTRADICTS", "bad"]};
   const conf = {confirmed: "confirmed by the hidden evaluation", observed: "observed in the run records", hypothesis: "unconfirmed"};
   const card = c => `<div class="card" style="margin-bottom:12px" data-cid="${esc(c.id)}">
@@ -277,18 +440,36 @@ async function viewKnowledge() {
     ${c.specific.length ? `<p class="notice small">Contains project-specific names (${esc(c.specific.join(", "))}): generalise the text before adding.</p>` : ""}
     <div style="display:flex;gap:8px;margin-top:6px"><button class="primary rv-add">${c.status === "known" ? "Add as further evidence" : "Add to experience"}</button>
     <input class="rv-note" type="text" placeholder="why reject (optional)" style="flex:1"><button class="rv-reject">Reject</button></div></div>`;
-  const entry = e => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(e.id)}</b> ${esc(e.title)} ${chip(e.confidence)}
-    <div class="small muted">${esc(e.kind)}${e.skill ? ` &middot; ${esc(e.skill)}` : ""} &middot; seen in ${new Set(e.runs).size} run(s), ${new Set(e.tasks).size} task(s)${e.stages.length ? ` &middot; stages ${esc(e.stages.join(", "))}` : ""}</div>
-    ${e.kind !== "strategy" ? `<div class="skillbody">${esc(e.text)}</div>` : ""}</div>`;
-  app.innerHTML = `<h1>Review</h1><p class="muted">After every run its lessons are recorded automatically. Here you decide which of them go into the
-    <b>experience</b> (<code>${esc(r.experience.path)}</code>) that the agent reads at the start of every run. Nothing enters it without your decision.
-    The same in the terminal: <code>asr review</code>.</p>
-    <div class="grid g2"><div><h2>Waiting for your review (${r.pending.length})</h2>${r.pending.map(card).join("") || `<p class="muted">Nothing new since your last review.</p>`}</div>
-    <div><div class="card"><h2>Experience (${r.experience.entries.length})</h2><div class="small muted">version ${esc(r.experience.id || "-")}</div>
+  const entry = e => `<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>${esc(e.id)}</b> ${inlineMd(e.title)} ${chip(e.confidence, e.confidence === "confirmed" ? "ok" : "")}
+    <div class="small muted">${esc(e.kind)}${e.skill ? ` &middot; ${esc(e.skill)}` : ""} &middot; seen in ${new Set(e.runs).size} run(s), ${new Set(e.tasks).size} task(s)</div>
+    ${e.kind !== "strategy" ? `<details><summary class="small link">text the agent reads</summary><div class="skillbody">${esc(e.text)}</div></details>` : ""}</div>`;
+  const patternCard = p => {
+    const rec = p.record || {}, bug = rec.bug || 0, held = rec.held || 0, runs = (rec.runs || []).length;
+    const text = String(p.text || "").split("\n").slice(1).filter(l => !/^- (key|updated|source):/.test(l)).join("\n");
+    const meta = Object.fromEntries(String(p.text || "").split("\n").map(l => l.match(/^- (updated|source):\s*(.*)$/)).filter(Boolean).map(m => [m[1], m[2]]));
+    return `<div class="pattern"><div><span class="pid">${esc(p.id)}</span><b>${inlineMd(p.title)}</b></div>
+      <div class="meta small" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${chip(bug + " bug(s) found", bug ? "bad" : "")} ${chip(held + "× the code held", held ? "ok" : "")} <span class="muted">used in ${runs} run(s)</span>
+        ${meta.source ? `<span class="muted">&middot; origin: ${esc(meta.source)}</span>` : ""}</div>
+      ${bug + held ? `<div class="bar" style="margin-top:8px"><span style="width:${100 * bug / (bug + held)}%;background:#c0392b"></span><span style="width:${100 * held / (bug + held)}%;background:#1f8a4c"></span></div>` : ""}
+      <details style="margin-top:8px"><summary class="small link">pattern text</summary>${md(text)}</details></div>`;
+  };
+  const tabs = [["pending", `Waiting for your review (${r.pending.length})`], ["battery", `Test patterns (${battery.length})`],
+    ["experience", `Experience (${r.experience.entries.length})`], ["skills", `Skill proposals (${k.proposals.length})`]];
+  const bodies = {
+    pending: () => r.pending.map(card).join("") || `<div class="card"><p class="muted">Nothing new since your last review.</p></div>`,
+    battery: () => `<p class="muted small">General test scenarios. For every repository the model picks those that fit and turns them into concrete tests. New patterns and improvements come from runs and enter only through your review.</p>
+      <div class="grid g2">${battery.map(patternCard).join("")}</div>`,
+    experience: () => `<div class="card"><div class="small muted">version ${esc(r.experience.id || "-")} &middot; short lessons the agent reads at the start of every run; it decides which apply and reports it</div>
       ${r.experience.entries.map(entry).join("") || `<p class="muted">empty</p>`}</div>
       ${r.skill_candidates.length ? `<div class="card" style="margin-top:12px"><h2>Worth a skill change?</h2><p class="small muted">Entries with evidence from several runs. A skill changes only through proposal &rarr; assessment &rarr; your decision (CLI).</p>
-        ${r.skill_candidates.map(x => `<div class="small"><b>${esc(x.entry)}</b> ${esc(x.title)} &rarr; ${esc(x.skill)} (${x.runs} runs)<br><code>${esc(x.command)}</code></div>`).join("")}</div>` : ""}
-      <div class="card" style="margin-top:12px"><h2>Skill proposals (${k.proposals.length})</h2>${k.proposals.map(p => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(p.id)}</b> ${chip(p.status, p.status === "applied" ? "ok" : "")}<div class="small muted">${esc(p.skill)} ${esc(p.from_version)} &rarr; ${esc(p.to_version)}</div></div>`).join("") || `<p class="muted">none</p>`}</div></div></div>`;
+        ${r.skill_candidates.map(x => `<div class="small"><b>${esc(x.entry)}</b> ${esc(x.title)} &rarr; ${esc(x.skill)} (${x.runs} runs)<br><code>${esc(x.command)}</code></div>`).join("")}</div>` : ""}`,
+    skills: () => `<div class="card">${k.proposals.map(p => `<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(p.id)}</b> ${chip(p.status, p.status === "applied" ? "ok" : "")}<div class="small muted">${esc(p.skill)} ${esc(p.from_version)} &rarr; ${esc(p.to_version)}</div></div>`).join("") || `<p class="muted">none</p>`}</div>`,
+  };
+  app.innerHTML = `<div class="pagehead"><div><h1>Knowledge &amp; review</h1><div class="sub">After every run its lessons and pattern proposals are recorded automatically. Nothing enters the experience or the battery without your decision (terminal: <code>asr review</code>).</div></div></div>
+    <div class="tabs">${tabs.map(([key, t]) => `<button data-tab="${key}" class="${key === tab ? "active" : ""}">${t}</button>`).join("")}</div>
+    ${bodies[tab]()}`;
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { viewKnowledge.tab = b.dataset.tab; viewKnowledge(); });
   document.querySelectorAll("[data-cid]").forEach(el => {
     const cid = el.dataset.cid, post = b => api(`/api/review/${cid}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
     el.querySelector(".rv-add").onclick = async () => { try { await post({decision: "add", text: el.querySelector(".rv-text").value}); viewKnowledge(); } catch (e) { alert(e.message); } };

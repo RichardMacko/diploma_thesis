@@ -32,3 +32,9 @@ dist/
 
 # Intake records are versioned evidence; execution logs never belong there
 intake/**/executions/
+
+# Office lock files
+~$*
+
+# Thesis LaTeX sources and build stay local; only the PDF (docs/diplomova-praca.pdf) is versioned
+/thesis/

@@ -4,6 +4,8 @@ Diploma thesis framework: *AI-Driven Automated Software Repair: Adaptive Process
 Repair Generation* (SK: *Automatizovaná oprava softvéru riadená umelou inteligenciou: adaptívne
 procesy na generovanie testov a opráv*).
 
+**Thesis text:** [docs/diplomova-praca.pdf](docs/diplomova-praca.pdf) (Slovak; current version for Project Seminar 2) · presentation: [SK](docs/projektovy-seminar-2.pptx), [EN](docs/projektovy-seminar-2-en.pptx) · project website: <https://www.st.fmph.uniba.sk/~macko77/>
+
 Focus: **interruption-safety bugs in Python asynchronous libraries** - code that misbehaves when
 an operation is interrupted by cancellation, a timeout, an exception or an early close (leaked
 resources, inconsistent state, swallowed cancellation, masked errors, hangs).
